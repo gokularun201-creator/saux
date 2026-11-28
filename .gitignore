@@ -1,0 +1,7 @@
+.env
+.env.*
+scripts/.issue_watcher_state.json
+scripts/*.tmp
+scripts/*.log
+__pycache__/
+*.pyc
