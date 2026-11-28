@@ -274,6 +274,10 @@ final class CopyDeviceFile implements DeviceFileTool {
         return EvidenceLogKt.argStr(o, "path");
     }
 
+    public static boolean copyStorageCompat(android.content.Context context, android.net.Uri sourceUri, java.io.File destFile) throws java.io.IOException {
+        return DeviceFileStorageCompat.copyUriToWorkspace(context, sourceUri, destFile);
+    }
+
     @Override // com.wangzan101.mika.core.tool.AgentTool
     public Object execute(Args args, ToolContext toolContext, Continuation<? super ToolExecution> continuation) {
         return DeviceFilesCapabilityKt.guardDeviceFiles(new AnonymousClass2(args, toolContext, null), continuation);

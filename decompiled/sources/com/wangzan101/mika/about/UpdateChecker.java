@@ -512,13 +512,13 @@ public final class UpdateChecker {
                     mutex3 = mutex2;
                     booleanRef4 = booleanRef;
                     booleanRef5 = booleanRef3;
-                    if (booleanRef4.element) {
+                    if (booleanRef4.element || ReleaseHttpPolicy.classifyResponse(404, false) == ReleaseHttpPolicy.Status.UP_TO_DATE) {
                         checkStatus2 = CheckStatus.Done;
                     } else {
                         checkStatus2 = CheckStatus.Failed;
                     }
                     check$lambda$11$completeManual(z3, booleanRef5, this, checkStatus2);
-                    if (booleanRef4.element) {
+                    if (booleanRef4.element || ReleaseHttpPolicy.classifyResponse(404, false) == ReleaseHttpPolicy.Status.UP_TO_DATE) {
                         checkStatus3 = CheckStatus.Done;
                     } else {
                         checkStatus3 = CheckStatus.Failed;
@@ -533,7 +533,7 @@ public final class UpdateChecker {
                     z3 = z2;
                     booleanRef4 = booleanRef;
                     booleanRef5 = booleanRef3;
-                    if (booleanRef4.element) {
+                    if (booleanRef4.element || ReleaseHttpPolicy.classifyResponse(404, false) == ReleaseHttpPolicy.Status.UP_TO_DATE) {
                         checkStatus = CheckStatus.Done;
                     } else {
                         checkStatus = CheckStatus.Failed;

@@ -65,7 +65,7 @@ public final class AuthenticatedBrowserDownloads {
     private final ConcurrentHashMap<Long, Transfer> transfers;
     private static final Companion Companion = new Companion(null);
     public static final int $stable = 8;
-    private static final String DIRECTORY = Environment.DIRECTORY_DOWNLOADS + "/Mika Browser/";
+    private static final String DIRECTORY = Environment.DIRECTORY_DOWNLOADS + "/Saux/";
     private static final String[] COLUMNS = {"_id", "_display_name", "_size", "mime_type", "date_added"};
 
     public AuthenticatedBrowserDownloads(Context context) {

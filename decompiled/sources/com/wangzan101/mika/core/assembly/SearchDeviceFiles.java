@@ -289,6 +289,10 @@ final class SearchDeviceFiles implements DeviceFileTool {
         }
     }
 
+    public static java.util.List<DeviceFileStorageCompat.MediaEntry> queryStorageCompat(android.content.Context context, String nameSubstring, int maxResults) {
+        return DeviceFileStorageCompat.queryExternalFiles(context, nameSubstring, maxResults);
+    }
+
     @Override // com.wangzan101.mika.core.tool.AgentTool
     public Object execute(Args args, ToolContext toolContext, Continuation<? super ToolExecution> continuation) {
         return DeviceFilesCapabilityKt.guardDeviceFiles(new AnonymousClass2(args, toolContext, null), continuation);

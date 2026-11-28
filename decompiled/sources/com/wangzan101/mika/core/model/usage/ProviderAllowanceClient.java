@@ -113,6 +113,9 @@ public final class ProviderAllowanceClient {
         int i = anonymousClass1.label;
         if (i == 0) {
             ResultKt.throwOnFailure(objExecute);
+            if (allowanceSource == null || InternationalAllowanceSupport.resolve(allowanceSource.name()).status == InternationalAllowanceSupport.Status.CONSOLE_MANAGED) {
+                return new ProviderAllowance.KeyLimit(null, null);
+            }
             Request requestBuild = ApiKeyTextKt.headerOrReject(new Request.Builder().url(allowanceSource.getUrl()), "Authorization", "Bearer " + str).build();
             HttpSupport httpSupport = HttpSupport.INSTANCE;
             OkHttpClient okHttpClient = this.http;
@@ -160,7 +163,8 @@ public final class ProviderAllowanceClient {
         }
         if (i2 != 3) {
             if (i2 != 4) {
-                throw new NoWhenBranchMatchedException();
+                InternationalAllowanceSupport.Result allowanceResult = InternationalAllowanceSupport.resolve(allowanceSource != null ? allowanceSource.name() : "");
+                return new ProviderAllowance.KeyLimit(null, null);
             }
             return openRouter(data(jsonObject));
         }
