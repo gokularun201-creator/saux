@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="other">사진 %1$d장</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="other">%1$d분 전</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="other">%1$d단계 한 번에</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="other">이 작업 다음으로 %1$d건이 더 기다리고 있어요</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="other">이전 %1$d단계</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="other">%1$d단계</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="other">%1$d단계</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="other">%1$d개 채팅을 보관했습니다</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="other">%1$d개는 보관하지 않음</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="other">%1$d일 전에 보관됨</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="other">채팅 %1$d개를 삭제했어요.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="other">선택한 채팅 %1$d개와 그 안의 파일이 삭제돼요.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="other">실행 중인 작업 %1$d개가 중지돼요.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="other">그 안의 예약 작업 %1$d개는 유지돼요.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="other">채팅 %1$d개를 삭제했고 %2$d개는 실패했어요.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="other">채팅 %1$d개를 삭제하는 중…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="other">이 채팅의 예약 작업 %1$d개는 유지돼요.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="other">%1$d개</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="other">%1$d (보조 호출과 재시도 포함)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="other">%1$d회 실행의 요약을 복사했어요</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="other">%1$d회 실행</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="other">모델 왕복 %1$d회</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="other">이 %1$d회 실행의 요약</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="other">총 %1$d개, 사용 중인 모델이 먼저 나와요. 오른쪽 위의 새로고침으로 목록을 다시 가져오세요.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="other">모델 %1$d개</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="other">%1$d개 더 있어요. 이름을 입력해 필터링하세요</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="other">%1$d개</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="other">모델 %1$d개 모두 보기</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="other">%1$d개는 팝업으로 표시되지 않음</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="other">%1$d분마다</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="other">플러그인 %1$d개</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="other">스킬 %1$d개</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="other">%1$d단계를 한 번에 실행 중</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="other">대기 중: 앞에 작업 %1$d개</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="other">경로 %1$d개 · 전에 통했던 방법을 더 빠르게 반복해요</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="other">스크린샷 %1$d장</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="other">%1$d MB</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="other">경로 %1$d개</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="other">사이트 %1$d개</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="other">%1$d분</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="other">%1$d분</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="other">%1$d GB</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="other">작업 %1$d개 실행 중</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="other">확인이 필요한 작업이 %1$d개 더 있어요</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="other">%1$d단계</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="other">%1$d회 확인함</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="other">제공업체가 사용량을 보고하지 않은 호출 %1$d건은 집계에 포함되지 않아요.</item>
+    </plurals>
+</resources>

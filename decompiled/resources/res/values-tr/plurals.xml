@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="other">%1$d fotoğraf</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="other">%1$d dakika önce</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="other">Aynı anda %1$d adım</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="other">Bundan sonra %1$d daha sizi bekliyor</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="other">%1$d önceki adım</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="other">%1$d adım</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="other">%1$d adım</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="other">%1$d sohbet arşivlendi</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="other">%1$d arşivlenmedi</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="other">%1$d gün önce arşivlendi</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="other">%1$d sohbet silindi.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="other">%1$d sohbet ve içlerindeki dosyalar silinecek.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="other">%1$d çalışan görev durdurulacak.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="other">İçlerindeki %1$d zamanlanmış görev korunacak.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="other">%1$d sohbet silindi, %2$d başarısız oldu.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="other">%1$d sohbet siliniyor…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="other">Bu sohbetteki %1$d zamanlanmış görev korunacak.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="other">%1$d öğe</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="other">%1$d (yan çağrılar ve yeniden denemeler dahil)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="other">%1$d çalıştırmanın özetleri kopyalandı</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="other">%1$d çalıştırma</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="other">%1$d model gidiş-dönüşü</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="other">Bu %1$d çalıştırmanın özeti</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="other">Toplam %1$d, önce kullanımdaki modeller. Listeyi yeniden almak için sağ üstteki Yenile&apos;ye dokunun.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="other">%1$d model</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="other">%1$d daha, filtrelemek için bir ad yazın</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="other">%1$d sağlayıcı</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="other">%1$d modelin tümünü gör</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="other">%1$d üstte açılmayacak</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="other">Her %1$d dakikada bir</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="other">%1$d eklenti</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="other">%1$d beceri</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="other">Aynı anda %1$d adım çalışıyor</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="other">Sırada: %1$d görev önde</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="other">%1$d rota · daha önce işe yarayanı daha hızlı tekrarlar</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="other">%1$d ekran görüntüsü</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="other">%1$d MB</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="other">%1$d rota</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="other">%1$d site</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="other">%1$d GB</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="other">%1$d görev çalışıyor</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="other">%1$d görev daha size ihtiyaç duyuyor</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="other">%1$d adım</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="other">%1$d kez görüntülendi</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="other">%1$d kez</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="other">%1$d çağrı için sağlayıcı kullanım bildirmedi ve sayılmadı.</item>
+    </plurals>
+</resources>

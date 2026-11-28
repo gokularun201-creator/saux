@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="one">%1$d step at once</item>
+        <item quantity="other">%1$d steps at once</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="one">After this, %1$d more is waiting for you</item>
+        <item quantity="other">After this, %1$d more are waiting for you</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="one">%1$d earlier step</item>
+        <item quantity="other">%1$d earlier steps</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="one">%1$d chat archived</item>
+        <item quantity="other">%1$d chats archived</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="one">%1$d not archived</item>
+        <item quantity="other">%1$d not archived</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="one">Archived %1$d day ago</item>
+        <item quantity="other">Archived %1$d days ago</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="one">Deleted %1$d chat.</item>
+        <item quantity="other">Deleted %1$d chats.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="one">Will delete %1$d chat and the files in it.</item>
+        <item quantity="other">Will delete %1$d chats and the files in them.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="one">%1$d running task will be stopped.</item>
+        <item quantity="other">%1$d running tasks will be stopped.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="one">%1$d scheduled task in them will be kept.</item>
+        <item quantity="other">%1$d scheduled tasks in them will be kept.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="one">Deleted %1$d chat, %2$d failed.</item>
+        <item quantity="other">Deleted %1$d chats, %2$d failed.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="one">Deleting %1$d chat…</item>
+        <item quantity="other">Deleting %1$d chats…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="one">%1$d scheduled task in this chat will be kept.</item>
+        <item quantity="other">%1$d scheduled tasks in this chat will be kept.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="one">%1$d (incl. side calls and retries)</item>
+        <item quantity="other">%1$d (incl. side calls and retries)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="one">Copied the summary of %1$d run</item>
+        <item quantity="other">Copied the summaries of %1$d runs</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="other">%1$d runs</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="one">%1$d model round trip</item>
+        <item quantity="other">%1$d model round trips</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="one">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="one">Summary of these %1$d run</item>
+        <item quantity="other">Summary of these %1$d runs</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="one">%1$d in total, models in use first. Refresh at the top right to fetch the list again.</item>
+        <item quantity="other">%1$d in total, models in use first. Refresh at the top right to fetch the list again.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="one">%1$d model</item>
+        <item quantity="other">%1$d models</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="one">%1$d more, type a name to filter</item>
+        <item quantity="other">%1$d more, type a name to filter</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="one">%1$d provider</item>
+        <item quantity="other">%1$d providers</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="one">See all %1$d model</item>
+        <item quantity="other">See all %1$d models</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="one">%1$d won’t pop up</item>
+        <item quantity="other">%1$d won’t pop up</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="one">Every %1$d minute</item>
+        <item quantity="other">Every %1$d minutes</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="one">%1$d plugin</item>
+        <item quantity="other">%1$d plugins</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="one">%1$d skill</item>
+        <item quantity="other">%1$d skills</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="one">Running %1$d step at once</item>
+        <item quantity="other">Running %1$d steps at once</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="one">Queued: %1$d task ahead</item>
+        <item quantity="other">Queued: %1$d tasks ahead</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="one">%1$d route · repeats what worked before, faster</item>
+        <item quantity="other">%1$d routes · repeats what worked before, faster</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="one">%1$d screenshot</item>
+        <item quantity="other">%1$d screenshots</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="one">%1$d MB</item>
+        <item quantity="other">%1$d MB</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="one">%1$d route</item>
+        <item quantity="other">%1$d routes</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="one">%1$d site</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="one">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="one">%1$d GB</item>
+        <item quantity="other">%1$d GB</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="one">%1$d task running</item>
+        <item quantity="other">%1$d tasks running</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="one">%1$d more task needs you</item>
+        <item quantity="other">%1$d more tasks need you</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="one">Viewed %1$d time</item>
+        <item quantity="other">Viewed %1$d times</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="one">%1$d call had no usage reported by the provider and isn’t counted.</item>
+        <item quantity="other">%1$d calls had no usage reported by the provider and aren’t counted.</item>
+    </plurals>
+</resources>

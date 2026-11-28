@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="one">%1$d عکس</item>
+        <item quantity="other">%1$d عکس</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="one">%1$d دقیقه پیش</item>
+        <item quantity="other">%1$d دقیقه پیش</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="one">%1$d مرحله به‌صورت هم‌زمان</item>
+        <item quantity="other">%1$d مرحله به‌صورت هم‌زمان</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="one">پس از این مورد، %1$d مورد دیگر در انتظار شماست</item>
+        <item quantity="other">پس از این مورد، %1$d مورد دیگر در انتظار شماست</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="one">%1$d مرحلهٔ قبلی</item>
+        <item quantity="other">%1$d مرحلهٔ قبلی</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="one">%1$d مرحله</item>
+        <item quantity="other">%1$d مرحله</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="one">%1$d مرحله</item>
+        <item quantity="other">%1$d مرحله</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="one">%1$d گفتگو بایگانی شد</item>
+        <item quantity="other">%1$d گفتگو بایگانی شد</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="one">%1$d بایگانی نشد</item>
+        <item quantity="other">%1$d بایگانی نشد</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="one">%1$d روز پیش بایگانی شد</item>
+        <item quantity="other">%1$d روز پیش بایگانی شد</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="one">%1$d گفتگو حذف شد.</item>
+        <item quantity="other">%1$d گفتگو حذف شد.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="one">%1$d گفتگوی انتخاب‌شده و فایل‌های داخل آن حذف می‌شود.</item>
+        <item quantity="other">%1$d گفتگوی انتخاب‌شده و فایل‌های داخلشان حذف می‌شوند.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="one">%1$d کار در حال اجرا متوقف می‌شود.</item>
+        <item quantity="other">%1$d کار در حال اجرا متوقف می‌شوند.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="one">%1$d کار زمان‌بندی‌شده در آن‌ها حفظ می‌شود.</item>
+        <item quantity="other">%1$d کار زمان‌بندی‌شده در آن‌ها حفظ می‌شود.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="one">%1$d گفتگو حذف شد، %2$d ناموفق بود.</item>
+        <item quantity="other">%1$d گفتگو حذف شد، %2$d ناموفق بود.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="one">در حال حذف %1$d گفتگو…</item>
+        <item quantity="other">در حال حذف %1$d گفتگو…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="one">%1$d کار زمان‌بندی‌شده در این گفتگو حفظ می‌شود.</item>
+        <item quantity="other">%1$d کار زمان‌بندی‌شده در این گفتگو حفظ می‌شود.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="one">%1$d مورد</item>
+        <item quantity="other">%1$d مورد</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="one">%1$d (شامل فراخوانی‌های جانبی و تلاش‌های دوباره)</item>
+        <item quantity="other">%1$d (شامل فراخوانی‌های جانبی و تلاش‌های دوباره)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="one">خلاصهٔ %1$d اجرا کپی شد</item>
+        <item quantity="other">خلاصهٔ %1$d اجرا کپی شد</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="one">%1$d اجرا</item>
+        <item quantity="other">%1$d اجرا</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="one">%1$d رفت‌وبرگشت به مدل</item>
+        <item quantity="other">%1$d رفت‌وبرگشت به مدل</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="one">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="one">خلاصهٔ این %1$d اجرا</item>
+        <item quantity="other">خلاصهٔ این %1$d اجرا</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="one">در مجموع %1$d مدل؛ مدل‌های در حال استفاده ابتدا نمایش داده می‌شوند. برای دریافت دوبارهٔ فهرست، گزینهٔ تازه‌سازی را در بالا سمت راست بزنید.</item>
+        <item quantity="other">در مجموع %1$d مدل؛ مدل‌های در حال استفاده ابتدا نمایش داده می‌شوند. برای دریافت دوبارهٔ فهرست، گزینهٔ تازه‌سازی را در بالا سمت راست بزنید.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="one">%1$d مدل</item>
+        <item quantity="other">%1$d مدل</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="one">%1$d مورد دیگر؛ برای فیلتر کردن نامی بنویسید</item>
+        <item quantity="other">%1$d مورد دیگر؛ برای فیلتر کردن نامی بنویسید</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="one">%1$d ارائه‌دهنده</item>
+        <item quantity="other">%1$d ارائه‌دهنده</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="one">مشاهدهٔ هر %1$d مدل</item>
+        <item quantity="other">مشاهدهٔ هر %1$d مدل</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="one">%1$d مورد به‌صورت پاپ‌آپ نمایش داده نمی‌شود</item>
+        <item quantity="other">%1$d مورد به‌صورت پاپ‌آپ نمایش داده نمی‌شود</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="one">هر %1$d دقیقه</item>
+        <item quantity="other">هر %1$d دقیقه</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="one">%1$d افزونه</item>
+        <item quantity="other">%1$d افزونه</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="one">%1$d مهارت</item>
+        <item quantity="other">%1$d مهارت</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="one">در حال اجرای هم‌زمان %1$d مرحله</item>
+        <item quantity="other">در حال اجرای هم‌زمان %1$d مرحله</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="one">در صف: %1$d کار پیش از این مورد است</item>
+        <item quantity="other">در صف: %1$d کار پیش از این مورد است</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="one">%1$d مسیر · روش‌های موفق قبلی را سریع‌تر تکرار می‌کند</item>
+        <item quantity="other">%1$d مسیر · روش‌های موفق قبلی را سریع‌تر تکرار می‌کند</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="one">%1$d عکس صفحه</item>
+        <item quantity="other">%1$d عکس صفحه</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="one">%1$d مگابایت</item>
+        <item quantity="other">%1$d مگابایت</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="one">%1$d روز</item>
+        <item quantity="other">%1$d روز</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="one">%1$d مسیر</item>
+        <item quantity="other">%1$d مسیر</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="one">%1$d سایت</item>
+        <item quantity="other">%1$d سایت</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="one">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="one">%1$d دقیقه</item>
+        <item quantity="other">%1$d دقیقه</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="one">%1$d دقیقه</item>
+        <item quantity="other">%1$d دقیقه</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="one">%1$d گیگابایت</item>
+        <item quantity="other">%1$d گیگابایت</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="one">%1$d کار در حال اجراست</item>
+        <item quantity="other">%1$d کار در حال اجراست</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="one">%1$d کار دیگر به توجه شما نیاز دارد</item>
+        <item quantity="other">%1$d کار دیگر به توجه شما نیاز دارد</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="one">%1$d مرحله</item>
+        <item quantity="other">%1$d مرحله</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="one">%1$d بار مشاهده شد</item>
+        <item quantity="other">%1$d بار مشاهده شد</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="one">%1$d بار</item>
+        <item quantity="other">%1$d بار</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="one">ارائه‌دهنده مصرف %1$d فراخوانی را گزارش نکرده است و در محاسبه لحاظ نشده است.</item>
+        <item quantity="other">ارائه‌دهنده مصرف %1$d فراخوانی را گزارش نکرده است و در محاسبه لحاظ نشده است.</item>
+    </plurals>
+</resources>

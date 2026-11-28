@@ -1,0 +1,128 @@
+package com.wangzan101.mika.chat.ui;
+
+import android.content.Context;
+import androidx.compose.foundation.layout.Arrangement;
+import androidx.compose.foundation.layout.ColumnKt;
+import androidx.compose.foundation.layout.ColumnScopeInstance;
+import androidx.compose.runtime.Applier;
+import androidx.compose.runtime.ComposablesKt;
+import androidx.compose.runtime.Composer;
+import androidx.compose.runtime.ComposerKt;
+import androidx.compose.runtime.CompositionLocalMap;
+import androidx.compose.runtime.Updater;
+import androidx.compose.ui.Alignment;
+import androidx.compose.ui.ComposedModifierKt;
+import androidx.compose.ui.Modifier;
+import androidx.compose.ui.layout.MeasurePolicy;
+import androidx.compose.ui.node.ComposeUiNode;
+import androidx.compose.ui.text.TextStyle;
+import com.wangzan101.mika.ui.MarkdownTextKt;
+import com.wangzan101.mika.ui.theme.MikaTheme;
+import kotlin.Metadata;
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
+import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
+import kotlin.jvm.internal.Intrinsics;
+import kotlinx.coroutines.BuildersKt__Builders_commonKt;
+import kotlinx.coroutines.CoroutineScope;
+
+/* JADX INFO: compiled from: ChatCards.kt */
+/* JADX INFO: loaded from: classes3.dex */
+@Metadata(k = 3, mv = {2, 1, 0}, xi = 48)
+final class ChatCardsKt$StatusCard$7$1$1$1 implements Function2<Composer, Integer, Unit> {
+    final /* synthetic */ Context $context;
+    final /* synthetic */ String $conversationId;
+    final /* synthetic */ CoroutineScope $scope;
+    final /* synthetic */ String $summary;
+
+    ChatCardsKt$StatusCard$7$1$1$1(String str, String str2, CoroutineScope coroutineScope, Context context) {
+        this.$summary = str;
+        this.$conversationId = str2;
+        this.$scope = coroutineScope;
+        this.$context = context;
+    }
+
+    @Override // kotlin.jvm.functions.Function2
+    public /* bridge */ /* synthetic */ Unit invoke(Composer composer, Integer num) {
+        invoke(composer, num.intValue());
+        return Unit.INSTANCE;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public static final Unit invoke$lambda$2$lambda$1$lambda$0(String str, CoroutineScope coroutineScope, Context context, AttachmentMessage.Item item) {
+        Intrinsics.checkNotNullParameter(item, "item");
+        if (str != null) {
+            BuildersKt__Builders_commonKt.launch$default(coroutineScope, null, null, new ChatCardsKt$StatusCard$7$1$1$1$1$1$1$1(context, str, item, null), 3, null);
+            return Unit.INSTANCE;
+        }
+        return Unit.INSTANCE;
+    }
+
+    public final void invoke(Composer composer, int i) {
+        if ((i & 3) == 2 && composer.getSkipping()) {
+            composer.skipToGroupEnd();
+            return;
+        }
+        if (ComposerKt.isTraceInProgress()) {
+            ComposerKt.traceEventStart(-1731852174, i, -1, "com.wangzan101.mika.chat.ui.StatusCard.<anonymous>.<anonymous>.<anonymous>.<anonymous> (ChatCards.kt:181)");
+        }
+        String str = this.$summary;
+        final String str2 = this.$conversationId;
+        final CoroutineScope coroutineScope = this.$scope;
+        final Context context = this.$context;
+        ComposerKt.sourceInformationMarkerStart(composer, -483455358, "CC(Column)P(2,3,1)86@4330L61,87@4396L133:Column.kt#2w3rfo");
+        Modifier.Companion companion = Modifier.INSTANCE;
+        MeasurePolicy measurePolicyColumnMeasurePolicy = ColumnKt.columnMeasurePolicy(Arrangement.INSTANCE.getTop(), Alignment.INSTANCE.getStart(), composer, 0);
+        ComposerKt.sourceInformationMarkerStart(composer, -1323940314, "CC(Layout)P(!1,2)79@3208L23,82@3359L411:Layout.kt#80mrfh");
+        int currentCompositeKeyHash = ComposablesKt.getCurrentCompositeKeyHash(composer, 0);
+        CompositionLocalMap currentCompositionLocalMap = composer.getCurrentCompositionLocalMap();
+        Modifier modifierMaterializeModifier = ComposedModifierKt.materializeModifier(composer, companion);
+        Function0<ComposeUiNode> constructor = ComposeUiNode.INSTANCE.getConstructor();
+        ComposerKt.sourceInformationMarkerStart(composer, -692256719, "CC(ReusableComposeNode)P(1,2)376@14062L9:Composables.kt#9igjgp");
+        if (!(composer.getApplier() instanceof Applier)) {
+            ComposablesKt.invalidApplier();
+        }
+        composer.startReusableNode();
+        if (composer.getInserting()) {
+            composer.createNode(constructor);
+        } else {
+            composer.useNode();
+        }
+        Composer composerM3335constructorimpl = Updater.m3335constructorimpl(composer);
+        Updater.m3342setimpl(composerM3335constructorimpl, measurePolicyColumnMeasurePolicy, ComposeUiNode.INSTANCE.getSetMeasurePolicy());
+        Updater.m3342setimpl(composerM3335constructorimpl, currentCompositionLocalMap, ComposeUiNode.INSTANCE.getSetResolvedCompositionLocals());
+        Function2<ComposeUiNode, Integer, Unit> setCompositeKeyHash = ComposeUiNode.INSTANCE.getSetCompositeKeyHash();
+        if (composerM3335constructorimpl.getInserting() || !Intrinsics.areEqual(composerM3335constructorimpl.rememberedValue(), Integer.valueOf(currentCompositeKeyHash))) {
+            composerM3335constructorimpl.updateRememberedValue(Integer.valueOf(currentCompositeKeyHash));
+            composerM3335constructorimpl.apply(Integer.valueOf(currentCompositeKeyHash), setCompositeKeyHash);
+        }
+        Updater.m3342setimpl(composerM3335constructorimpl, modifierMaterializeModifier, ComposeUiNode.INSTANCE.getSetModifier());
+        ComposerKt.sourceInformationMarkerStart(composer, -384784025, "C88@4444L9:Column.kt#2w3rfo");
+        ColumnScopeInstance columnScopeInstance = ColumnScopeInstance.INSTANCE;
+        TextStyle answerText = ChatScreenStylesKt.getAnswerText();
+        MarkdownTextKt.MarkdownText(str, answerText.m5813copyp1EtxEg((16777183 & 1) != 0 ? answerText.spanStyle.m5737getColor0d7_KjU() : MikaTheme.INSTANCE.getColors(composer, 6).getInk(), (16777183 & 2) != 0 ? answerText.spanStyle.getFontSize() : 0L, (16777183 & 4) != 0 ? answerText.spanStyle.getFontWeight() : null, (16777183 & 8) != 0 ? answerText.spanStyle.getFontStyle() : null, (16777183 & 16) != 0 ? answerText.spanStyle.getFontSynthesis() : null, (16777183 & 32) != 0 ? answerText.spanStyle.getFontFamily() : null, (16777183 & 64) != 0 ? answerText.spanStyle.getFontFeatureSettings() : null, (16777183 & 128) != 0 ? answerText.spanStyle.getLetterSpacing() : 0L, (16777183 & 256) != 0 ? answerText.spanStyle.getBaselineShift() : null, (16777183 & 512) != 0 ? answerText.spanStyle.getTextGeometricTransform() : null, (16777183 & 1024) != 0 ? answerText.spanStyle.getLocaleList() : null, (16777183 & 2048) != 0 ? answerText.spanStyle.getBackground() : 0L, (16777183 & 4096) != 0 ? answerText.spanStyle.getTextDecoration() : null, (16777183 & 8192) != 0 ? answerText.spanStyle.getShadow() : null, (16777183 & 16384) != 0 ? answerText.spanStyle.getDrawStyle() : null, (16777183 & 32768) != 0 ? answerText.paragraphStyle.getTextAlign() : 0, (16777183 & 65536) != 0 ? answerText.paragraphStyle.getTextDirection() : 0, (16777183 & 131072) != 0 ? answerText.paragraphStyle.getLineHeight() : 0L, (16777183 & 262144) != 0 ? answerText.paragraphStyle.getTextIndent() : null, (16777183 & 524288) != 0 ? answerText.platformStyle : null, (16777183 & 1048576) != 0 ? answerText.paragraphStyle.getLineHeightStyle() : null, (16777183 & 2097152) != 0 ? answerText.paragraphStyle.getLineBreak() : 0, (16777183 & 4194304) != 0 ? answerText.paragraphStyle.getHyphens() : 0, (16777183 & 8388608) != 0 ? answerText.paragraphStyle.getTextMotion() : null), null, false, false, composer, 0, 28);
+        composer.startReplaceGroup(-1746271574);
+        boolean zChanged = composer.changed(str2) | composer.changedInstance(coroutineScope) | composer.changedInstance(context);
+        Object objRememberedValue = composer.rememberedValue();
+        if (zChanged || objRememberedValue == Composer.INSTANCE.getEmpty()) {
+            objRememberedValue = new Function1() { // from class: com.wangzan101.mika.chat.ui.ChatCardsKt$StatusCard$7$1$1$1$$ExternalSyntheticLambda0
+                @Override // kotlin.jvm.functions.Function1
+                public final Object invoke(Object obj) {
+                    return ChatCardsKt$StatusCard$7$1$1$1.invoke$lambda$2$lambda$1$lambda$0(str2, coroutineScope, context, (AttachmentMessage.Item) obj);
+                }
+            };
+            composer.updateRememberedValue(objRememberedValue);
+        }
+        composer.endReplaceGroup();
+        ChatAttachmentsKt.OutputRefs(str, str2, (Function1) objRememberedValue, composer, 0);
+        ComposerKt.sourceInformationMarkerEnd(composer);
+        composer.endNode();
+        ComposerKt.sourceInformationMarkerEnd(composer);
+        ComposerKt.sourceInformationMarkerEnd(composer);
+        ComposerKt.sourceInformationMarkerEnd(composer);
+        if (ComposerKt.isTraceInProgress()) {
+            ComposerKt.traceEventEnd();
+        }
+    }
+}

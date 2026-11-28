@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="other">%1$d foto</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="other">%1$d menit lalu</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="other">%1$d langkah sekaligus</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="other">Setelah ini, masih ada %1$d lagi yang menunggu Anda</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="other">%1$d langkah sebelumnya</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="other">%1$d langkah</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="other">%1$d langkah</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="other">%1$d chat diarsipkan</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="other">%1$d tidak diarsipkan</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="other">Diarsipkan %1$d hari lalu</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="other">%1$d obrolan dihapus.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="other">%1$d obrolan yang dipilih dan berkas di dalamnya akan dihapus.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="other">%1$d tugas yang sedang berjalan akan dihentikan.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="other">%1$d tugas terjadwal di dalamnya akan dipertahankan.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="other">%1$d obrolan dihapus, %2$d gagal.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="other">Menghapus %1$d obrolan…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="other">%1$d tugas terjadwal di obrolan ini akan dipertahankan.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="other">%1$d item</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="other">%1$d (termasuk panggilan sampingan dan percobaan ulang)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="other">Ringkasan %1$d eksekusi disalin</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="other">%1$d eksekusi</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="other">%1$d kali bolak-balik model</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="other">Ringkasan %1$d eksekusi ini</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="other">Total %1$d, model yang dipakai di urutan pertama. Segarkan di kanan atas untuk memuat ulang daftar.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="other">%1$d model</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="other">%1$d lagi, ketik nama untuk memfilter</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="other">%1$d penyedia</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="other">Lihat semua %1$d model</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="other">%1$d tidak akan muncul di layar</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="other">Setiap %1$d menit</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="other">%1$d plugin</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="other">%1$d keterampilan</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="other">Menjalankan %1$d langkah sekaligus</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="other">Dalam antrean: %1$d tugas di depan</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="other">%1$d rute · mengulang yang berhasil sebelumnya, lebih cepat</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="other">%1$d tangkapan layar</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="other">%1$d MB</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="other">%1$d rute</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="other">%1$d situs</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="other">%1$d GB</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="other">%1$d tugas berjalan</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="other">%1$d tugas lagi perlu Anda</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="other">%1$d langkah</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="other">Dilihat %1$d kali</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="other">%1$d kali</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="other">%1$d panggilan tidak dilaporkan penggunaannya oleh penyedia dan tidak dihitung.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="one">%1$d фото</item>
+        <item quantity="few">%1$d фото</item>
+        <item quantity="many">%1$d фото</item>
+        <item quantity="other">%1$d фото</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="one">%1$d минуту назад</item>
+        <item quantity="few">%1$d минуты назад</item>
+        <item quantity="many">%1$d минут назад</item>
+        <item quantity="other">%1$d минуты назад</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="one">%1$d шаг сразу</item>
+        <item quantity="few">%1$d шага сразу</item>
+        <item quantity="many">%1$d шагов сразу</item>
+        <item quantity="other">%1$d шага сразу</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="one">После этого вас ждёт ещё %1$d</item>
+        <item quantity="few">После этого вас ждут ещё %1$d</item>
+        <item quantity="many">После этого вас ждут ещё %1$d</item>
+        <item quantity="other">После этого вас ждут ещё %1$d</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="one">%1$d предыдущий шаг</item>
+        <item quantity="few">%1$d предыдущих шага</item>
+        <item quantity="many">%1$d предыдущих шагов</item>
+        <item quantity="other">%1$d предыдущего шага</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="one">%1$d шаг</item>
+        <item quantity="few">%1$d шага</item>
+        <item quantity="many">%1$d шагов</item>
+        <item quantity="other">%1$d шага</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="one">%1$d шаг</item>
+        <item quantity="few">%1$d шага</item>
+        <item quantity="many">%1$d шагов</item>
+        <item quantity="other">%1$d шага</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="one">%1$d чат архивирован</item>
+        <item quantity="few">%1$d чата архивированы</item>
+        <item quantity="many">%1$d чатов архивировано</item>
+        <item quantity="other">%1$d чата архивированы</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="one">%1$d не архивирован</item>
+        <item quantity="few">%1$d не архивированы</item>
+        <item quantity="many">%1$d не архивировано</item>
+        <item quantity="other">%1$d не архивированы</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="one">Архивировано %1$d день назад</item>
+        <item quantity="few">Архивировано %1$d дня назад</item>
+        <item quantity="many">Архивировано %1$d дней назад</item>
+        <item quantity="other">Архивировано %1$d дня назад</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="one">Удалён %1$d чат.</item>
+        <item quantity="few">Удалено %1$d чата.</item>
+        <item quantity="many">Удалено %1$d чатов.</item>
+        <item quantity="other">Удалено %1$d чата.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="one">Будет удалён %1$d чат и файлы в нём.</item>
+        <item quantity="few">Будут удалены %1$d чата и файлы в них.</item>
+        <item quantity="many">Будет удалено %1$d чатов и файлы в них.</item>
+        <item quantity="other">Будет удалено %1$d чата и файлы в них.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="one">Будет остановлена %1$d выполняемая задача.</item>
+        <item quantity="few">Будут остановлены %1$d выполняемые задачи.</item>
+        <item quantity="many">Будет остановлено %1$d выполняемых задач.</item>
+        <item quantity="other">Будет остановлено %1$d выполняемой задачи.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="one">Будет сохранена %1$d задача по расписанию в них.</item>
+        <item quantity="few">Будут сохранены %1$d задачи по расписанию в них.</item>
+        <item quantity="many">Будет сохранено %1$d задач по расписанию в них.</item>
+        <item quantity="other">Будет сохранено %1$d задачи по расписанию в них.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="one">Удалён %1$d чат, %2$d не удалось.</item>
+        <item quantity="few">Удалено %1$d чата, %2$d не удалось.</item>
+        <item quantity="many">Удалено %1$d чатов, %2$d не удалось.</item>
+        <item quantity="other">Удалено %1$d чата, %2$d не удалось.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="one">Удаление %1$d чата…</item>
+        <item quantity="few">Удаление %1$d чатов…</item>
+        <item quantity="many">Удаление %1$d чатов…</item>
+        <item quantity="other">Удаление %1$d чата…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="one">В этом чате будет сохранена %1$d задача по расписанию.</item>
+        <item quantity="few">В этом чате будут сохранены %1$d задачи по расписанию.</item>
+        <item quantity="many">В этом чате будут сохранены %1$d задач по расписанию.</item>
+        <item quantity="other">В этом чате будет сохранена %1$d задача по расписанию.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элемента</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="one">%1$d (включая вспомогательные и повторные)</item>
+        <item quantity="few">%1$d (включая вспомогательные и повторные)</item>
+        <item quantity="many">%1$d (включая вспомогательные и повторные)</item>
+        <item quantity="other">%1$d (включая вспомогательные и повторные)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="one">Скопирована сводка по %1$d запуску</item>
+        <item quantity="few">Скопированы сводки по %1$d запускам</item>
+        <item quantity="many">Скопированы сводки по %1$d запускам</item>
+        <item quantity="other">Скопированы сводки по %1$d запуска</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="one">%1$d запуск</item>
+        <item quantity="few">%1$d запуска</item>
+        <item quantity="many">%1$d запусков</item>
+        <item quantity="other">%1$d запуска</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="one">%1$d обращение к модели</item>
+        <item quantity="few">%1$d обращения к модели</item>
+        <item quantity="many">%1$d обращений к модели</item>
+        <item quantity="other">%1$d обращения к модели</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="one">%1$d</item>
+        <item quantity="few">%1$d</item>
+        <item quantity="many">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="one">Сводка по этому %1$d запуску</item>
+        <item quantity="few">Сводка по этим %1$d запускам</item>
+        <item quantity="many">Сводка по этим %1$d запускам</item>
+        <item quantity="other">Сводка по этим %1$d запуска</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="one">Всего: %1$d, сначала используемые модели. Чтобы получить список заново, нажмите «Обновить» справа вверху.</item>
+        <item quantity="few">Всего: %1$d, сначала используемые модели. Чтобы получить список заново, нажмите «Обновить» справа вверху.</item>
+        <item quantity="many">Всего: %1$d, сначала используемые модели. Чтобы получить список заново, нажмите «Обновить» справа вверху.</item>
+        <item quantity="other">Всего: %1$d, сначала используемые модели. Чтобы получить список заново, нажмите «Обновить» справа вверху.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="one">%1$d модель</item>
+        <item quantity="few">%1$d модели</item>
+        <item quantity="many">%1$d моделей</item>
+        <item quantity="other">%1$d модели</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="one">Ещё %1$d, введите название для фильтра</item>
+        <item quantity="few">Ещё %1$d, введите название для фильтра</item>
+        <item quantity="many">Ещё %1$d, введите название для фильтра</item>
+        <item quantity="other">Ещё %1$d, введите название для фильтра</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="one">%1$d провайдер</item>
+        <item quantity="few">%1$d провайдера</item>
+        <item quantity="many">%1$d провайдеров</item>
+        <item quantity="other">%1$d провайдера</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="one">Показать все модели (%1$d)</item>
+        <item quantity="few">Показать все модели (%1$d)</item>
+        <item quantity="many">Показать все модели (%1$d)</item>
+        <item quantity="other">Показать все модели (%1$d)</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="one">%1$d не всплывает</item>
+        <item quantity="few">%1$d не всплывают</item>
+        <item quantity="many">%1$d не всплывают</item>
+        <item quantity="other">%1$d не всплывают</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="one">Каждую %1$d минуту</item>
+        <item quantity="few">Каждые %1$d минуты</item>
+        <item quantity="many">Каждые %1$d минут</item>
+        <item quantity="other">Каждые %1$d минуты</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="one">%1$d плагин</item>
+        <item quantity="few">%1$d плагина</item>
+        <item quantity="many">%1$d плагинов</item>
+        <item quantity="other">%1$d плагина</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="one">%1$d навык</item>
+        <item quantity="few">%1$d навыка</item>
+        <item quantity="many">%1$d навыков</item>
+        <item quantity="other">%1$d навыка</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="one">Выполняется %1$d шаг сразу</item>
+        <item quantity="few">Выполняются %1$d шага сразу</item>
+        <item quantity="many">Выполняются %1$d шагов сразу</item>
+        <item quantity="other">Выполняется %1$d шага сразу</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="one">В очереди: перед вами %1$d задача</item>
+        <item quantity="few">В очереди: перед вами %1$d задачи</item>
+        <item quantity="many">В очереди: перед вами %1$d задач</item>
+        <item quantity="other">В очереди: перед вами %1$d задачи</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="one">%1$d маршрут · повторяет то, что получалось раньше, быстрее</item>
+        <item quantity="few">%1$d маршрута · повторяют то, что получалось раньше, быстрее</item>
+        <item quantity="many">%1$d маршрутов · повторяют то, что получалось раньше, быстрее</item>
+        <item quantity="other">%1$d маршрута · повторяют то, что получалось раньше, быстрее</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="one">%1$d снимок экрана</item>
+        <item quantity="few">%1$d снимка экрана</item>
+        <item quantity="many">%1$d снимков экрана</item>
+        <item quantity="other">%1$d снимка экрана</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="one">%1$d МБ</item>
+        <item quantity="few">%1$d МБ</item>
+        <item quantity="many">%1$d МБ</item>
+        <item quantity="other">%1$d МБ</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="one">%1$d маршрут</item>
+        <item quantity="few">%1$d маршрута</item>
+        <item quantity="many">%1$d маршрутов</item>
+        <item quantity="other">%1$d маршрута</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="one">%1$d сайт</item>
+        <item quantity="few">%1$d сайта</item>
+        <item quantity="many">%1$d сайтов</item>
+        <item quantity="other">%1$d сайта</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="one">%1$d</item>
+        <item quantity="few">%1$d</item>
+        <item quantity="many">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="one">%1$d ГБ</item>
+        <item quantity="few">%1$d ГБ</item>
+        <item quantity="many">%1$d ГБ</item>
+        <item quantity="other">%1$d ГБ</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="one">Выполняется %1$d задача</item>
+        <item quantity="few">Выполняются %1$d задачи</item>
+        <item quantity="many">Выполняются %1$d задач</item>
+        <item quantity="other">Выполняется %1$d задачи</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="one">Вы нужны ещё в %1$d задаче</item>
+        <item quantity="few">Вы нужны ещё в %1$d задачах</item>
+        <item quantity="many">Вы нужны ещё в %1$d задачах</item>
+        <item quantity="other">Вы нужны ещё в %1$d задачи</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="one">%1$d шаг</item>
+        <item quantity="few">%1$d шага</item>
+        <item quantity="many">%1$d шагов</item>
+        <item quantity="other">%1$d шага</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="one">Просмотрено %1$d раз</item>
+        <item quantity="few">Просмотрено %1$d раза</item>
+        <item quantity="many">Просмотрено %1$d раз</item>
+        <item quantity="other">Просмотрено %1$d раза</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="one">%1$d вызов не учтён: провайдер не сообщил расход.</item>
+        <item quantity="few">%1$d вызова не учтены: провайдер не сообщил расход.</item>
+        <item quantity="many">%1$d вызовов не учтены: провайдер не сообщил расход.</item>
+        <item quantity="other">%1$d вызова не учтены: провайдер не сообщил расход.</item>
+    </plurals>
+</resources>

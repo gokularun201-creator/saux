@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="attach_n_photos">
+        <item quantity="zero">لا توجد صور (%1$d)</item>
+        <item quantity="one">صورة واحدة (%1$d)</item>
+        <item quantity="two">صورتان (%1$d)</item>
+        <item quantity="few">%1$d من الصور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <plurals name="browser_minutes_ago">
+        <item quantity="zero">قبل %1$d دقيقة</item>
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="capsule_batch">
+        <item quantity="zero">لا توجد خطوات في المرة (%1$d)</item>
+        <item quantity="one">خطوة واحدة في المرة (%1$d)</item>
+        <item quantity="two">خطوتان في المرة (%1$d)</item>
+        <item quantity="few">%1$d من الخطوات في المرة الواحدة</item>
+        <item quantity="many">%1$d خطوة في المرة الواحدة</item>
+        <item quantity="other">%1$d خطوة في المرة الواحدة</item>
+    </plurals>
+    <plurals name="capsule_behind">
+        <item quantity="zero">بعد هذه المهمة، لا توجد مهام أخرى بانتظارك (%1$d)</item>
+        <item quantity="one">بعد هذه المهمة، هناك مهمة أخرى واحدة (%1$d) بانتظارك</item>
+        <item quantity="two">بعد هذه المهمة، هناك مهمتان أخريان (%1$d) بانتظارك</item>
+        <item quantity="few">بعد هذه المهمة، هناك %1$d مهام أخرى بانتظارك</item>
+        <item quantity="many">بعد هذه المهمة، هناك %1$d مهمة أخرى بانتظارك</item>
+        <item quantity="other">بعد هذه المهمة، هناك %1$d مهمة أخرى بانتظارك</item>
+    </plurals>
+    <plurals name="chat_earlier_steps">
+        <item quantity="zero">لا توجد خطوات سابقة (%1$d)</item>
+        <item quantity="one">خطوة سابقة واحدة (%1$d)</item>
+        <item quantity="two">خطوتان سابقتان (%1$d)</item>
+        <item quantity="few">%1$d من الخطوات السابقة</item>
+        <item quantity="many">%1$d خطوة سابقة</item>
+        <item quantity="other">%1$d خطوة سابقة</item>
+    </plurals>
+    <plurals name="chat_steps_done">
+        <item quantity="zero">لا توجد خطوات (%1$d)</item>
+        <item quantity="one">خطوة واحدة (%1$d)</item>
+        <item quantity="two">خطوتان (%1$d)</item>
+        <item quantity="few">%1$d من الخطوات</item>
+        <item quantity="many">%1$d خطوة</item>
+        <item quantity="other">%1$d خطوة</item>
+    </plurals>
+    <plurals name="chat_steps_n">
+        <item quantity="zero">%1$d خطوة</item>
+        <item quantity="one">%1$d خطوة</item>
+        <item quantity="two">%1$d خطوتان</item>
+        <item quantity="few">%1$d خطوات</item>
+        <item quantity="many">%1$d خطوة</item>
+        <item quantity="other">%1$d خطوة</item>
+    </plurals>
+    <plurals name="drawer_archive_many_done">
+        <item quantity="zero">%1$d محادثة مؤرشفة</item>
+        <item quantity="one">محادثة واحدة مؤرشفة</item>
+        <item quantity="two">محادثتان مؤرشفتان</item>
+        <item quantity="few">%1$d محادثات مؤرشفة</item>
+        <item quantity="many">%1$d محادثة مؤرشفة</item>
+        <item quantity="other">%1$d محادثة مؤرشفة</item>
+    </plurals>
+    <plurals name="drawer_archive_many_skipped">
+        <item quantity="zero">%1$d غير مؤرشفة</item>
+        <item quantity="one">%1$d غير مؤرشفة</item>
+        <item quantity="two">%1$d غير مؤرشفتين</item>
+        <item quantity="few">%1$d غير مؤرشفة</item>
+        <item quantity="many">%1$d غير مؤرشفة</item>
+        <item quantity="other">%1$d غير مؤرشفة</item>
+    </plurals>
+    <plurals name="drawer_archived_days_ago">
+        <item quantity="zero">تمت الأرشفة قبل %1$d يوم</item>
+        <item quantity="one">تمت الأرشفة قبل يوم واحد</item>
+        <item quantity="two">تمت الأرشفة قبل يومين</item>
+        <item quantity="few">تمت الأرشفة قبل %1$d أيام</item>
+        <item quantity="many">تمت الأرشفة قبل %1$d يومًا</item>
+        <item quantity="other">تمت الأرشفة قبل %1$d يوم</item>
+    </plurals>
+    <plurals name="drawer_delete_done">
+        <item quantity="zero">تم حذف %1$d محادثة.</item>
+        <item quantity="one">تم حذف محادثة واحدة (%1$d).</item>
+        <item quantity="two">تم حذف محادثتين (%1$d).</item>
+        <item quantity="few">تم حذف %1$d محادثات.</item>
+        <item quantity="many">تم حذف %1$d محادثة.</item>
+        <item quantity="other">تم حذف %1$d محادثة.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_body">
+        <item quantity="zero">لن تُحذف أي محادثة (%1$d).</item>
+        <item quantity="one">ستُحذف محادثة واحدة (%1$d) والملفات الموجودة فيها.</item>
+        <item quantity="two">ستُحذف محادثتان (%1$d) والملفات الموجودة فيهما.</item>
+        <item quantity="few">ستُحذف %1$d محادثات والملفات الموجودة فيها.</item>
+        <item quantity="many">ستُحذف %1$d محادثة والملفات الموجودة فيها.</item>
+        <item quantity="other">ستُحذف %1$d محادثة والملفات الموجودة فيها.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_running">
+        <item quantity="zero">لن يتم إيقاف أي مهمة قيد التشغيل (%1$d).</item>
+        <item quantity="one">سيتم إيقاف مهمة واحدة قيد التشغيل (%1$d).</item>
+        <item quantity="two">سيتم إيقاف مهمتين قيد التشغيل (%1$d).</item>
+        <item quantity="few">سيتم إيقاف %1$d مهام قيد التشغيل.</item>
+        <item quantity="many">سيتم إيقاف %1$d مهمة قيد التشغيل.</item>
+        <item quantity="other">سيتم إيقاف %1$d مهمة قيد التشغيل.</item>
+    </plurals>
+    <plurals name="drawer_delete_many_schedules">
+        <item quantity="zero">لن تُحذف أي مهام مجدولة بداخلها (%1$d).</item>
+        <item quantity="one">سيتم الاحتفاظ بمهمة مجدولة واحدة (%1$d) بداخلها.</item>
+        <item quantity="two">سيتم الاحتفاظ بمهمتين مجدولتين (%1$d) بداخلها.</item>
+        <item quantity="few">سيتم الاحتفاظ بـ %1$d مهام مجدولة بداخلها.</item>
+        <item quantity="many">سيتم الاحتفاظ بـ %1$d مهمة مجدولة بداخلها.</item>
+        <item quantity="other">سيتم الاحتفاظ بـ %1$d مهمة مجدولة بداخلها.</item>
+    </plurals>
+    <plurals name="drawer_delete_partial">
+        <item quantity="zero">تم حذف %1$d محادثة، وفشل %2$d.</item>
+        <item quantity="one">تم حذف محادثة واحدة (%1$d)، وفشل %2$d.</item>
+        <item quantity="two">تم حذف محادثتين (%1$d)، وفشل %2$d.</item>
+        <item quantity="few">تم حذف %1$d محادثات، وفشل %2$d.</item>
+        <item quantity="many">تم حذف %1$d محادثة، وفشل %2$d.</item>
+        <item quantity="other">تم حذف %1$d محادثة، وفشل %2$d.</item>
+    </plurals>
+    <plurals name="drawer_delete_progress">
+        <item quantity="zero">جارٍ حذف %1$d محادثة…</item>
+        <item quantity="one">جارٍ حذف محادثة واحدة (%1$d)…</item>
+        <item quantity="two">جارٍ حذف محادثتين (%1$d)…</item>
+        <item quantity="few">جارٍ حذف %1$d محادثات…</item>
+        <item quantity="many">جارٍ حذف %1$d محادثة…</item>
+        <item quantity="other">جارٍ حذف %1$d محادثة…</item>
+    </plurals>
+    <plurals name="drawer_delete_schedules">
+        <item quantity="zero">لن تُحذف أي مهام مجدولة في هذه المحادثة (%1$d).</item>
+        <item quantity="one">سيتم الاحتفاظ بمهمة مجدولة واحدة (%1$d) في هذه المحادثة.</item>
+        <item quantity="two">سيتم الاحتفاظ بمهمتين مجدولتين (%1$d) في هذه المحادثة.</item>
+        <item quantity="few">سيتم الاحتفاظ بـ %1$d مهام مجدولة في هذه المحادثة.</item>
+        <item quantity="many">سيتم الاحتفاظ بـ %1$d مهمة مجدولة في هذه المحادثة.</item>
+        <item quantity="other">سيتم الاحتفاظ بـ %1$d مهمة مجدولة في هذه المحادثة.</item>
+    </plurals>
+    <plurals name="items">
+        <item quantity="zero">%1$d عنصر</item>
+        <item quantity="one">%1$d عنصر</item>
+        <item quantity="two">%1$d عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="zero">%1$d (يشمل الطلبات الجانبية وإعادات المحاولة)</item>
+        <item quantity="one">%1$d (يشمل الطلبات الجانبية وإعادات المحاولة)</item>
+        <item quantity="two">%1$d (يشمل الطلبات الجانبية وإعادات المحاولة)</item>
+        <item quantity="few">%1$d (يشمل الطلبات الجانبية وإعادات المحاولة)</item>
+        <item quantity="many">%1$d (يشمل الطلبات الجانبية وإعادات المحاولة)</item>
+        <item quantity="other">%1$d (يشمل الطلبات الجانبية وإعادات المحاولة)</item>
+    </plurals>
+    <plurals name="metrics_copied">
+        <item quantity="zero">لم يُنسخ ملخص أي عملية تشغيل (%1$d)</item>
+        <item quantity="one">نُسخ ملخص %1$d عملية تشغيل</item>
+        <item quantity="two">نُسخ ملخصا %1$d عمليتي تشغيل</item>
+        <item quantity="few">نُسخت ملخصات %1$d عمليات تشغيل</item>
+        <item quantity="many">نُسخ ملخص %1$d عملية تشغيل</item>
+        <item quantity="other">نُسخ ملخص %1$d عملية تشغيل</item>
+    </plurals>
+    <plurals name="metrics_n_runs">
+        <item quantity="zero">%1$d عملية تشغيل</item>
+        <item quantity="one">%1$d عملية تشغيل واحدة</item>
+        <item quantity="two">%1$d عمليتا تشغيل</item>
+        <item quantity="few">%1$d عمليات تشغيل</item>
+        <item quantity="many">%1$d عملية تشغيل</item>
+        <item quantity="other">%1$d عملية تشغيل</item>
+    </plurals>
+    <plurals name="metrics_round_trips">
+        <item quantity="zero">%1$d تبادل</item>
+        <item quantity="one">%1$d تبادل واحد</item>
+        <item quantity="two">%1$d تبادلان</item>
+        <item quantity="few">%1$d تبادلات</item>
+        <item quantity="many">%1$d تبادلًا</item>
+        <item quantity="other">%1$d تبادل</item>
+    </plurals>
+    <plurals name="metrics_runs">
+        <item quantity="zero">%1$d</item>
+        <item quantity="one">%1$d</item>
+        <item quantity="two">%1$d</item>
+        <item quantity="few">%1$d</item>
+        <item quantity="many">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="metrics_summary_of">
+        <item quantity="zero">ملخص عمليات التشغيل هذه (%1$d)</item>
+        <item quantity="one">ملخص عمليات التشغيل هذه (%1$d)</item>
+        <item quantity="two">ملخص عمليات التشغيل هذه (%1$d)</item>
+        <item quantity="few">ملخص عمليات التشغيل هذه (%1$d)</item>
+        <item quantity="many">ملخص عمليات التشغيل هذه (%1$d)</item>
+        <item quantity="other">ملخص عمليات التشغيل هذه (%1$d)</item>
+    </plurals>
+    <plurals name="models_all_note">
+        <item quantity="zero">لا توجد نماذج في الإجمالي؛ تظهر النماذج المستخدمة أولًا. حدّث من أعلى اليمين لإعادة جلب القائمة (%1$d).</item>
+        <item quantity="one">نموذج واحد إجمالًا؛ تظهر النماذج المستخدمة أولًا. حدّث من أعلى اليمين لإعادة جلب القائمة (%1$d).</item>
+        <item quantity="two">نموذجان إجمالًا؛ تظهر النماذج المستخدمة أولًا. حدّث من أعلى اليمين لإعادة جلب القائمة (%1$d).</item>
+        <item quantity="few">%1$d نماذج إجمالًا؛ تظهر النماذج المستخدمة أولًا. حدّث من أعلى اليمين لإعادة جلب القائمة.</item>
+        <item quantity="many">%1$d نموذجًا إجمالًا؛ تظهر النماذج المستخدمة أولًا. حدّث من أعلى اليمين لإعادة جلب القائمة.</item>
+        <item quantity="other">%1$d نموذج إجمالًا؛ تظهر النماذج المستخدمة أولًا. حدّث من أعلى اليمين لإعادة جلب القائمة.</item>
+    </plurals>
+    <plurals name="models_count">
+        <item quantity="zero">%1$d نموذج</item>
+        <item quantity="one">%1$d نموذج</item>
+        <item quantity="two">%1$d نموذجان</item>
+        <item quantity="few">%1$d نماذج</item>
+        <item quantity="many">%1$d نموذجًا</item>
+        <item quantity="other">%1$d نموذج</item>
+    </plurals>
+    <plurals name="models_more">
+        <item quantity="zero">لا توجد نماذج أخرى؛ اكتب اسمًا للتصفية (%1$d)</item>
+        <item quantity="one">نموذج آخر؛ اكتب اسمًا للتصفية (%1$d)</item>
+        <item quantity="two">نموذجان آخران؛ اكتب اسمًا للتصفية (%1$d)</item>
+        <item quantity="few">%1$d نماذج أخرى؛ اكتب اسمًا للتصفية</item>
+        <item quantity="many">%1$d نموذجًا آخر؛ اكتب اسمًا للتصفية</item>
+        <item quantity="other">%1$d نموذج آخر؛ اكتب اسمًا للتصفية</item>
+    </plurals>
+    <plurals name="models_providers_count">
+        <item quantity="zero">%1$d موفّر</item>
+        <item quantity="one">موفّر واحد</item>
+        <item quantity="two">موفّران</item>
+        <item quantity="few">%1$d موفّرين</item>
+        <item quantity="many">%1$d موفّرًا</item>
+        <item quantity="other">%1$d موفّر</item>
+    </plurals>
+    <plurals name="models_view_all">
+        <item quantity="zero">عرض جميع النماذج (%1$d)</item>
+        <item quantity="one">عرض النموذج (%1$d)</item>
+        <item quantity="two">عرض النموذجين (%1$d)</item>
+        <item quantity="few">عرض جميع النماذج (%1$d)</item>
+        <item quantity="many">عرض جميع النماذج (%1$d)</item>
+        <item quantity="other">عرض جميع النماذج (%1$d)</item>
+    </plurals>
+    <plurals name="notif_lowered">
+        <item quantity="zero">لن يظهر %1$d في نافذة منبثقة</item>
+        <item quantity="one">لن يظهر %1$d في نافذة منبثقة</item>
+        <item quantity="two">لن يظهر %1$d في نافذة منبثقة</item>
+        <item quantity="few">لن يظهر %1$d في نافذة منبثقة</item>
+        <item quantity="many">لن يظهر %1$d في نافذة منبثقة</item>
+        <item quantity="other">لن يظهر %1$d في نافذة منبثقة</item>
+    </plurals>
+    <plurals name="plans_every_minutes">
+        <item quantity="zero">كل %1$d دقيقة</item>
+        <item quantity="one">كل دقيقة واحدة (%1$d)</item>
+        <item quantity="two">كل دقيقتين (%1$d)</item>
+        <item quantity="few">كل %1$d دقائق</item>
+        <item quantity="many">كل %1$d دقيقة</item>
+        <item quantity="other">كل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="zero">%1$d مكوّن</item>
+        <item quantity="one">%1$d مكوّن</item>
+        <item quantity="two">%1$d مكوّن</item>
+        <item quantity="few">%1$d مكوّنات</item>
+        <item quantity="many">%1$d مكوّنًا</item>
+        <item quantity="other">%1$d مكوّن</item>
+    </plurals>
+    <plurals name="plugins_skill_count">
+        <item quantity="zero">%1$d مهارة</item>
+        <item quantity="one">%1$d مهارة</item>
+        <item quantity="two">%1$d مهارة</item>
+        <item quantity="few">%1$d مهارات</item>
+        <item quantity="many">%1$d مهارة</item>
+        <item quantity="other">%1$d مهارة</item>
+    </plurals>
+    <plurals name="progress_batch">
+        <item quantity="zero">تنفيذ %1$d خطوة في الوقت نفسه</item>
+        <item quantity="one">تنفيذ %1$d خطوة في الوقت نفسه</item>
+        <item quantity="two">تنفيذ %1$d خطوتين في الوقت نفسه</item>
+        <item quantity="few">تنفيذ %1$d خطوات في الوقت نفسه</item>
+        <item quantity="many">تنفيذ %1$d خطوة في الوقت نفسه</item>
+        <item quantity="other">تنفيذ %1$d خطوة في الوقت نفسه</item>
+    </plurals>
+    <plurals name="queue_ahead">
+        <item quantity="zero">في قائمة الانتظار: لا توجد مهام قبلك (%1$d)</item>
+        <item quantity="one">في قائمة الانتظار: مهمة واحدة قبلك (%1$d)</item>
+        <item quantity="two">في قائمة الانتظار: مهمتان قبلك (%1$d)</item>
+        <item quantity="few">في قائمة الانتظار: %1$d مهام قبلك</item>
+        <item quantity="many">في قائمة الانتظار: %1$d مهمة قبلك</item>
+        <item quantity="other">في قائمة الانتظار: %1$d مهمة قبلك</item>
+    </plurals>
+    <plurals name="routes_count">
+        <item quantity="zero">%1$d مسار · يعيد ما نجح سابقًا بسرعة أكبر</item>
+        <item quantity="one">مسار واحد (%1$d) · يعيد ما نجح سابقًا بسرعة أكبر</item>
+        <item quantity="two">مساران (%1$d) · يعيدان ما نجح سابقًا بسرعة أكبر</item>
+        <item quantity="few">%1$d مسارات · تعيد ما نجح سابقًا بسرعة أكبر</item>
+        <item quantity="many">%1$d مسارًا · تعيد ما نجح سابقًا بسرعة أكبر</item>
+        <item quantity="other">%1$d مسار · تعيد ما نجح سابقًا بسرعة أكبر</item>
+    </plurals>
+    <plurals name="screenshots">
+        <item quantity="zero">لا توجد لقطات شاشة (%1$d)</item>
+        <item quantity="one">لقطة شاشة واحدة (%1$d)</item>
+        <item quantity="two">لقطتا شاشة (%1$d)</item>
+        <item quantity="few">%1$d من لقطات الشاشة</item>
+        <item quantity="many">%1$d لقطة شاشة</item>
+        <item quantity="other">%1$d لقطة شاشة</item>
+    </plurals>
+    <plurals name="settings_attachment_file_limit_mb_n">
+        <item quantity="zero">%1$d MB</item>
+        <item quantity="one">%1$d MB</item>
+        <item quantity="two">%1$d MB</item>
+        <item quantity="few">%1$d MB</item>
+        <item quantity="many">%1$d MB</item>
+        <item quantity="other">%1$d MB</item>
+    </plurals>
+    <plurals name="settings_auto_archive_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="settings_count_routes">
+        <item quantity="zero">لا مسارات (%1$d)</item>
+        <item quantity="one">مسار واحد (%1$d)</item>
+        <item quantity="two">مساران (%1$d)</item>
+        <item quantity="few">%1$d مسارات</item>
+        <item quantity="many">%1$d مسارًا</item>
+        <item quantity="other">%1$d مسار</item>
+    </plurals>
+    <plurals name="settings_count_sites">
+        <item quantity="zero">لا مواقع (%1$d)</item>
+        <item quantity="one">موقع واحد (%1$d)</item>
+        <item quantity="two">موقعان (%1$d)</item>
+        <item quantity="few">%1$d مواقع</item>
+        <item quantity="many">%1$d موقعًا</item>
+        <item quantity="other">%1$d موقع</item>
+    </plurals>
+    <plurals name="settings_count_tasks">
+        <item quantity="zero">%1$d</item>
+        <item quantity="one">%1$d</item>
+        <item quantity="two">%1$d</item>
+        <item quantity="few">%1$d</item>
+        <item quantity="many">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <plurals name="settings_sandbox_budget_minutes_n">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة (%1$d)</item>
+        <item quantity="two">دقيقتان (%1$d)</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="settings_trigger_run_minutes_n">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة (%1$d)</item>
+        <item quantity="two">دقيقتان (%1$d)</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="settings_workspace_size_limit_gb_n">
+        <item quantity="zero">%1$d GB</item>
+        <item quantity="one">%1$d GB</item>
+        <item quantity="two">%1$d GB</item>
+        <item quantity="few">%1$d GB</item>
+        <item quantity="many">%1$d GB</item>
+        <item quantity="other">%1$d GB</item>
+    </plurals>
+    <plurals name="task_active">
+        <item quantity="zero">لا توجد مهام قيد التشغيل (%1$d)</item>
+        <item quantity="one">مهمة واحدة قيد التشغيل (%1$d)</item>
+        <item quantity="two">مهمتان قيد التشغيل (%1$d)</item>
+        <item quantity="few">%1$d مهام قيد التشغيل</item>
+        <item quantity="many">%1$d مهمة قيد التشغيل</item>
+        <item quantity="other">%1$d مهمة قيد التشغيل</item>
+    </plurals>
+    <plurals name="task_behind">
+        <item quantity="zero">لا توجد مهام أخرى تحتاج إليك (%1$d)</item>
+        <item quantity="one">هناك مهمة أخرى واحدة تحتاج إليك (%1$d)</item>
+        <item quantity="two">هناك مهمتان أخريان تحتاجان إليك (%1$d)</item>
+        <item quantity="few">هناك %1$d مهام أخرى تحتاج إليك</item>
+        <item quantity="many">هناك %1$d مهمة أخرى تحتاج إليك</item>
+        <item quantity="other">هناك %1$d مهمة أخرى تحتاج إليك</item>
+    </plurals>
+    <plurals name="timeline_total_steps">
+        <item quantity="zero">%1$d خطوة</item>
+        <item quantity="one">%1$d خطوة</item>
+        <item quantity="two">%1$d خطوتان</item>
+        <item quantity="few">%1$d خطوات</item>
+        <item quantity="many">%1$d خطوة</item>
+        <item quantity="other">%1$d خطوة</item>
+    </plurals>
+    <plurals name="timeline_viewed_times">
+        <item quantity="zero">لم تتم المشاهدة (%1$d مرة)</item>
+        <item quantity="one">تمت المشاهدة %1$d مرة</item>
+        <item quantity="two">تمت المشاهدة %1$d مرتين</item>
+        <item quantity="few">تمت المشاهدة %1$d مرات</item>
+        <item quantity="many">تمت المشاهدة %1$d مرة</item>
+        <item quantity="other">تمت المشاهدة %1$d مرة</item>
+    </plurals>
+    <plurals name="times">
+        <item quantity="zero">%1$d مرة</item>
+        <item quantity="one">%1$d مرة</item>
+        <item quantity="two">%1$d مرتان</item>
+        <item quantity="few">%1$d مرات</item>
+        <item quantity="many">%1$d مرة</item>
+        <item quantity="other">%1$d مرة</item>
+    </plurals>
+    <plurals name="usage_missing">
+        <item quantity="zero">لم تُبلّغ الخدمة المزوّدة عن استخدام أي استدعاء (%1$d)، لذا لم يُحتسب.</item>
+        <item quantity="one">لم تُبلّغ الخدمة المزوّدة عن استخدام %1$d استدعاء، لذا لم يُحتسب.</item>
+        <item quantity="two">لم تُبلّغ الخدمة المزوّدة عن استخدام %1$d استدعاءين، لذا لم يُحتسبا.</item>
+        <item quantity="few">لم تُبلّغ الخدمة المزوّدة عن استخدام %1$d استدعاءات، لذا لم تُحتسب.</item>
+        <item quantity="many">لم تُبلّغ الخدمة المزوّدة عن استخدام %1$d استدعاءً، لذا لم يُحتسب.</item>
+        <item quantity="other">لم تُبلّغ الخدمة المزوّدة عن استخدام %1$d استدعاء، لذا لم يُحتسب.</item>
+    </plurals>
+</resources>
