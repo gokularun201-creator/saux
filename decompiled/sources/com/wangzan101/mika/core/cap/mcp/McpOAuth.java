@@ -962,7 +962,11 @@ public final class McpOAuth {
                 }
             }
             ResultKt.throwOnFailure(objExecuteRaw);
-            Request requestBuild = new Request.Builder().url(httpUrl).header("Accept", "application/json, text/event-stream").get().build();
+            Request requestBuild = new Request.Builder()
+                    .url(httpUrl)
+                    .header("Accept", "application/json, text/event-stream")
+                    .post(okhttp3.RequestBody.create(McpHealthProbe.INITIALIZE_JSON, okhttp3.MediaType.get("application/json")))
+                    .build();
             c12691.label = 1;
             objExecuteRaw = executeRaw(requestBuild, c12691);
             if (objExecuteRaw == coroutine_suspended) {

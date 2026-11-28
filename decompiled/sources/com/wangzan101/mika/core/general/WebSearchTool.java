@@ -11,6 +11,7 @@ import com.wangzan101.mika.core.screen.observation.ObservationKt;
 import com.wangzan101.mika.core.screen.observation.Place;
 import com.wangzan101.mika.core.screen.observation.Trust;
 import com.wangzan101.mika.core.screen.observation.Untrusted;
+import com.wangzan101.mika.core.search.FallbackWebSearch;
 import com.wangzan101.mika.core.search.WebSearch;
 import com.wangzan101.mika.core.search.WebSearchHit;
 import com.wangzan101.mika.core.search.WebSearchResult;
@@ -294,6 +295,9 @@ public final class WebSearchTool implements AgentTool {
             ResultKt.throwOnFailure(obj);
         }
         WebSearchResult webSearchResult = (WebSearchResult) obj;
+        if (webSearchResult instanceof WebSearchResult.Failure) {
+            webSearchResult = FallbackWebSearch.search(str, 5);
+        }
         if (!(webSearchResult instanceof WebSearchResult.Success)) {
             if (!(webSearchResult instanceof WebSearchResult.Failure)) {
                 throw new NoWhenBranchMatchedException();
