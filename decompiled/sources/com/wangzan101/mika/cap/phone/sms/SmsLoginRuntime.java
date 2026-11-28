@@ -109,6 +109,7 @@ public final class SmsLoginRuntime {
 
     public final boolean permitted(Context context) {
         Intrinsics.checkNotNullParameter(context, "context");
-        return ContextCompat.checkSelfPermission(context, "android.permission.RECEIVE_SMS") == 0;
+        // RECEIVE_SMS removed for Google Play Store compliance; SMS auto-read is disabled.
+        return false;
     }
 }

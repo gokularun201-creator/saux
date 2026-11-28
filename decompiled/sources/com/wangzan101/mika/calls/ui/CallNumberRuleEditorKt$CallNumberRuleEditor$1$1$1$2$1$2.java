@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign;
 import androidx.compose.ui.text.style.TextDecoration;
 import androidx.compose.ui.unit.Dp;
 import com.wangzan101.mika.calls.IncomingCallType;
+import com.wangzan101.mika.ui.PermissionDisclosure;
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility;
 import com.wangzan101.mika.ui.components.SurfacesKt;
 import com.wangzan101.mika.ui.theme.MikaType;
@@ -74,8 +75,13 @@ final class CallNumberRuleEditorKt$CallNumberRuleEditor$1$1$1$2$1$2 implements F
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static final Unit invoke$lambda$2$lambda$1(Context context) {
-        context.startActivity(new Intent("android.settings.ACCESSIBILITY_SETTINGS"));
+    public static final Unit invoke$lambda$2$lambda$1(final Context context) {
+        PermissionDisclosure.showAccessibilityDisclosure(context, new Runnable() {
+            @Override
+            public void run() {
+                context.startActivity(new Intent("android.settings.ACCESSIBILITY_SETTINGS"));
+            }
+        });
         return Unit.INSTANCE;
     }
 

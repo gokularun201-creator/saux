@@ -858,7 +858,12 @@ public final class MainActivity extends ComponentActivity {
     public final void perform(Fix fix) {
         switch (WhenMappings.$EnumSwitchMapping$0[fix.ordinal()]) {
             case 1:
-                open(new Intent("android.settings.ACCESSIBILITY_SETTINGS"));
+                PermissionDisclosure.showAccessibilityDisclosure(this, new Runnable() {
+                    @Override
+                    public void run() {
+                        open(new Intent("android.settings.ACCESSIBILITY_SETTINGS"));
+                    }
+                });
                 return;
             case 2:
                 open(new Intent(LinkPolicy.APP_DETAILS, Uri.fromParts(MainScreenWatch.KEY_PACKAGE, getPackageName(), null)));

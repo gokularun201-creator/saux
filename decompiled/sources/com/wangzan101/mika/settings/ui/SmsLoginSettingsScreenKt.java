@@ -777,7 +777,8 @@ public final class SmsLoginSettingsScreenKt {
                 SmsLoginSettingsScreenKt.SmsLoginSettingsScreen$lambda$8(mutableState2, true);
                 SmsLoginSettingsScreenKt.SmsLoginSettingsScreen$save(smsLoginRuntime, mutableState3, true);
             } else {
-                managedActivityResultLauncher.launch("android.permission.RECEIVE_SMS");
+                SmsLoginSettingsScreenKt.SmsLoginSettingsScreen$lambda$8(mutableState2, false);
+                SmsLoginSettingsScreenKt.SmsLoginSettingsScreen$save(smsLoginRuntime, mutableState3, false);
             }
             return Unit.INSTANCE;
         }

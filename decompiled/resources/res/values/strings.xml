@@ -46,7 +46,7 @@
     <string name="about_check_sub">Get new versions from GitHub Releases</string>
     <string name="about_check_sub_new">New version available</string>
     <string name="about_current">Current %1$s</string>
-    <string name="about_data_note">What you send Saux — messages, screen content and screenshots — goes only to the model provider you set up. Saux has no servers of its own and collects none of your data; update checks contact GitHub or your enabled mirrors.</string>
+    <string name="about_data_note">What you send Saux — messages, screen content and screenshots — goes only to the model provider you set up. Saux has no servers of its own and collects none of your data; update checks contact GitHub or your enabled mirrors. Privacy Policy: https://github.com/Arvindvincentz/mika-phone/blob/main/PRIVACY_POLICY.md</string>
     <string name="about_feedback">Send feedback</string>
     <string name="about_feedback_github">Open an issue on GitHub</string>
     <string name="about_feedback_github_sub">Report bugs or request features and follow progress</string>

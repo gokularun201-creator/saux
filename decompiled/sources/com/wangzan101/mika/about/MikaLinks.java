@@ -18,6 +18,7 @@ public final class MikaLinks {
     public static final MikaLinks INSTANCE = new MikaLinks();
     public static final String LATEST_RELEASE_API = "https://api.github.com/repos/Arvindvincentz/mika-phone/releases/latest";
     public static final String NEW_ISSUE = "https://github.com/Arvindvincentz/mika-phone/issues/new";
+    public static final String PRIVACY_POLICY = "https://github.com/Arvindvincentz/mika-phone/blob/main/PRIVACY_POLICY.md";
     public static final String README = "https://github.com/Arvindvincentz/mika-phone#readme";
     public static final String RELEASES = "https://github.com/Arvindvincentz/mika-phone/releases";
     public static final String REPO = "https://github.com/Arvindvincentz/mika-phone";
