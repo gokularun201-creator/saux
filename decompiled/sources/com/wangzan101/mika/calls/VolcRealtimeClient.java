@@ -105,13 +105,22 @@ public final class VolcRealtimeClient {
         if (i == 0) {
             ResultKt.throwOnFailure(obj);
             if (volcRealtimeConfig.getProtocol() == CallVoiceProtocol.OPENAI_REALTIME) {
-                if (!Intrinsics.areEqual(this.endpoint, OpenAiCallProtocol.ENDPOINT)) {
-                    throw new IllegalArgumentException("Failed requirement.".toString());
+                if (StringsKt.isBlank(this.endpoint)) {
+                    throw new IllegalArgumentException("OpenAI Realtime endpoint must not be blank.");
                 }
                 if (!volcRealtimeCredentials.getValid() || StringsKt.isBlank(volcRealtimeCredentials.getApiKey())) {
                     throw new IllegalArgumentException("Failed requirement.".toString());
                 }
-                requestBuild = new Request.Builder().url(new HttpUrl.Builder().scheme(ProxyConfig.MATCH_HTTPS).host("api.openai.com").addPathSegments("v1/realtime").addQueryParameter(ProviderStore.USE_MODEL, volcRealtimeConfig.getModel()).build()).header("Authorization", "Bearer " + volcRealtimeCredentials.getApiKey()).build();
+                String httpEndpoint = this.endpoint.startsWith("wss://") ? "https://" + this.endpoint.substring(6) : this.endpoint;
+                HttpUrl parsedEndpoint = HttpUrl.parse(httpEndpoint);
+                HttpUrl realtimeUrl = (parsedEndpoint != null ? parsedEndpoint.newBuilder() : new HttpUrl.Builder().scheme(ProxyConfig.MATCH_HTTPS).host("api.openai.com").addPathSegments("v1/realtime"))
+                        .setQueryParameter(ProviderStore.USE_MODEL, volcRealtimeConfig.getModel())
+                        .build();
+                requestBuild = new Request.Builder()
+                        .url(realtimeUrl)
+                        .header("Authorization", "Bearer " + volcRealtimeCredentials.getApiKey())
+                        .header("OpenAI-Beta", "realtime=v1")
+                        .build();
             } else {
                 Request.Builder builderUrl = new Request.Builder().url(this.endpoint);
                 volcRealtimeCredentials.applyHeaders$app_release(builderUrl);

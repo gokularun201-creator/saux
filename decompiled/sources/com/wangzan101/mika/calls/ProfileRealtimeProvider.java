@@ -12,10 +12,10 @@ public final class ProfileRealtimeProvider implements CallRealtimeProvider {
     public static final int $stable = 0;
 
     private final VolcRealtimeConfig config(CallVoiceProfile profile, String systemPrompt, boolean enablePhoneDtmf) {
-        if (profile.getProtocol() != CallVoiceProtocol.OPENAI_REALTIME || Intrinsics.areEqual(profile.getEndpoint(), OpenAiCallProtocol.ENDPOINT)) {
+        if (profile.getProtocol() != CallVoiceProtocol.OPENAI_REALTIME || !kotlin.text.StringsKt.isBlank(profile.getEndpoint())) {
             return new VolcRealtimeConfig(systemPrompt, profile.getSpeaker(), profile.getModel(), enablePhoneDtmf, false, profile.getProtocol(), null, 80, null);
         }
-        throw new IllegalArgumentException("Failed requirement.".toString());
+        throw new IllegalArgumentException("OpenAI Realtime endpoint must not be blank.");
     }
 
     @Override // com.wangzan101.mika.calls.CallRealtimeProvider
