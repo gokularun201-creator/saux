@@ -878,32 +878,9 @@
    },
    "category": "git",
    "transport": "streamable-http",
-   "auth": "fields",
+   "auth": "oauth",
    "officialSource": "https://github.com/github/github-mcp-server",
-   "endpoint": "https://api.githubcopilot.com/mcp/",
-   "fields": [
-    {
-     "id": "token",
-     "label": {
-      "en": "Token",
-      "zh": "令牌",
-      "zh-Hant": "權杖",
-      "ar": "رمز",
-      "fa": "توکن",
-      "ja": "トークン",
-      "ko": "토큰",
-      "es": "Token",
-      "pt": "Token",
-      "ru": "Токен",
-      "id": "Token",
-      "tr": "Belirteç"
-     },
-     "secret": true,
-     "required": true,
-     "target": "bearer",
-     "name": ""
-    }
-   ]
+   "endpoint": "https://api.githubcopilot.com/mcp/"
   },
   {
    "id": "gitlab",
