@@ -4,7 +4,7 @@
     android:versionName="0.1.51"
     android:compileSdkVersion="36"
     android:compileSdkVersionCodename="16"
-    package="com.wangzan101.mika"
+    package="com.arvindvincentz.saux"
     platformBuildVersionCode="36"
     platformBuildVersionName="16">
     <uses-sdk
@@ -93,9 +93,9 @@
         <package android:name="moe.shizuku.privileged.api"/>
     </queries>
     <permission
-        android:name="com.wangzan101.mika.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:name="com.arvindvincentz.saux.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         android:protectionLevel="signature"/>
-    <uses-permission android:name="com.wangzan101.mika.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+    <uses-permission android:name="com.arvindvincentz.saux.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
@@ -282,7 +282,7 @@
         <provider
             android:name="com.wangzan101.mika.web.WebFilesProvider"
             android:exported="false"
-            android:authorities="com.wangzan101.mika.webfiles"
+            android:authorities="com.arvindvincentz.saux.webfiles"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
@@ -291,7 +291,7 @@
         <provider
             android:name="com.wangzan101.mika.chat.AttachFilesProvider"
             android:exported="false"
-            android:authorities="com.wangzan101.mika.attachfiles"
+            android:authorities="com.arvindvincentz.saux.attachfiles"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
@@ -300,7 +300,7 @@
         <provider
             android:name="com.wangzan101.mika.ui.ReportFilesProvider"
             android:exported="false"
-            android:authorities="com.wangzan101.mika.reportfiles"
+            android:authorities="com.arvindvincentz.saux.reportfiles"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
@@ -309,7 +309,7 @@
         <provider
             android:name="com.wangzan101.mika.about.UpdateFilesProvider"
             android:exported="false"
-            android:authorities="com.wangzan101.mika.updatefiles"
+            android:authorities="com.arvindvincentz.saux.updatefiles"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
@@ -323,14 +323,14 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:exported="true"
             android:multiprocess="false"
-            android:authorities="com.wangzan101.mika.helper"/>
+            android:authorities="com.arvindvincentz.saux.helper"/>
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
-            android:authorities="com.wangzan101.mika.shizuku"/>
+            android:authorities="com.arvindvincentz.saux.shizuku"/>
         <receiver
             android:name="com.wangzan101.mika.setup.BootRestoreReceiver"
             android:exported="true">
@@ -348,7 +348,7 @@
             android:name="com.wangzan101.mika.task.ExternalScheduleReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.wangzan101.mika.SCHEDULE"/>
+                <action android:name="com.arvindvincentz.saux.SCHEDULE"/>
             </intent-filter>
         </receiver>
         <receiver
@@ -371,7 +371,7 @@
         <provider
             android:name="com.google.mlkit.common.internal.MlKitInitProvider"
             android:exported="false"
-            android:authorities="com.wangzan101.mika.mlkitinitprovider"
+            android:authorities="com.arvindvincentz.saux.mlkitinitprovider"
             android:initOrder="99"/>
         <activity
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
@@ -389,7 +389,7 @@
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:exported="false"
-            android:authorities="com.wangzan101.mika.androidx-startup">
+            android:authorities="com.arvindvincentz.saux.androidx-startup">
             <meta-data
                 android:name="androidx.emoji2.text.EmojiCompatInitializer"
                 android:value="androidx.startup"/>

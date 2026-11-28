@@ -16,12 +16,12 @@ import org.apache.commons.lang3.StringUtils;
 public final class MikaLinks {
     public static final int $stable = 0;
     public static final MikaLinks INSTANCE = new MikaLinks();
-    public static final String LATEST_RELEASE_API = "https://api.github.com/repos/wangzan101/Mika/releases/latest";
-    public static final String NEW_ISSUE = "https://github.com/wangzan101/Mika/issues/new";
-    public static final String README = "https://github.com/wangzan101/Mika#readme";
-    public static final String RELEASES = "https://github.com/wangzan101/Mika/releases";
-    public static final String REPO = "https://github.com/wangzan101/Mika";
-    public static final String REPO_LABEL = "github.com/wangzan101/Mika";
+    public static final String LATEST_RELEASE_API = "https://api.github.com/repos/Arvindvincentz/mika-phone/releases/latest";
+    public static final String NEW_ISSUE = "https://github.com/Arvindvincentz/mika-phone/issues/new";
+    public static final String README = "https://github.com/Arvindvincentz/mika-phone#readme";
+    public static final String RELEASES = "https://github.com/Arvindvincentz/mika-phone/releases";
+    public static final String REPO = "https://github.com/Arvindvincentz/mika-phone";
+    public static final String REPO_LABEL = "github.com/Arvindvincentz/mika-phone";
     public static final String X = "https://x.com/wangzan101";
     public static final String X_HANDLE = "@wangzan101";
 
@@ -175,7 +175,7 @@ public final class MikaLinks {
 
     public final String issueUrl(Device d) throws UnsupportedEncodingException {
         Intrinsics.checkNotNullParameter(d, "d");
-        return "https://github.com/wangzan101/Mika/issues/new?title=&body=" + encode(issueBody(d));
+        return "https://github.com/Arvindvincentz/mika-phone/issues/new?title=&body=" + encode(issueBody(d));
     }
 
     private final String encode(String s) throws UnsupportedEncodingException {

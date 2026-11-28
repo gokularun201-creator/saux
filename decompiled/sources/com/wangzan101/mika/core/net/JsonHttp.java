@@ -37,7 +37,7 @@ public final class JsonHttp {
     public static final JsonHttp INSTANCE = new JsonHttp();
     private static final MediaType JSON_TYPE = MediaType.INSTANCE.get("application/json");
     private static final int MAX_RESPONSE_CHARS = 1000000;
-    private static final String USER_AGENT = "Mika (+https://github.com/wangzan101/Mika)";
+    private static final String USER_AGENT = "Saux (+https://github.com/Arvindvincentz/mika-phone)";
 
     /* JADX INFO: renamed from: com.wangzan101.mika.core.net.JsonHttp$call$1, reason: invalid class name */
     /* JADX INFO: compiled from: JsonHttp.kt */

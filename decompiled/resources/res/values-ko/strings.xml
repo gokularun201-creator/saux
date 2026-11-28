@@ -31,11 +31,11 @@
     <string name="about_author">Wang Zan 제작 · © 2026</string>
     <string name="about_auto_update">자동 업데이트</string>
     <string name="about_auto_update_confirm_detail">지금 %1$s을 설치하거나 자동 업데이트를 끄고 설정에서 수동으로 확인할 수 있습니다.</string>
-    <string name="about_auto_update_confirm_title">새 Mika 버전이 준비됐어요</string>
+    <string name="about_auto_update_confirm_title">새 Saux 버전이 준비됐어요</string>
     <string name="about_auto_update_detail">Wi-Fi 연결 시에만 새 버전을 백그라운드에서 다운로드하고 설치 전에 확인합니다</string>
     <string name="about_auto_update_disable">자동 업데이트 끄기</string>
     <string name="about_auto_update_now">지금 업데이트</string>
-    <string name="about_auto_update_ready">Mika %1$s 다운로드 완료</string>
+    <string name="about_auto_update_ready">Saux %1$s 다운로드 완료</string>
     <string name="about_available">%1$s 사용 가능</string>
     <string name="about_build">빌드 %1$s</string>
     <string name="about_changelog">릴리스 노트</string>
@@ -233,7 +233,7 @@
     <string name="attach_view_large">원본 크기로 보기</string>
     <string name="back">뒤로</string>
     <string name="backup_after_import_body">복원된 데이터를 사용하려면 Mika를 닫았다가 다시 여세요. 그런 다음 무선 디버깅을 다시 페어링하고, Android 설정에서 접근성 서비스를 다시 켜고, 백업 ZIP 파일을 삭제하세요.</string>
-    <string name="backup_close_app">Mika 닫기</string>
+    <string name="backup_close_app">Saux 닫기</string>
     <string name="backup_excluded_body">포함되지 않음: 무선 디버깅 페어링(가져온 후 다시 페어링), 접근성 서비스 설정(Android 설정에서 다시 켜기), 샌드박스 작업 공간, 파일 라이브러리 첨부 파일.</string>
     <string name="backup_export">백업 내보내기</string>
     <string name="backup_export_failed">백업을 저장할 수 없습니다.</string>
@@ -261,7 +261,7 @@
     <string name="banner_a11y_not_running_detail">껐다가 다시 켜세요</string>
     <string name="banner_a11y_off">접근성 서비스가 꺼져 있어요</string>
     <string name="banner_a11y_off_detail">Mika가 가상 화면을 읽고 제어하는 데 사용해요</string>
-    <string name="banner_a11y_restricted_detail">Mika 앱 정보에서 제한된 설정을 허용하세요</string>
+    <string name="banner_a11y_restricted_detail">Saux 앱 정보에서 제한된 설정을 허용하세요</string>
     <string name="banner_connecting">휴대전화 제어를 연결하는 중</string>
     <string name="banner_connecting_detail">몇 초면 돼요</string>
     <string name="banner_failed">휴대전화 제어에 문제가 있어요</string>
@@ -625,7 +625,7 @@
     <string name="calls_helper_repair_needed">페어링 정보를 사용할 수 없습니다. 이 휴대전화에서 다시 페어링하세요.</string>
     <string name="calls_helper_set_up">설정</string>
     <string name="calls_helper_setup_intro">일반 통화는 Android가 처리합니다. Mika은 AI 통화에서 듣고 말하기 위해 오디오 도우미를 사용합니다. 무선 디버깅으로 컴퓨터 없이 휴대전화에서 도우미를 시작하거나 복구할 수 있습니다. 페어링하려면 Wi-Fi에 연결하세요. 실시간 AI 음성에는 인터넷 연결도 필요합니다.</string>
-    <string name="calls_helper_setup_title">Mika 오디오 도우미</string>
+    <string name="calls_helper_setup_title">Saux 오디오 도우미</string>
     <string name="calls_helper_setup_wireless">무선 복구 설정</string>
     <string name="calls_helper_show_usb">컴퓨터를 사용하는 방법</string>
     <string name="calls_helper_unavailable">이 기기에서는 오디오 도우미를 설정할 수 없습니다.</string>
@@ -745,7 +745,7 @@
     <string name="calls_settings_this_phone">이 휴대전화</string>
     <string name="calls_settings_title">전화 설정</string>
     <string name="calls_setup_credentials">선택한 음성 서비스 실시간 음성 인증 정보를 설정하세요.</string>
-    <string name="calls_setup_shell">먼저 Mika 내장 어시스턴트에 연결하세요.</string>
+    <string name="calls_setup_shell">먼저 Saux 내장 어시스턴트에 연결하세요.</string>
     <string name="calls_sim">발신에 사용할 SIM</string>
     <string name="calls_sim_ask_each_time">선호 SIM 없음</string>
     <string name="calls_sim_clear_preferred">선호 SIM 지우기</string>
@@ -909,7 +909,7 @@
     <string name="capsule_card_size_xlarge">매우 크게</string>
     <string name="capsule_continuing">이어서 진행 중</string>
     <string name="capsule_desc_needs">%1$s, 눌러서 처리</string>
-    <string name="capsule_desc_other">Mika: %1$s, 눌러서 자세히 보기</string>
+    <string name="capsule_desc_other">Saux: %1$s, 눌러서 자세히 보기</string>
     <string name="capsule_desc_running">Mika가 작업 중: %1$s, 눌러서 자세히 보기</string>
     <string name="capsule_done">완료</string>
     <string name="capsule_done_tap">완료 · 눌러서 결과 보기</string>
@@ -928,7 +928,7 @@
     <string name="capsule_idle_opacity">대기 중 불투명도</string>
     <string name="capsule_idle_opacity_detail">몇 초 동안 만지지 않았을 때의 농도이며, 처리가 필요한 상태는 항상 완전히 보여요</string>
     <string name="capsule_mode_always">항상</string>
-    <string name="capsule_mode_always_detail">작업이 없어도 화면에 Mika 아이콘을 계속 표시해요</string>
+    <string name="capsule_mode_always_detail">작업이 없어도 화면에 Saux 아이콘을 계속 표시해요</string>
     <string name="capsule_mode_off">끄기</string>
     <string name="capsule_mode_off_detail">알림만 사용</string>
     <string name="capsule_mode_tasks">작업 중에만</string>
@@ -950,7 +950,7 @@
     <string name="capsule_then_tap_right">끝나면 오른쪽을 누르세요</string>
     <string name="capsule_thinking">다음 단계를 생각하는 중</string>
     <string name="capsule_tile_enabled">빠른 설정에서 사용 가능</string>
-    <string name="capsule_tile_label">Mika 캡슐</string>
+    <string name="capsule_tile_label">Saux 캡슐</string>
     <string name="capsule_tile_setup">Mika를 열고 휴대전화 제어를 설정한 후 플로팅 캡슐을 사용하세요.</string>
     <string name="capsule_voice_answer_title">Mika에게 답하는 중</string>
     <string name="capsule_voice_answered">답변함: %1$s</string>
@@ -966,7 +966,7 @@
     <string name="capsule_voice_foot_send_up">손 떼면 전송 · 위로 끌면 취소 또는 수정</string>
     <string name="capsule_voice_need_mic">눌러서 Mika의 마이크 허용</string>
     <string name="capsule_voice_not_ready">음성 입력이 준비되지 않았어요 · 누르기</string>
-    <string name="capsule_voice_open">Mika 열기</string>
+    <string name="capsule_voice_open">Saux 열기</string>
     <string name="capsule_voice_send">보내기</string>
     <string name="capsule_voice_sent">보냄: %1$s</string>
     <string name="capsule_voice_service_need_mic">음성 인식이 아직 녹음할 수 없어요 · 누르기</string>
@@ -1032,7 +1032,7 @@
     <string name="chat_example_follow_blurb">개발자를 팔로우하고 대화에 참여하기</string>
     <string name="chat_example_follow_title">크리에이터 팔로우</string>
     <string name="chat_example_github_star">https://github.com/wangzan101/mika 를 열고 이 프로젝트에 별을 달아 줘</string>
-    <string name="chat_example_github_star_blurb">오픈 소스 Mika 프로젝트 응원하기</string>
+    <string name="chat_example_github_star_blurb">오픈 소스 Saux 프로젝트 응원하기</string>
     <string name="chat_example_github_star_title">GitHub 프로젝트에 스타 주기</string>
     <string name="chat_example_group_summary">WhatsApp에서 오늘 읽지 않은 메시지를 요약하고 답장이 필요한 내용을 표시해 줘</string>
     <string name="chat_example_group_summary_blurb">오늘 읽지 않은 메시지를 한 줄로</string>
@@ -1044,9 +1044,9 @@
     <string name="chat_example_replace_title">현재 초안을 바꿀까요?</string>
     <string name="chat_example_schedule">매일 아침 8시에 오늘 날씨 확인하라고 알림해 줘</string>
     <string name="chat_example_schedule_title">매일 알림 설정</string>
-    <string name="chat_example_share">Mika 프로젝트 링크 https://github.com/wangzan101/mika를 친구에게 공유하고, 휴대폰을 대신 조작해 준다고 알려 줘</string>
+    <string name="chat_example_share">Saux 프로젝트 링크 https://github.com/wangzan101/mika를 친구에게 공유하고, 휴대폰을 대신 조작해 준다고 알려 줘</string>
     <string name="chat_example_share_blurb">필요한 친구에게 추천하기</string>
-    <string name="chat_example_share_title">친구에게 Mika 공유</string>
+    <string name="chat_example_share_title">친구에게 Saux 공유</string>
     <string name="chat_expand_steps">단계 보기</string>
     <string name="chat_go_settings">설정 열기</string>
     <string name="chat_greeting_afternoon">좋은 오후예요</string>
@@ -1082,7 +1082,7 @@
     <string name="chat_queued">대기 중</string>
     <string name="chat_quote">인용</string>
     <string name="chat_quote_remove">인용 삭제</string>
-    <string name="chat_quoting_mika">Mika 인용: %1$s</string>
+    <string name="chat_quoting_mika">Saux 인용: %1$s</string>
     <string name="chat_quoting_you">내 말 인용: %1$s</string>
     <string name="chat_read_aloud">Read aloud</string>
     <string name="chat_refuse">거부</string>
@@ -1130,7 +1130,7 @@
     <string name="chatgpt_fail_id_token">ChatGPT 계정을 확인하지 못했어요. 다시 시도하세요.</string>
     <string name="chatgpt_fail_mismatch">로그인 응답이 이번 시도와 맞지 않아요. 다시 시도하세요.</string>
     <string name="chatgpt_fail_network">ChatGPT에 연결하지 못했어요. 네트워크를 확인하고 다시 시도하세요.</string>
-    <string name="chatgpt_fail_no_client">ChatGPT가 Mika 등록을 마치지 못했어요. 다시 시도하세요.</string>
+    <string name="chatgpt_fail_no_client">ChatGPT가 Saux 등록을 마치지 못했어요. 다시 시도하세요.</string>
     <string name="chatgpt_fail_no_plan">Mika가 ChatGPT 요금제를 사용하도록 허용되지 않았어요. 다시 로그인하고 요금제 사용을 허용하세요 (Plus 또는 Pro 필요).</string>
     <string name="chatgpt_fail_region">OpenAI가 지원하지 않는 지역의 네트워크예요. 다른 네트워크로 시도하세요.</string>
     <string name="chatgpt_fail_timed_out">로그인 시간이 초과됐어요. 다시 시도하세요.</string>
@@ -1139,16 +1139,16 @@
     <string name="chatgpt_no_browser">로그인에 쓸 브라우저를 찾지 못했어요.</string>
     <string name="chatgpt_page_back">Mika로 돌아가기</string>
     <string name="chatgpt_page_done">로그인했어요. Mika로 돌아가세요.</string>
-    <string name="chatgpt_page_title">Mika</string>
+    <string name="chatgpt_page_title">Saux</string>
     <string name="chatgpt_plan_note">ChatGPT 요금제를 사용 중이에요. Plus는 5시간 한도를 이 요금제를 쓰는 다른 앱과 공유하고, Pro는 5시간 한도가 없어요.</string>
-    <string name="chatgpt_revoke_unconfirmed">이 휴대전화에서는 로그아웃했지만 ChatGPT가 확인해 주지 않았어요. ChatGPT 설정에서 Mika 연결을 해제할 수도 있어요.</string>
+    <string name="chatgpt_revoke_unconfirmed">이 휴대전화에서는 로그아웃했지만 ChatGPT가 확인해 주지 않았어요. ChatGPT 설정에서 Saux 연결을 해제할 수도 있어요.</string>
     <string name="chatgpt_sign_out">로그아웃</string>
     <string name="chatgpt_signed_in">로그인됨</string>
     <string name="chatgpt_signed_out">로그아웃됨</string>
     <string name="chatgpt_signed_out_note">이 휴대전화에서 로그아웃했어요. 요금제를 다시 쓰려면 ChatGPT로 계속을 누르세요. 모델 선택은 유지돼요.</string>
     <string name="chatgpt_signin_notif_body">브라우저에서 ChatGPT에 로그인하기를 기다리는 중</string>
     <string name="chatgpt_signin_notif_title">ChatGPT에 로그인하는 중</string>
-    <string name="chatgpt_use_plan_body">이 앱의 해당 AI 요청을 ChatGPT 요금제에 포함된 사용량이나 크레딧 잔액으로 처리해요. ChatGPT Plus와 Pro에서 쓸 수 있어요. Mika 자체는 무료이며 Mika가 청구하는 비용은 없어요.</string>
+    <string name="chatgpt_use_plan_body">이 앱의 해당 AI 요청을 ChatGPT 요금제에 포함된 사용량이나 크레딧 잔액으로 처리해요. ChatGPT Plus와 Pro에서 쓸 수 있어요. Saux 자체는 무료이며 Mika가 청구하는 비용은 없어요.</string>
     <string name="chatgpt_use_plan_title">ChatGPT 요금제 사용</string>
     <string name="chatgpt_waiting">브라우저에서 로그인을 마친 다음 Mika로 돌아오세요.</string>
     <string name="chatgpt_welcome_body">이 앱의 해당 사용량은 ChatGPT 요금제로 처리돼요. 사용량은 ChatGPT 설정에서 관리하세요.</string>
@@ -1463,7 +1463,7 @@
     <string name="explain_a11y_not_running_body">시스템 설정에는 Mika의 접근성 서비스가 켜져 있다고 나오지만 실제로는 실행 중이 아니에요(Mika를 강제 종료한 뒤에 자주 생겨요). 접근성 설정에서 Mika를 껐다가 다시 켜세요.</string>
     <string name="explain_a11y_off">접근성 서비스 켜기</string>
     <string name="explain_a11y_off_body">Mika는 접근성 서비스로 자체 가상 화면을 읽고 제어해요. 시스템 설정의 접근성에서 Mika를 찾아 켜세요(휴대전화에 따라 “다운로드한 앱”이나 “설치된 서비스” 아래에 있어요).</string>
-    <string name="explain_a11y_restricted_body">Android에서는 앱 스토어 밖에서 설치한 앱의 접근성 서비스 연결을 제한된 설정을 허용할 때까지 차단할 수 있어요. Mika 앱 정보를 열고 메뉴에 “제한된 설정 허용”이 있으면 선택하세요. 그다음 접근성 설정에서 Mika를 껐다가 다시 켜세요.</string>
+    <string name="explain_a11y_restricted_body">Android에서는 앱 스토어 밖에서 설치한 앱의 접근성 서비스 연결을 제한된 설정을 허용할 때까지 차단할 수 있어요. Saux 앱 정보를 열고 메뉴에 “제한된 설정 허용”이 있으면 선택하세요. 그다음 접근성 설정에서 Mika를 껐다가 다시 켜세요.</string>
     <string name="explain_a11y_restricted_off_body">Android에서 Mika를 켤 수 없다면 Mika의 앱 정보를 열고 메뉴에 “제한된 설정 허용”이 있으면 선택하세요. 그런 다음 접근성 설정으로 돌아가 Mika를 켜세요.</string>
     <string name="explain_focus">Android 14 이상 권장</string>
     <string name="explain_focus_body">Android 12~13에서는 백그라운드 작업이 내 화면의 포커스에 영향을 줄 수 있어요. Mika가 가상 화면에서 앱을 열거나 스크롤하면 입력 중인 칸이 잠깐 포커스를 잃어 다시 눌러야 할 수 있어요. Android 14부터는 가상 화면이 자체 포커스를 가져요. 이 휴대전화는 Android %1$s이며, 작업은 평소처럼 동작해요.</string>
@@ -1482,7 +1482,7 @@
     <string name="export_delivering">저장하는 중…</string>
     <string name="export_done">내보냈습니다</string>
     <string name="export_failed">내보내기 실패: %1$s</string>
-    <string name="export_filename_fallback">Mika 대화</string>
+    <string name="export_filename_fallback">Saux 대화</string>
     <string name="export_format">형식</string>
     <string name="export_format_json">JSON</string>
     <string name="export_format_markdown">Markdown</string>
@@ -1496,7 +1496,7 @@
     <string name="export_label_cancelled">취소됨</string>
     <string name="export_label_exported">내보낸 시간</string>
     <string name="export_label_files">파일</string>
-    <string name="export_label_mika">Mika</string>
+    <string name="export_label_mika">Saux</string>
     <string name="export_label_missing_asset">없음: %1$s</string>
     <string name="export_label_model">모델</string>
     <string name="export_label_not_done">완료되지 않음: %1$s</string>
@@ -1636,7 +1636,7 @@
     <string name="follow_up_steer_hint_queued">작업이 시작되면 적용됩니다</string>
     <string name="gate_finish_app">“%1$s”에서 직접 처리해야 해요. 끝나면 계속을 누르세요</string>
     <string name="gate_finish_unknown">방금 연 앱에서 직접 처리해야 해요. 끝나면 계속을 누르세요</string>
-    <string name="gate_move_back_failed">앱을 Mika 화면으로 되돌리지 못했어요. 계속을 눌러 다시 시도하세요</string>
+    <string name="gate_move_back_failed">앱을 Saux 화면으로 되돌리지 못했어요. 계속을 눌러 다시 시도하세요</string>
     <string name="gate_moved_away">이 앱을 직접 열었어요. 끝나면 계속을 누르세요</string>
     <string name="gate_pick_app">“%1$s”이(가) 어떤 것을 쓸지 묻고 있어요. 화면에서 선택하세요</string>
     <string name="gate_pick_system">시스템이 어떤 것을 쓸지 묻고 있어요. 화면에서 선택하세요</string>
@@ -1653,15 +1653,15 @@
     <string name="heads_up_body">%1$s 이 알림은 이제 알림 창에 조용히 쌓여서 놓치기 쉬워요. %2$s“%3$s”을(를) 누르고 “화면에 팝업”을 켜세요.</string>
     <string name="heads_up_lead_attention">직접 처리나 승인이 필요할 때</string>
     <string name="heads_up_lead_result">작업이 끝났을 때</string>
-    <string name="heads_up_path">설정 › 앱 › Mika › 알림 › %1$s › 화면에 팝업 (휴대전화에 따라 “배너”나 “플로팅 알림”이라고 해요)</string>
+    <string name="heads_up_path">설정 › 앱 › Saux › 알림 › %1$s › 화면에 팝업 (휴대전화에 따라 “배너”나 “플로팅 알림”이라고 해요)</string>
     <string name="heads_up_title">“%1$s” 알림이 팝업으로 표시되지 않아요</string>
     <string name="hide">숨기기</string>
     <string name="image_ask_before_generate">Ask before each picture</string>
     <string name="image_ask_before_save">Ask before each save</string>
-    <string name="image_enable">Allow Mika to make pictures</string>
+    <string name="image_enable">Allow Saux to make pictures</string>
     <string name="image_enable_note">Off by default. No image tools are offered while this is off</string>
     <string name="image_footer">Pictures are written to the conversation workspace. Saving to the gallery needs the switch above; sending them on is still done in the target app.</string>
-    <string name="image_hint">Mika can make pictures with your own image model. The pictures stay in this conversation’s workspace and show up in the chat.</string>
+    <string name="image_hint">Saux can make pictures with your own image model. The pictures stay in this conversation’s workspace and show up in the chat.</string>
     <string name="image_limits">Limits and saving</string>
     <string name="image_max_per_task">Pictures per task</string>
     <string name="image_model_name">Model</string>
@@ -1671,7 +1671,7 @@
     <string name="image_protocol_openai">OpenAI Images</string>
     <string name="image_provider">Service</string>
     <string name="image_save_enabled">Allow saving to the gallery</string>
-    <string name="image_save_enabled_note">Off by default. Saving writes to Pictures/Mika</string>
+    <string name="image_save_enabled_note">Off by default. Saving writes to Pictures/Saux</string>
     <string name="image_supports_edit">Can edit from a reference picture</string>
     <string name="image_test">Make a test picture</string>
     <string name="image_test_failed">The test failed: %1$s</string>
@@ -1693,7 +1693,7 @@
     <string name="install_skills">스킬 스크립트 동기화 중</string>
     <string name="install_unpack_failed">환경의 압축을 풀지 못했어요. Mika를 다시 설치하세요: %1$s</string>
     <string name="install_unsupported">이 기기에서는 지원하지 않아요 (arm64 필요)</string>
-    <string name="issue_body">- 기기: %1$s\n- Android 버전: %2$s (SDK %3$d)\n- Mika 버전: %4$s (빌드 %5$s)\n\n### 어떤 문제가 있었나요\n\n\n### 어떻게 했나요\n\n\n### 기대한 동작\n\n\n### 진단 정보\n(선택) Mika에서 정보 › 의견 보내기 › 진단 정보 복사를 눌러 여기에 붙여넣으세요\n\n</string>
+    <string name="issue_body">- 기기: %1$s\n- Android 버전: %2$s (SDK %3$d)\n- Saux 버전: %4$s (빌드 %5$s)\n\n### 어떤 문제가 있었나요\n\n\n### 어떻게 했나요\n\n\n### 기대한 동작\n\n\n### 진단 정보\n(선택) Mika에서 정보 › 의견 보내기 › 진단 정보 복사를 눌러 여기에 붙여넣으세요\n\n</string>
     <string name="jev_aiplatform_unsupported">Google Cloud AI Platform 엔드포인트(aiplatform.googleapis.com)는 지원되지 않습니다. Gemini API 키와 함께 Gemini Developer API(generativelanguage.googleapis.com)를 사용하세요.</string>
     <string name="jev_apply_note">저장하면 새 작업부터 사용 여부와 연결 설정이 적용됩니다.</string>
     <string name="jev_enabled">판단 모델 사용</string>
@@ -1847,7 +1847,7 @@
     <string name="mcp_cli_connect_sub">컴퓨터에서 USB나 페어링된 무선 디버깅으로 실행하세요. connect가 연결을 확인해요. 스킬만 설치했다면 에이전트에게 함께 제공된 클라이언트를 실행하라고 하세요.</string>
     <string name="mcp_cli_connection_check">connect가 연결을 확인해요. 요청이 성공하면 위의 시간이 갱신돼요.</string>
     <string name="mcp_cli_install">1. 컴퓨터 설정</string>
-    <string name="mcp_cli_install_prompt">Follow https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md to install Mika CLI or the Skill for this agent. Use the connection method selected on the phone: USB uses authorized ADB; Wi-Fi/private VPN uses the HTTP address and a private token file. Run connect to verify the connection. With only the Skill, use its bundled script. Do not submit phone tasks or print tokens in the conversation.</string>
+    <string name="mcp_cli_install_prompt">Follow https://github.com/Arvindvincentz/mika-phone/blob/main/docs/agent-quickstart.en.md to install Saux CLI or the Skill for this agent. Use the connection method selected on the phone: USB uses authorized ADB; Wi-Fi/private VPN uses the HTTP address and a private token file. Run connect to verify the connection. With only the Skill, use its bundled script. Do not submit phone tasks or print tokens in the conversation.</string>
     <string name="mcp_cli_install_sub">설치 안내를 컴퓨터의 AI에게 보내거나, 컴퓨터에서 직접 따라 하세요.</string>
     <string name="mcp_cli_network_sub">컴퓨터의 비공개 파일에 토큰을 저장한 다음, 명령의 /path/to/token을 그 경로로 바꾸세요. 스킬만 설치했다면 에이전트에게 함께 제공된 클라이언트를 쓰라고 하세요.</string>
     <string name="mcp_connect_about">이 서비스 정보</string>
@@ -1963,7 +1963,7 @@
     <string name="mcp_transport_usb">USB (권장)</string>
     <string name="mcp_turn_off">끄기</string>
     <string name="mcp_usb_client">3. MCP 클라이언트 설정</string>
-    <string name="mcp_usb_client_instructions">Add a Streamable HTTP MCP server at http://127.0.0.1:%1$d/mcp on this computer. Set the Authorization header to Bearer followed by the token printed by the Mika start command. Do not print the token in the conversation. Connect or refresh the tool list and check that the request time on the phone updates. Guide: https://github.com/wangzan101/Mika/blob/main/docs/mcp.en.md</string>
+    <string name="mcp_usb_client_instructions">Add a Streamable HTTP MCP server at http://127.0.0.1:%1$d/mcp on this computer. Set the Authorization header to Bearer followed by the token printed by the Saux start command. Do not print the token in the conversation. Connect or refresh the tool list and check that the request time on the phone updates. Guide: https://github.com/Arvindvincentz/mika-phone/blob/main/docs/mcp.en.md</string>
     <string name="mcp_usb_client_sub">시작 명령이 컴퓨터에 주소와 토큰을 출력해요. 이를 클라이언트에 추가하고 위의 요청 시간이 갱신되는지 확인하세요.</string>
     <string name="mcp_usb_forward">2. 연결 전달</string>
     <string name="mcp_usb_forward_sub">같은 컴퓨터에서 실행하면 클라이언트 연결이 휴대전화로 전달돼요.</string>
@@ -2274,7 +2274,7 @@
     <string name="net_proxy_auth_failed">네트워크 프록시가 사용자 이름이나 비밀번호를 거부했어요. 설정 › 네트워크 프록시에서 확인하세요.</string>
     <string name="net_proxy_browser_socks_auth">내장 브라우저는 사용자 이름과 비밀번호가 필요한 SOCKS 프록시를 쓸 수 없어 직접 연결해요.</string>
     <string name="net_proxy_browser_unsupported">이 휴대전화의 WebView는 앱별 프록시를 지원하지 않아 내장 브라우저는 직접 연결해요.</string>
-    <string name="net_proxy_container_only">https:// 프록시는 ‘파일 및 컴퓨팅 환경’의 명령에만 쓰이고, Mika 자체 연결은 계속 직접 연결해요. 모두 프록시를 거치게 하려면 http:// 또는 socks5://를 쓰세요.</string>
+    <string name="net_proxy_container_only">https:// 프록시는 ‘파일 및 컴퓨팅 환경’의 명령에만 쓰이고, Saux 자체 연결은 계속 직접 연결해요. 모두 프록시를 거치게 하려면 http:// 또는 socks5://를 쓰세요.</string>
     <string name="net_proxy_hint">Mika의 모델 호출(대화, 모델 목록, 계정 로그인), 앱 안에서의 업데이트 다운로드, 내장 브라우저, 그리고 ‘파일 및 컴퓨팅 환경’의 명령(그곳에서 네트워크 접속이 켜져 있을 때)에 사용돼요. 이 휴대전화나 로컬 네트워크의 주소(localhost, 192.168.x.x, 10.x.x.x, .local로 끝나는 이름)는 항상 직접 연결하므로 로컬 모델도 그대로 쓸 수 있어요. user:password@를 포함할 수 있으며, 이 휴대전화에 암호화되어 저장돼요. 비워 두면 직접 연결해요.</string>
     <string name="net_proxy_invalid">http://host:port 형식으로 입력하세요(socks5, socks5h, https도 가능). 호스트 앞에 user:password@를 붙일 수도 있어요.</string>
     <string name="net_proxy_row_sub">모델 호출, 업데이트, 내장 브라우저, 명령에 사용돼요</string>
@@ -2286,7 +2286,7 @@
     <string name="no_thanks">괜찮아요</string>
     <string name="not_found">찾은 내용이 없어요</string>
     <string name="not_selected">선택되지 않음</string>
-    <string name="notice_hint_capsule_desc">Mika, 알릴 만한 알림 %1$d개</string>
+    <string name="notice_hint_capsule_desc">Saux, 알릴 만한 알림 %1$d개</string>
     <string name="notice_hint_entry">알릴 만함 (%1$d)</string>
     <string name="notice_hint_feedback">확인함 %1$d · 보기 전에 처리함 %2$d</string>
     <string name="notice_hint_open">알릴 만한 알림 보기</string>
@@ -2300,13 +2300,13 @@
     <string name="notif_app_on">Mika가 알림을 보낼 수 있어요</string>
     <string name="notif_attention_when">직접 처리, 승인, 답변이 필요할 때</string>
     <string name="notif_channel_prepare">백그라운드 준비</string>
-    <string name="notif_footer">Android에서는 알림 종류별로 팝업 표시나 소리 여부를 시스템 설정에서 직접 바꿀 수 있어요. 위 항목을 누르면 해당 설정 페이지가 열려요. 경로: 설정 › 앱 › Mika › 알림</string>
+    <string name="notif_footer">Android에서는 알림 종류별로 팝업 표시나 소리 여부를 시스템 설정에서 직접 바꿀 수 있어요. 위 항목을 누르면 해당 설정 페이지가 열려요. 경로: 설정 › 앱 › Saux › 알림</string>
     <string name="notif_heads_up">팝업으로 표시</string>
     <string name="notif_normal">보통</string>
     <string name="notif_preparing">Mika가 준비 중이에요</string>
     <string name="notif_progress_when">작업이 실행되는 동안 항상 알림 창에 표시</string>
     <string name="notif_quiet">알림 창에만 표시</string>
-    <string name="notif_result_title">Mika 작업 결과</string>
+    <string name="notif_result_title">Saux 작업 결과</string>
     <string name="notif_result_when">작업이 끝났을 때</string>
     <string name="notifications_title">알림</string>
     <string name="ok_got_it">확인</string>
@@ -2559,8 +2559,8 @@
     <string name="phone_shizuku_ready">실행 중 · 권한 허용됨</string>
     <string name="phone_shizuku_yes">예</string>
     <string name="phone_skip_note">지금은 건너뛰고 웹, 파일, 채팅만 써도 돼요. Mika가 처음 앱이 필요할 때 다시 알려 드릴게요.</string>
-    <string name="phone_start_using">Mika 사용 시작</string>
-    <string name="phone_step_a11y">Mika 접근성 켜기</string>
+    <string name="phone_start_using">Saux 사용 시작</string>
+    <string name="phone_step_a11y">Saux 접근성 켜기</string>
     <string name="phone_step_a11y_action">접근성 설정 열기</string>
     <string name="phone_step_a11y_body">시스템의 “접근성” 설정에서 Mika를 찾아 켜세요. 그러면 페어링할 때 Mika가 페어링 코드를 직접 읽어서 입력할 필요가 없어요. 건너뛰어도 돼요(권장). 페어링한 뒤 Mika가 Android의 “제한된 설정”에 막히지 않고 알아서 켜며, 이때는 알림에서 코드를 입력해요. 시스템에서 “앱이 권한 요청을 가리고 있습니다”라고 하면 다른 앱의 플로팅 창이나 버블을 닫고 다시 시도하세요.</string>
     <string name="phone_step_a11y_brief">Mika가 페어링 코드를 직접 읽어요</string>
@@ -2785,7 +2785,7 @@
     <string name="proactive_footer_send">모델로 보내는 것: 선택한 앱의 알림 제목, 본문, 최근 메시지를 한 번에 앱 하나씩, 확인한 모델로 보냅니다. 앱 패키지 이름, 그룹인지 개인 대화인지, 각 알림을 열었는지 지웠는지, 기존 주제 이름(최대 30개)도 함께 보냅니다. 일·주·월별 요약은 이미 만든 문장만으로 만들며 알림 원문은 보내지 않습니다. 일별 요약에는 대화 이름도 함께 보냅니다.</string>
     <string name="proactive_footer_store">이 기기에 암호화되어 저장되는 것: 짧은 주제, 대화하는 사람과 그룹의 이름 및 추정한 관계. 판정 결과는 메모리에만 있습니다. 알림 안내를 열면 해당 알림이 대화에 기록되어 다른 대화처럼 저장되고, 거기서 이어서 말하면 그 텍스트가 작업하는 모델로 전송됩니다. 스위치를 끄거나 ‘Mika가 알게 된 것’의 내용을 삭제하거나 비워도 그 대화는 삭제되지 않습니다.</string>
     <string name="proactive_helper_failed">이 방법으로는 허용하지 못했습니다. 위의 \'권한 허용\'을 사용해 보세요.</string>
-    <string name="proactive_helper_grant">Mika 도우미로 허용</string>
+    <string name="proactive_helper_grant">Saux 도우미로 허용</string>
     <string name="proactive_helper_grant_body">Mika의 휴대폰 도우미가 시스템 설정에서 Mika의 \'알림 접근\'을 켭니다.\n\n민감한 권한으로, 기술적으로는 모든 알림을 읽을 수 있습니다. Mika는 이 페이지에서 선택한 앱만 읽습니다. 시스템 설정에서 언제든 취소할 수 있습니다.</string>
     <string name="proactive_helper_grant_confirm">허용</string>
     <string name="proactive_helper_unavailable">휴대폰 조작이 아직 준비되지 않았습니다. 먼저 설정하거나 위의 \'권한 허용\'을 사용하세요.</string>
@@ -2961,7 +2961,7 @@
     <string name="quit_confirm_action">종료</string>
     <string name="quit_confirm_body">실행 중인 작업이 중지되고 플로팅 캡슐과 알림이 사라집니다. Mika를 다시 열면 모두 돌아옵니다.</string>
     <string name="quit_row_sub">백그라운드 작업을 중지하고 플로팅 캡슐을 숨깁니다</string>
-    <string name="quit_title">Mika 완전히 종료</string>
+    <string name="quit_title">Saux 완전히 종료</string>
     <string name="range_end">범위 끝</string>
     <string name="range_start">범위 시작</string>
     <string name="realtime_also_used">이 선택을 함께 사용하는 기능</string>
@@ -2975,7 +2975,7 @@
     <string name="rec_a11y">접근성 자동으로 켜기</string>
     <string name="rec_a11y_body">Mika는 접근성을 이용해 화면의 글자와 버튼을 읽어요. 이 기능을 켜면 Mika가 시스템 설정에서 자체 접근성 서비스를 대신 켜 줘요. 이미 켜 둔 다른 접근성 서비스에는 영향이 없어요. 이 기능을 끄면 Mika가 자체 서비스도 꺼요.</string>
     <string name="rec_auto_wireless">무선 디버깅 자동으로 켜기</string>
-    <string name="rec_auto_wireless_body">Wi-Fi가 끊기거나 휴대전화를 재부팅하면 시스템이 “무선 디버깅”을 꺼요. 휴대전화 제어는 보통 무선 디버깅이 필요 없고, Mika 업데이트 후처럼 다시 시작할 때만 필요해요. 이 기능을 켜면 그런 때 Wi-Fi에 연결되어 있으면 Mika가 무선 디버깅을 켜고 다시 연결해요. 대신 꺼 주지는 않아요. “재부팅 후 복원”과 같은 “시스템 설정 수정” 권한을 쓰며, 허용한 Wi-Fi에서만 동작해요. 끄면 Mika가 이 동작을 멈춰요.</string>
+    <string name="rec_auto_wireless_body">Wi-Fi가 끊기거나 휴대전화를 재부팅하면 시스템이 “무선 디버깅”을 꺼요. 휴대전화 제어는 보통 무선 디버깅이 필요 없고, Saux 업데이트 후처럼 다시 시작할 때만 필요해요. 이 기능을 켜면 그런 때 Wi-Fi에 연결되어 있으면 Mika가 무선 디버깅을 켜고 다시 연결해요. 대신 꺼 주지는 않아요. “재부팅 후 복원”과 같은 “시스템 설정 수정” 권한을 쓰며, 허용한 Wi-Fi에서만 동작해요. 끄면 Mika가 이 동작을 멈춰요.</string>
     <string name="rec_battery">배터리 제한 없음</string>
     <string name="rec_battery_body">이 기능을 켜면 Mika가 시스템의 배터리 최적화 예외 목록에 추가돼요. 전력 절약을 이유로 백그라운드에서 종료되지 않아 휴대전화 제어가 덜 끊겨요. 배터리를 조금 더 쓸 수 있어요. 끄면 시스템 기본값으로 돌아가요.</string>
     <string name="rec_boot">재부팅 후 복원</string>
@@ -3086,7 +3086,7 @@
     <string name="result_unchanged">변화 없음</string>
     <string name="retry">다시 시도</string>
     <string name="role_image">Image model</string>
-    <string name="role_image_what">Makes pictures Mika can use</string>
+    <string name="role_image_what">Makes pictures Saux can use</string>
     <string name="role_light">경량 모델</string>
     <string name="role_light_hint">저렴하고 빠른 모델이 좋아요.</string>
     <string name="role_light_what">점검, 메모 같은 작은 일이에요</string>
@@ -3100,7 +3100,7 @@
     <string name="role_vision_hint">선택 사항이며, 없으면 Mika가 화면을 텍스트로 읽어요.</string>
     <string name="role_vision_what">스크린샷을 봐요</string>
     <string name="role_voice">음성 모델</string>
-    <string name="role_voice_what">Lets Mika speak and read answers aloud</string>
+    <string name="role_voice_what">Lets Saux speak and read answers aloud</string>
     <string name="routes_clear_all">모두 지우기</string>
     <string name="routes_clear_body">지우면 Mika가 다음부터 다시 한 단계씩 풀어 가요. 다른 설정은 그대로예요.</string>
     <string name="routes_clear_title">저장된 경로를 모두 지울까요?</string>
@@ -3148,8 +3148,8 @@
     <string name="screen_camera">Mika를 위해 이 화면 캡처</string>
     <string name="screen_control_active">직접 조작 중 · 탭하여 돌려주기</string>
     <string name="screen_control_failed">제어할 수 없거나 화면이 변경되었습니다. 다시 시도하세요.</string>
-    <string name="screen_control_hint">Mika 조작 중 · 탭하여 인계받기</string>
-    <string name="screen_control_resume">Mika 계속</string>
+    <string name="screen_control_hint">Saux 조작 중 · 탭하여 인계받기</string>
+    <string name="screen_control_resume">Saux 계속</string>
     <string name="screen_control_send_text">텍스트 입력</string>
     <string name="screen_control_start">직접 제어</string>
     <string name="screen_control_text">선택한 입력란에 넣을 텍스트</string>
@@ -3183,7 +3183,7 @@
     <string name="self_consent_search">Mika가 브라우저에서 “%1$s”을(를) 검색하려고 합니다. 허용할까요?</string>
     <string name="self_file_failed">해당 파일을 열 수 없습니다</string>
     <string name="self_file_notice">Mika에 보여 줄 파일이 있습니다</string>
-    <string name="self_notify_channel">Mika 작업</string>
+    <string name="self_notify_channel">Saux 작업</string>
     <string name="self_notify_channel_desc">Mika가 열거나 보여 주는 항목</string>
     <string name="self_notify_open">보기</string>
     <string name="self_screen_notice">Mika가 %1$s을(를) 보여 주려 합니다</string>
@@ -3268,13 +3268,13 @@
     <string name="selfcheck_target_row">행 %1$d</string>
     <string name="selfcheck_target_taps">탭 횟수: %1$d</string>
     <string name="selfcheck_target_tick">체크 %1$d</string>
-    <string name="selfcheck_target_title">Mika 자가 점검 페이지</string>
+    <string name="selfcheck_target_title">Saux 자가 점검 페이지</string>
     <string name="selfcheck_task_running">작업이 실행 중이에요. 끝난 뒤에 자가 점검을 시작하세요.</string>
     <string name="selfcheck_title">호환성 자가 점검</string>
     <string name="sentence_sep"> </string>
     <string name="settings_a11y">접근성 서비스</string>
     <string name="settings_a11y_sub">Mika의 가상 화면을 읽고 제어해요</string>
-    <string name="settings_about">Mika 정보</string>
+    <string name="settings_about">Saux 정보</string>
     <string name="settings_advanced">고급</string>
     <string name="settings_advanced_sub">확장, 네트워크, 런타임 및 유지보수</string>
     <string name="settings_all_ready_detail">모델 설정됨 · 휴대전화 제어 준비됨</string>
@@ -3393,7 +3393,7 @@
     <string name="signin_openrouter_manage">OpenRouter의 Keys 페이지 열기</string>
     <string name="signin_openrouter_name">%1$s (로그인됨)</string>
     <string name="signin_openrouter_note">타사 앱을 위한 OpenRouter의 공식 로그인이에요. 키는 이 휴대전화에 암호화되어 저장돼요. 더 이상 쓰지 않으려면 OpenRouter의 Keys 페이지에서 삭제하세요.</string>
-    <string name="signin_openrouter_signed_in_note">사용량은 OpenRouter 잔액에서 차감돼요. 키는 이 휴대전화에 암호화되어 저장돼요. 더 이상 쓰지 않으려면 OpenRouter의 Keys 페이지에서 \"Mika\"라는 키를 삭제하세요.</string>
+    <string name="signin_openrouter_signed_in_note">사용량은 OpenRouter 잔액에서 차감돼요. 키는 이 휴대전화에 암호화되어 저장돼요. 더 이상 쓰지 않으려면 OpenRouter의 Keys 페이지에서 \"Saux\"라는 키를 삭제하세요.</string>
     <string name="signin_openrouter_signed_out_note">이 휴대전화에서 키를 삭제했어요. OpenRouter에는 아직 남아 있으니 Keys 페이지에서 삭제하세요. 모델 선택은 유지돼요.</string>
     <string name="signin_openrouter_title">OpenRouter로 로그인</string>
     <string name="signin_openrouter_waiting">브라우저에서 승인한 다음 Mika로 돌아오세요.</string>
@@ -3608,7 +3608,7 @@
     <string name="tag_takeover">직접 처리를 요청했어요</string>
     <string name="take_a_look">살펴보기</string>
     <string name="takeover_handed_over_hint">앱이 메인 화면으로 넘어왔어요. 끝나면 “완료”를 누르고, 이미 직접 다 마쳤다면 “직접 했어요”를 눌러 주세요.</string>
-    <string name="takeover_move_back_failed">앱을 Mika 화면으로 되돌리지 못했어요. 다시 시도해 주세요.</string>
+    <string name="takeover_move_back_failed">앱을 Saux 화면으로 되돌리지 못했어요. 다시 시도해 주세요.</string>
     <string name="takeover_move_to_main_failed">앱을 메인 화면으로 옮기지 못했어요. “직접 할게요”를 눌러 다시 시도해 주세요.</string>
     <string name="takeover_reason_access_blocked">보안 확인</string>
     <string name="takeover_reason_captcha">CAPTCHA</string>
@@ -3618,7 +3618,7 @@
     <string name="takeover_title">확인이 필요해요</string>
     <string name="takeover_title_reason">확인이 필요해요: %1$s</string>
     <string name="takeover_web_busy">설정에서 웹사이트 로그인이 열려 있어요. 먼저 거기서 “완료”를 누른 다음 “직접 할게요”를 눌러 주세요.</string>
-    <string name="task_a11y_not_running">Mika의 접근성 서비스는 켜져 있지만 Android가 아직 연결하지 않았어요. 시스템 설정의 접근성에서 Mika를 껐다가 다시 켜세요. Android가 차단하면 먼저 Mika 앱 정보에서 제한된 설정을 허용하세요.</string>
+    <string name="task_a11y_not_running">Mika의 접근성 서비스는 켜져 있지만 Android가 아직 연결하지 않았어요. 시스템 설정의 접근성에서 Mika를 껐다가 다시 켜세요. Android가 차단하면 먼저 Saux 앱 정보에서 제한된 설정을 허용하세요.</string>
     <string name="task_app_access_unavailable">앱 접근 설정을 읽을 수 없어요. 설정 › 앱 접근에서 초기화한 뒤 다시 시도하세요.</string>
     <string name="task_app_blocked">“%1$s”이(가) 비활성화되어 있어서 Mika가 읽거나 조작할 수 없어요. 설정 › 앱 접근에서 허용한 뒤 다시 시도하세요.</string>
     <string name="task_app_protected">이 화면은 직접 처리해야 해요. Mika가 자동으로 할 수 없어요.</string>
@@ -3642,7 +3642,7 @@
     <string name="task_no_phone_helper_shizuku">휴대전화 제어가 준비되지 않았습니다. Shizuku를 시작하고 Mika에 권한을 부여하세요(또는 설정에서 휴대전화 제어 확인). 웹 및 파일 작업에는 영향이 없습니다.</string>
     <string name="task_no_phone_helper_usb">휴대전화 도우미가 멈췄어요(보통 휴대전화를 재부팅한 뒤에 생겨요). Mika를 열고 USB 시작 명령을 다시 실행하세요. “휴대전화 제어 설정”에서 명령을 복사할 수 있어요. 웹과 파일 작업은 영향이 없어요.</string>
     <string name="task_not_done">작업을 끝내지 못했어요</string>
-    <string name="task_notif_title">Mika: %1$s</string>
+    <string name="task_notif_title">Saux: %1$s</string>
     <string name="task_reason">이유: %1$s</string>
     <string name="task_running">실행 중</string>
     <string name="task_shell_died">휴대전화 제어 도우미의 연결이 끊겨 가상 화면이 닫혔어요. 다시 연결되면 시도하세요.</string>
@@ -3801,10 +3801,10 @@
     <string name="tool_mika_notify">알림 보내기</string>
     <string name="tool_mika_open_file">파일 열기</string>
     <string name="tool_mika_open_in_browser">브라우저에서 열기</string>
-    <string name="tool_mika_open_screen">Mika 페이지 열기</string>
+    <string name="tool_mika_open_screen">Saux 페이지 열기</string>
     <string name="tool_mika_search_in_browser">브라우저에서 검색</string>
     <string name="tool_mika_sites">사이트 로그인 확인</string>
-    <string name="tool_mika_status">Mika 상태 확인</string>
+    <string name="tool_mika_status">Saux 상태 확인</string>
     <string name="tool_mika_user_page">보고 있는 페이지 확인</string>
     <string name="tool_network">페이지 네트워크 데이터 확인</string>
     <string name="tool_observe">화면 보기</string>
@@ -3897,7 +3897,7 @@
     <string name="trigger_interrupted_body">예약 작업이 중단되어 결과를 확인할 수 없어요. 실제로 어떻게 됐는지 먼저 확인하세요. Mika는 자동으로 다시 실행하지 않아요.</string>
     <string name="trigger_not_started">예약 작업이 시작되지 않았어요</string>
     <string name="trigger_not_started_body">예약 작업을 시작하지 못했어요. 예약 작업 페이지에서 확인하고 다시 실행하세요.</string>
-    <string name="trigger_reminder">Mika 알림</string>
+    <string name="trigger_reminder">Saux 알림</string>
     <string name="trigger_start_failed">시작하지 못했어요</string>
     <string name="trigger_unconfirmed">예약 작업 결과를 확인해야 해요</string>
     <string name="trigger_unlock_failed">예약 작업이 화면을 켜거나 잠금을 해제하지 못했어요. 다음 실행 전에 직접 잠금을 해제하거나, 설정 › 컴퓨터 연결에서 “원격 깨우기 및 잠금 해제 허용”과 저장된 화면 잠금 정보를 확인하세요.</string>
@@ -4052,7 +4052,7 @@
     <string name="voice_compat_models">모델</string>
     <string name="voice_compat_models_note">서비스가 제공하지 않는 모델은 비워 두세요.</string>
     <string name="voice_converting">변환 중…</string>
-    <string name="voice_enable">Allow Mika to speak</string>
+    <string name="voice_enable">Allow Saux to speak</string>
     <string name="voice_enable_note">Speech is only made when you tap Read aloud, unless auto-read is on</string>
     <string name="voice_engine_phone">휴대전화</string>
     <string name="voice_engine_phone_offline">휴대전화 · 오프라인</string>
@@ -4111,7 +4111,7 @@
     <string name="voice_no_tts_models">‘모델 → 제공업체’에서 모델을 누르고 ‘읽기 전용(TTS)’을 켜세요.</string>
     <string name="voice_other_models">기타 모델 · %1$d</string>
     <string name="voice_other_models_sub">서비스가 용도를 밝히지 않은 모델입니다. 쓰기 전에 테스트하세요.</string>
-    <string name="voice_permission_body">길게 눌러 말하는 동안 목소리를 들으려면 Mika가 오디오를 녹음해야 해요. 전에 거부해서 휴대전화가 다시 묻지 않아요. 시스템 설정의 Mika 권한 페이지에서 마이크를 켜세요.</string>
+    <string name="voice_permission_body">길게 눌러 말하는 동안 목소리를 들으려면 Mika가 오디오를 녹음해야 해요. 전에 거부해서 휴대전화가 다시 묻지 않아요. 시스템 설정의 Saux 권한 페이지에서 마이크를 켜세요.</string>
     <string name="voice_permission_open">설정 열기</string>
     <string name="voice_permission_title">Mika에 마이크 권한이 필요해요</string>
     <string name="voice_placeholder_answer">답변 입력 또는 길게 눌러 말하기</string>
@@ -4145,7 +4145,7 @@
     <string name="voice_result_title">저장됨</string>
     <string name="voice_save_and_test">저장하고 테스트</string>
     <string name="voice_save_enabled">Allow saving audio to the music library</string>
-    <string name="voice_save_note">Off by default. Saving writes to Music/Mika</string>
+    <string name="voice_save_note">Off by default. Saving writes to Music/Saux</string>
     <string name="voice_say_now">말씀하세요, 듣고 있어요…</string>
     <string name="voice_selfhosted_lead">내 네트워크에 있는 스트리밍 인식 서버입니다. 주소만 입력하면 되고 계정은 필요 없습니다.</string>
     <string name="voice_service_permission_body">“%1$s”은(는) 이 휴대전화에서 음성 인식을 맡는 앱인데, 아직 녹음이 허용되지 않아 목소리를 들을 수 없어요. Mika의 마이크 권한에는 문제가 없어요. 이 앱의 권한 페이지에서 마이크를 켠 다음 돌아와서 다시 길게 눌러 말하세요. 설정 › 모델 › 음성 텍스트 변환에서 다른 인식 방식을 선택할 수도 있어요.</string>
@@ -4161,7 +4161,7 @@
     <string name="voice_source_account">채팅 계정 %1$s에서</string>
     <string name="voice_source_device">이 휴대폰 · 무료</string>
     <string name="voice_source_service">음성 서비스 %1$s</string>
-    <string name="voice_speak_tool">Let Mika speak on its own</string>
+    <string name="voice_speak_tool">Let Saux speak on its own</string>
     <string name="voice_speed">Speed</string>
     <string name="voice_steer_to">“%1$s”에게 전달 중</string>
     <string name="voice_streaming">스트리밍 재생</string>
@@ -4246,7 +4246,7 @@
     <string name="voicecall_log_start">음성 통화 · %1$s</string>
     <string name="voicecall_menu">음성 채팅</string>
     <string name="voicecall_mic_allow">마이크 허용</string>
-    <string name="voicecall_mic_denied_body">이전에 거부되어 휴대폰이 다시 묻지 않습니다. 시스템 설정의 Mika 권한 페이지에서 \'마이크\'를 켜 주세요.</string>
+    <string name="voicecall_mic_denied_body">이전에 거부되어 휴대폰이 다시 묻지 않습니다. 시스템 설정의 Saux 권한 페이지에서 \'마이크\'를 켜 주세요.</string>
     <string name="voicecall_mic_needed_body">목소리를 듣고 언제든 끼어들 수 있게 하려면 녹음이 필요합니다. 허용한 후에 통화가 시작됩니다.</string>
     <string name="voicecall_mic_needed_title">음성 채팅에는 마이크가 필요합니다</string>
     <string name="voicecall_more">더보기</string>
@@ -4289,7 +4289,7 @@
     <string name="web_challenged_note">Mika가 최근 이 사이트에서 CAPTCHA나 접근 차단을 만났어요. 계속 그렇다면 이 사이트의 데이터(쿠키와 웹 저장소)를 지우고 다시 로그인하세요.</string>
     <string name="web_clear_site">이 사이트 데이터 지우기</string>
     <string name="web_cleared">%1$s의 쿠키와 웹 저장소를 지웠어요. 다시 로그인해야 해요. 일부 데이터가 남아 있을 수 있어요. 모두 지우려면 “모두 로그아웃”을 사용하세요.</string>
-    <string name="web_data_note">웹사이트 로그인 정보는 이 휴대전화의 Mika 전용 폴더에만 저장되며 별도 암호화는 하지 않아요. 시스템 브라우저와 같은 수준의 보호예요.</string>
+    <string name="web_data_note">웹사이트 로그인 정보는 이 휴대전화의 Saux 전용 폴더에만 저장되며 별도 암호화는 하지 않아요. 시스템 브라우저와 같은 수준의 보호예요.</string>
     <string name="web_last_visit">마지막 방문 %1$s</string>
     <string name="web_logged_out_all">모두 로그아웃하고 웹 데이터를 지웠어요.</string>
     <string name="web_logout_all">모두 로그아웃</string>
@@ -4328,7 +4328,7 @@
     <string name="web_sign_out_site">이 사이트에서 로그아웃</string>
     <string name="web_signed_in_by_you">Mika에서 로그인함</string>
     <string name="web_signed_out">%1$s에서 로그아웃했어요. %2$s</string>
-    <string name="web_takeover_login">Mika 브라우저에서 로그인한 다음 “완료”를 누르세요</string>
+    <string name="web_takeover_login">Saux 브라우저에서 로그인한 다음 “완료”를 누르세요</string>
     <string name="web_takeover_waiting">Mika가 기다리고 있어요: %1$s</string>
     <string name="web_you_signed_in">이 사이트에는 Mika에서 직접 로그인했어요.</string>
     <string name="wechat_action_failed">변경 사항을 저장하지 못했어요. 다시 시도하세요.</string>
@@ -4353,7 +4353,7 @@
     <string name="wechat_later">추후 지원</string>
     <string name="wechat_login_failed">WeChat 연동을 시작하지 못했어요. 네트워크를 확인하고 다시 시도하세요.</string>
     <string name="wechat_message_scope">메시지 범위</string>
-    <string name="wechat_notif_body">개인 메시지로 Mika 작업을 시작할 수 있어요</string>
+    <string name="wechat_notif_body">개인 메시지로 Saux 작업을 시작할 수 있어요</string>
     <string name="wechat_notif_title">WeChat에 연결됨</string>
     <string name="wechat_owner_private">본인의 개인 대화만</string>
     <string name="wechat_phone_only">전화기</string>

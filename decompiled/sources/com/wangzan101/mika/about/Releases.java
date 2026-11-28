@@ -217,7 +217,7 @@ public final class Releases {
         String str6 = (str5 == null || (strTake = StringsKt.take(str5, 10)) == null || strTake.length() != 10) ? null : strTake;
         String str7 = str(jsonObject, "html_url");
         if (str7 == null) {
-            str7 = "https://github.com/wangzan101/Mika/releases/tag/" + str2;
+            str7 = "https://github.com/Arvindvincentz/mika-phone/releases/tag/" + str2;
         }
         return new ReleaseInfo(strNormalize, str, string, str6, str7, releaseAssetPickAsset$app_release != null ? releaseAssetPickAsset$app_release.getUrl() : null, releaseAssetPickAsset$app_release != null ? releaseAssetPickAsset$app_release.getSize() : null, releaseAssetPickAsset$app_release != null ? releaseAssetPickAsset$app_release.getDigest() : null, arrayList != null);
     }
