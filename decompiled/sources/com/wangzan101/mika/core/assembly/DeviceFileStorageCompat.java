@@ -35,6 +35,10 @@ public final class DeviceFileStorageCompat {
     private DeviceFileStorageCompat() {
     }
 
+    public static List<MediaEntry> queryExternalFiles(Context context, String nameSubstring, int maxResults) {
+        return searchMediaStore(context, nameSubstring, maxResults);
+    }
+
     public static List<MediaEntry> searchMediaStore(Context context, String nameSubstring, int maxResults) {
         List<MediaEntry> results = new ArrayList<>();
         if (context == null || maxResults <= 0) {

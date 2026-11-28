@@ -39,7 +39,7 @@ import kotlinx.coroutines.JobKt;
 public final class AudioShareExporter {
 
     @Deprecated
-    public static final String DIRECTORY = "Download/Mika/share";
+    public static final String DIRECTORY = "Download/Saux/share";
     private final Context context;
     private static final Companion Companion = new Companion(null);
     public static final int $stable = 8;
@@ -90,7 +90,7 @@ public final class AudioShareExporter {
                 ContentValues contentValues = new ContentValues();
                 String str2 = this.$mime;
                 contentValues.put("_display_name", str);
-                contentValues.put("relative_path", "Download/Mika/share/");
+                contentValues.put("relative_path", "Download/Saux/share/");
                 contentValues.put("mime_type", str2);
                 contentValues.put("is_pending", Boxing.boxInt(1));
                 Uri uriInsert = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues);
@@ -172,7 +172,7 @@ public final class AudioShareExporter {
         ContentResolver contentResolver = this.context.getContentResolver();
         Bundle bundle = new Bundle();
         bundle.putString("android:query-arg-sql-selection", "is_pending = 1 AND relative_path LIKE ? AND owner_package_name = ?");
-        bundle.putStringArray("android:query-arg-sql-selection-args", new String[]{"Download/Mika/share/%", this.context.getPackageName()});
+        bundle.putStringArray("android:query-arg-sql-selection-args", new String[]{"Download/Saux/share/%", this.context.getPackageName()});
         bundle.putInt("android:query-arg-match-pending", 1);
         Cursor cursorQuery = contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{"_id"}, bundle, null);
         if (cursorQuery != null) {

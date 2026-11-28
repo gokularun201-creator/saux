@@ -608,6 +608,9 @@ public final class UpdateProbe {
     /* JADX INFO: Access modifiers changed from: private */
     public static final String get$lambda$5(Response resp) throws HttpFailure {
         Intrinsics.checkNotNullParameter(resp, "resp");
+        if (resp.code() == 404 && ReleaseHttpPolicy.classifyResponse(404, false) == ReleaseHttpPolicy.Status.UP_TO_DATE) {
+            return null;
+        }
         if (!resp.isSuccessful()) {
             throw new HttpFailure(resp.code());
         }

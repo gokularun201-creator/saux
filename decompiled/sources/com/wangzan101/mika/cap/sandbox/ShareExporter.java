@@ -128,7 +128,7 @@ public final class ShareExporter {
         ContentResolver contentResolver = this.context.getContentResolver();
         ContentValues contentValues = new ContentValues();
         contentValues.put("_display_name", str);
-        contentValues.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Mika/");
+        contentValues.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Saux/");
         String strMimeOf = mimeOf(str);
         if (strMimeOf != null) {
             contentValues.put("mime_type", strMimeOf);
