@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup;
 
+import android.util.Log;
 import androidx.exifinterface.media.ExifInterface;
 import com.wangzan101.mika.core.cap.phone.PhoneGroupKt;
 import com.wangzan101.mika.core.device.shell.HelperHandoff;
@@ -111,9 +112,63 @@ public final class RootShell {
 
     public final Process start(List<String> args) throws IOException {
         Intrinsics.checkNotNullParameter(args, "args");
+        validateArgs(args);
         Process processStart = new ProcessBuilder(args).redirectErrorStream(true).start();
         Intrinsics.checkNotNullExpressionValue(processStart, "start(...)");
         return processStart;
+    }
+
+    /**
+     * Confines su access to pre-approved internal daemon/probe operations and blocks
+     * shell metacharacter injection in ProcessBuilder arguments (#12).
+     */
+    public static void validateArgs(List<String> args) {
+        if (args == null || args.isEmpty()) {
+            throw new IllegalArgumentException("Process arguments must not be empty");
+        }
+        for (String arg : args) {
+            if (arg == null || arg.isEmpty() || arg.indexOf('\0') >= 0) {
+                throw new SecurityException("Invalid or null-byte process argument");
+            }
+        }
+        String exeName = new File(args.get(0)).getName();
+        if ("su".equals(exeName)) {
+            if (!isApprovedInternalSuInvocation(args)) {
+                Log.w("MikaRootShell", "Blocked unauthorized su invocation: " + args.get(0));
+                throw new SecurityException("Unauthorized su invocation blocked by RootShell");
+            }
+            return;
+        }
+        for (int i = 1; i < args.size(); i++) {
+            validateRawArg(args.get(i));
+        }
+    }
+
+    public static void validateRawArg(String arg) {
+        if (arg == null || arg.indexOf('\0') >= 0 || arg.indexOf('\n') >= 0 || arg.indexOf('\r') >= 0) {
+            throw new SecurityException("Rejected control characters in command argument");
+        }
+        String[] forbidden = {";", "&&", "||", "`", "|", "$("};
+        for (String token : forbidden) {
+            if (arg.contains(token)) {
+                Log.w("MikaRootShell", "Blocked dangerous shell operator in argument: " + token);
+                throw new SecurityException("Shell injection operator blocked: " + token);
+            }
+        }
+    }
+
+    private static boolean isApprovedInternalSuInvocation(List<String> args) {
+        int size = args.size();
+        if (size >= 3 && "-c".equals(args.get(size - 2))) {
+            String cmd = args.get(size - 1);
+            if ("id".equals(cmd)) {
+                return true;
+            }
+            if (cmd != null && cmd.contains("HelperHandoff") && cmd.indexOf('`') < 0 && !cmd.contains("$(")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public final Integer readUid(final Process p, long timeoutMs) {
