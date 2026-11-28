@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.StateFlow;
  * Encrypts tokens at rest using {@link AesGcmKeyCipher}.
  */
 public final class GoogleAuthStore {
+    public static final String GOOGLE_WEB_CLIENT_ID = "646058240621-v37j8rqbjum43oddt9alhpot408c3dno.apps.googleusercontent.com";
+    public static final String GOOGLE_ANDROID_CLIENT_ID = "646058240621-r43hmpliu6mcvi25ifnougfomr1as9hm.apps.googleusercontent.com";
+
     private static final String PREFS_NAME = "saux_google_auth";
     private static final String KEY_BLOB = "auth_blob_v1";
 
