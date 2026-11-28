@@ -5,3 +5,8 @@ scripts/*.tmp
 scripts/*.log
 __pycache__/
 *.pyc
+
+tools/
+apk_smali/
+Saux*.apk
+*.idsig

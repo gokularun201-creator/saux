@@ -545,6 +545,7 @@ public final class MainActivity extends ComponentActivity {
                 }
             }
         }), 1, null);
+        com.wangzan101.mika.settings.GoogleAuthUi.checkAndPromptGoogleAuth(this);
     }
 
     @Override // androidx.activity.ComponentActivity, android.app.Activity
