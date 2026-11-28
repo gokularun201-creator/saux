@@ -30,7 +30,7 @@ public final class OwnerAskNotifier implements OwnerAsk {
     public static final String EXTRA_CONVERSATION = "owner_ask_conversation";
     public static final String EXTRA_TOKEN = "owner_ask_token";
     public static final String KEY_REPLY = "owner_reply";
-    private static final int NOTIFICATION_ID = 90118;
+    private static final int NOTIFICATION_ID = 90120;
     private final Context context;
     private final String conversationId;
     private final OwnerQuestions questions;

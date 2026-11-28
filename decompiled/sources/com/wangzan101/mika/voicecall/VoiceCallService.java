@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.IBinder;
+import android.util.Log;
 import androidx.core.app.NotificationCompat;
 import com.wangzan101.mika.R;
 import com.wangzan101.mika.core.device.shell.HelperHandoff;
@@ -46,6 +47,7 @@ public final class VoiceCallService extends Service {
     private static final String ACTION_START = "com.wangzan101.mika.voicecall.START";
     public static final String CHANNEL = "mika_voice_call";
     private static final int NOTIFICATION_ID = 90119;
+    private static final String TAG = "MikaVoiceCall";
     private static volatile VoiceCallSession activeSession;
     private static volatile VoiceCallSession pendingSession;
     private Job raceJob;
@@ -97,13 +99,16 @@ public final class VoiceCallService extends Service {
             Result.Companion companion2 = Result.INSTANCE;
             objM9749constructorimpl = Result.m9749constructorimpl(ResultKt.createFailure(th));
         }
-        if (!Result.m9756isSuccessimpl(objM9749constructorimpl)) {
+        Throwable thM9752exceptionOrNullimpl = Result.m9752exceptionOrNullimpl(objM9749constructorimpl);
+        if (thM9752exceptionOrNullimpl != null) {
+            Log.w(TAG, "voice call service could not enter the foreground", thM9752exceptionOrNullimpl);
             synchronized (companionLock) {
                 if (activeSession == voiceCallSession) {
                     activeSession = null;
                 }
                 Unit unit = Unit.INSTANCE;
             }
+            voiceCallSession.end(EndReason.Background);
             stopSelf(startId);
             return 2;
         }
@@ -264,6 +269,10 @@ public final class VoiceCallService extends Service {
         public final boolean attach(Context context, VoiceCallSession session) {
             Intrinsics.checkNotNullParameter(context, "context");
             Intrinsics.checkNotNullParameter(session, "session");
+            if (context.checkSelfPermission("android.permission.RECORD_AUDIO") != 0) {
+                Log.w(VoiceCallService.TAG, "cannot start voice call service without RECORD_AUDIO permission");
+                return false;
+            }
             synchronized (VoiceCallService.companionLock) {
                 VoiceCallSession voiceCallSession = VoiceCallService.activeSession;
                 if (voiceCallSession != null && !(voiceCallSession.getState().getValue() instanceof VoiceCallState.Ended)) {
@@ -278,6 +287,7 @@ public final class VoiceCallService extends Service {
                     context.startForegroundService(new Intent(context, (Class<?>) VoiceCallService.class).setAction(VoiceCallService.ACTION_START));
                     return true;
                 } catch (RuntimeException e) {
+                    Log.w(VoiceCallService.TAG, "voice call service could not be started", e);
                     synchronized (VoiceCallService.companionLock) {
                         if (VoiceCallService.activeSession == session) {
                             Companion companion3 = VoiceCallService.INSTANCE;
