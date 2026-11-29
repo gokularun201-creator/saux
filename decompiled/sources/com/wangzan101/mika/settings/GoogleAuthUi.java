@@ -4,16 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
@@ -28,12 +18,17 @@ import com.wangzan101.mika.sync.SupabaseConfig;
 import com.wangzan101.mika.sync.SupabaseSyncManager;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
 
 /**
  * Built-from-scratch Google Sign-In SDK integration for Saux.
  * Uses official Google Play Services SDK (GoogleSignInClient)
  * with native account picker dialog, Supabase cloud sync,
  * and TOTP MFA / Biometric protection.
+ * Integrated directly into the "Continue with Google" primary action.
  */
 public final class GoogleAuthUi {
     public static final String SERVER_CLIENT_ID = "646058240621-ekf6eqa1sbejlfd9ifofmgbjm792okjq.apps.googleusercontent.com";
@@ -45,7 +40,8 @@ public final class GoogleAuthUi {
     private static final String KEY_USER_NAME = "user_name";
     private static final String KEY_ID_TOKEN = "id_token";
 
-    private static final int CARD_VIEW_ID = 0x7f099999;
+    private static WeakReference<Activity> sCurrentActivity;
+    private static Function0<Unit> sPendingOnStart;
 
     private GoogleAuthUi() {
     }
@@ -66,23 +62,41 @@ public final class GoogleAuthUi {
         if (activity == null || activity.isFinishing()) {
             return;
         }
+        sCurrentActivity = new WeakReference<>(activity);
+    }
 
-        activity.runOnUiThread(new Runnable() {
+    /**
+     * Wraps the welcome screen onStart callback so tapping "Continue with Google":
+     * 1. Checks if signed in. If already signed in, immediately proceeds to the next page.
+     * 2. If not signed in, launches the native Google Account Chooser.
+     * 3. On successful selection, syncs to Supabase and seamlessly navigates to the next page!
+     */
+    public static Function0<Unit> wrapOnStart(final Function0<Unit> originalOnStart) {
+        return new Function0<Unit>() {
             @Override
-            public void run() {
-                try {
-                    // Check if already signed in via Google Play Services
-                    GoogleSignInAccount lastAccount = GoogleSignIn.getLastSignedInAccount(activity);
-                    if (lastAccount != null && lastAccount.getEmail() != null) {
-                        saveAccount(activity, lastAccount.getEmail(), lastAccount.getDisplayName(), lastAccount.getIdToken());
-                        triggerSupabaseSync(activity, lastAccount.getId(), lastAccount.getIdToken());
+            public Unit invoke() {
+                final Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
+                if (activity == null || activity.isFinishing()) {
+                    if (originalOnStart != null) {
+                        originalOnStart.invoke();
                     }
-                    attachInlineGoogleCard(activity);
-                } catch (Throwable t) {
-                    t.printStackTrace();
+                    return Unit.INSTANCE;
                 }
+
+                SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                boolean signedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
+
+                if (signedIn) {
+                    if (originalOnStart != null) {
+                        originalOnStart.invoke();
+                    }
+                } else {
+                    sPendingOnStart = originalOnStart;
+                    launchGoogleSignIn(activity);
+                }
+                return Unit.INSTANCE;
             }
-        });
+        };
     }
 
     public static void triggerSupabaseSync(final Context context, final String userId, final String idToken) {
@@ -107,144 +121,6 @@ public final class GoogleAuthUi {
         }).start();
     }
 
-    public static void attachInlineGoogleCard(final Activity activity) {
-        if (activity == null || activity.isFinishing()) {
-            return;
-        }
-
-        ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
-        if (root == null) {
-            return;
-        }
-
-        // Prevent duplicate cards
-        View existing = root.findViewById(CARD_VIEW_ID);
-        if (existing != null) {
-            root.removeView(existing);
-        }
-
-        final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        final boolean signedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
-        final String email = prefs.getString(KEY_USER_EMAIL, "");
-        final String name = prefs.getString(KEY_USER_NAME, "");
-
-        final MfaStore mfaStore = new MfaStore(activity);
-        final boolean mfaActive = mfaStore.isMfaEnabled();
-
-        // Create sleek modern card
-        LinearLayout card = new LinearLayout(activity);
-        card.setId(CARD_VIEW_ID);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(36, 28, 36, 28);
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(24.0f);
-        bg.setColor(Color.parseColor(signedIn ? "#16202E" : "#1A2230"));
-        bg.setStroke(2, Color.parseColor(signedIn ? "#22C55E" : "#3B82F6"));
-        card.setBackground(bg);
-
-        // Header Row: Title & Status Badge
-        LinearLayout headerRow = new LinearLayout(activity);
-        headerRow.setOrientation(LinearLayout.HORIZONTAL);
-        headerRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView title = new TextView(activity);
-        title.setText(signedIn ? "Google Account Connected" : "Saux Cloud & Security");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(15.0f);
-        title.setTypeface(null, Typeface.BOLD);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
-        headerRow.addView(title, titleLp);
-
-        TextView badge = new TextView(activity);
-        badge.setText(signedIn ? "SYNCHRONIZED" : "NOT CONNECTED");
-        badge.setTextColor(Color.parseColor(signedIn ? "#4ADE80" : "#FBBF24"));
-        badge.setTextSize(11.0f);
-        badge.setTypeface(null, Typeface.BOLD);
-        headerRow.addView(badge);
-
-        card.addView(headerRow);
-
-        // Subtitle / Description
-        TextView desc = new TextView(activity);
-        if (signedIn) {
-            String label = (name != null && !name.isEmpty()) ? name + " (" + email + ")" : email;
-            desc.setText("User: " + label);
-        } else {
-            desc.setText("Sign in with Google to sync AI models, skills, and chat history.");
-        }
-        desc.setTextColor(Color.parseColor("#94A3B8"));
-        desc.setTextSize(12.0f);
-        desc.setPadding(0, 8, 0, 4);
-        card.addView(desc);
-
-        // Supabase Cloud Sync Status Row
-        TextView syncStatus = new TextView(activity);
-        if (signedIn) {
-            syncStatus.setText("Cloud Sync: Supabase Active (qruojyfihzlakkljtkoo)");
-            syncStatus.setTextColor(Color.parseColor("#38BDF8"));
-        } else {
-            syncStatus.setText("Cloud Sync: Supabase Ready");
-            syncStatus.setTextColor(Color.parseColor("#64748B"));
-        }
-        syncStatus.setTextSize(11.0f);
-        syncStatus.setPadding(0, 0, 0, 4);
-        card.addView(syncStatus);
-
-        // Security / MFA Row
-        TextView secStatus = new TextView(activity);
-        secStatus.setText("Security: TOTP MFA & Biometric Protected");
-        secStatus.setTextColor(Color.parseColor("#A78BFA"));
-        secStatus.setTextSize(11.0f);
-        secStatus.setPadding(0, 0, 0, 16);
-        card.addView(secStatus);
-
-        // Action Button
-        Button btn = new Button(activity);
-        btn.setText(signedIn ? "Disconnect / Switch Account" : "Sign in with Google");
-        btn.setTextColor(Color.WHITE);
-        btn.setTextSize(13.0f);
-        btn.setAllCaps(false);
-        btn.setClickable(true);
-        btn.setFocusable(true);
-        btn.setElevation(100.0f);
-
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setCornerRadius(16.0f);
-        btnBg.setColor(Color.parseColor(signedIn ? "#334155" : "#2563EB"));
-        btn.setBackground(btnBg);
-
-        btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (signedIn) {
-                    signOut(activity);
-                } else {
-                    launchGoogleSignIn(activity);
-                }
-            }
-        });
-
-        card.addView(btn);
-
-        // Layout parameters positioning card neatly at the top of the starting screen
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        lp.gravity = Gravity.TOP;
-        lp.setMargins(32, 100, 32, 16);
-        card.setLayoutParams(lp);
-        card.setClickable(true);
-        card.setElevation(100.0f);
-
-        root.addView(card);
-        root.bringChildToFront(card);
-        card.bringToFront();
-        card.requestLayout();
-    }
-
     public static void onNewIntent(final Activity activity, Intent intent) {
         if (intent != null && "sign_in".equals(intent.getStringExtra("saux_action"))) {
             activity.runOnUiThread(new Runnable() {
@@ -258,11 +134,24 @@ public final class GoogleAuthUi {
 
     public static void launchGoogleSignIn(final Activity activity) {
         try {
-            GoogleSignInClient client = getGoogleSignInClient(activity);
-            Intent signInIntent = client.getSignInIntent();
-            activity.startActivityForResult(signInIntent, RC_SIGN_IN);
+            final GoogleSignInClient client = getGoogleSignInClient(activity);
+            // Sign out first to ensure the user is always shown the account chooser dialog
+            // preventing accidental auto-login with an unexpected cached account
+            client.signOut().addOnCompleteListener(activity, new OnCompleteListener<Void>() {
+                @Override
+                public void onComplete(Task<Void> task) {
+                    Intent signInIntent = client.getSignInIntent();
+                    activity.startActivityForResult(signInIntent, RC_SIGN_IN);
+                }
+            });
         } catch (Throwable t) {
             Toast.makeText(activity, "Google Sign-In error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            // In case of error launching Google dialog, allow user to proceed
+            if (sPendingOnStart != null) {
+                Function0<Unit> pending = sPendingOnStart;
+                sPendingOnStart = null;
+                pending.invoke();
+            }
         }
     }
 
@@ -278,12 +167,27 @@ public final class GoogleAuthUi {
                 saveAccount(activity, account.getEmail(), account.getDisplayName(), account.getIdToken());
                 triggerSupabaseSync(activity, account.getId(), account.getIdToken());
                 Toast.makeText(activity, "Signed in as " + account.getEmail(), Toast.LENGTH_SHORT).show();
-                attachInlineGoogleCard(activity);
+
+                // Successfully signed in! Proceed to the next page!
+                if (sPendingOnStart != null) {
+                    final Function0<Unit> pending = sPendingOnStart;
+                    sPendingOnStart = null;
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                pending.invoke();
+                            } catch (Throwable t) {
+                                t.printStackTrace();
+                            }
+                        }
+                    });
+                }
             }
         } catch (ApiException e) {
             int statusCode = e.getStatusCode();
             if (statusCode == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
-                Toast.makeText(activity, "Google Sign-In cancelled", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Google Sign-In cancelled. Tap 'Continue with Google' to try again.", Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(activity, "Google Sign-In failed (" + statusCode + "): " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -300,12 +204,10 @@ public final class GoogleAuthUi {
                 public void onComplete(Task<Void> task) {
                     clearAccount(activity);
                     Toast.makeText(activity, "Signed out of Google Account", Toast.LENGTH_SHORT).show();
-                    attachInlineGoogleCard(activity);
                 }
             });
         } catch (Throwable t) {
             clearAccount(activity);
-            attachInlineGoogleCard(activity);
         }
     }
 

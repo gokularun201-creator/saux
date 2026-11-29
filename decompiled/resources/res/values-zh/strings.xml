@@ -4266,7 +4266,7 @@
     <string name="welcome_note">开始前需要配一个模型、打开手机操作,约 3 分钟</string>
     <string name="welcome_schedule">按时去做</string>
     <string name="welcome_schedule_body">每天、每周,或者条件满足时自动去做</string>
-    <string name="welcome_start">开始设置</string>
+    <string name="welcome_start">Continue with Google</string>
     <string name="welcome_title">你好,我是 Saux</string>
     <string name="welcome_web">上网查</string>
     <string name="welcome_web_body">自带浏览器,读网页、比价、查资料</string>
