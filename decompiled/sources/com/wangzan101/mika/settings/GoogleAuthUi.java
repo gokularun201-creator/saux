@@ -5,9 +5,16 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -114,9 +121,57 @@ public final class GoogleAuthUi {
     }
 
     /**
-     * Renders an enhanced, aesthetic "Switch account" bar directly UNDER "Get started as <Name>",
-     * and directly beneath it an understated "Log out" action with confirmation.
-     * Only shown when logged in.
+     * Draws the Lucide RefreshCw icon as a vector on a BitmapDrawable.
+     * SVG spec:
+     * - M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8
+     * - M21 3v5h-5
+     * - M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16
+     * - M8 16H3v5
+     */
+    public static Drawable createRefreshCwDrawable(Context context, int color, int sizePx) {
+        Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(sizePx * (2.2f / 24.0f));
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+
+        float s = sizePx / 24.0f;
+
+        // Top arc and arrow
+        Path arc1 = new Path();
+        RectF oval = new RectF(3.5f * s, 3.5f * s, 20.5f * s, 20.5f * s);
+        arc1.arcTo(oval, 180.0f, 135.0f, false);
+        canvas.drawPath(arc1, paint);
+
+        Path arr1 = new Path();
+        arr1.moveTo(20.5f * s, 3.0f * s);
+        arr1.lineTo(20.5f * s, 8.0f * s);
+        arr1.lineTo(15.5f * s, 8.0f * s);
+        canvas.drawPath(arr1, paint);
+
+        // Bottom arc and arrow
+        Path arc2 = new Path();
+        arc2.arcTo(oval, 0.0f, 135.0f, false);
+        canvas.drawPath(arc2, paint);
+
+        Path arr2 = new Path();
+        arr2.moveTo(8.5f * s, 16.0f * s);
+        arr2.lineTo(3.5f * s, 16.0f * s);
+        arr2.lineTo(3.5f * s, 21.0f * s);
+        canvas.drawPath(arr2, paint);
+
+        return new BitmapDrawable(context.getResources(), bitmap);
+    }
+
+    /**
+     * Renders the account action section matching exact user CSS specification:
+     * - .account-actions: vertical, align-items: center
+     * - .switch-account: margin-top: 13px, gap: 8px, transparent, #E0DDF3, RefreshCw svg #A99BFF
+     * - .account-divider: width: 100%, height: 1px, background: #29283C, margin-top: 13px
+     * - .logout-action: margin-top: 11px, color: #F87171, font-weight: 500
      */
     public static void updateSwitchAccountView(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
@@ -145,100 +200,91 @@ public final class GoogleAuthUi {
             return;
         }
 
-        // Vertical container holding the Switch Account bar and Logout action
+        float density = activity.getResources().getDisplayMetrics().density;
+
+        // Container: .account-actions
         LinearLayout container = new LinearLayout(activity);
         container.setId(SWITCH_VIEW_ID);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        // 1. Enhanced Switch Account Bar
-        LinearLayout switchBar = new LinearLayout(activity);
-        switchBar.setOrientation(LinearLayout.HORIZONTAL);
-        switchBar.setGravity(Gravity.CENTER);
-        switchBar.setPadding(48, 20, 48, 20);
-        switchBar.setClickable(true);
-        switchBar.setFocusable(true);
+        // 1. .switch-account
+        LinearLayout switchBtn = new LinearLayout(activity);
+        switchBtn.setOrientation(LinearLayout.HORIZONTAL);
+        switchBtn.setGravity(Gravity.CENTER);
+        switchBtn.setClickable(true);
+        switchBtn.setFocusable(true);
+        switchBtn.setBackgroundColor(Color.TRANSPARENT);
+        switchBtn.setPadding(0, (int) (4 * density), 0, (int) (4 * density));
 
-        GradientDrawable barBg = new GradientDrawable();
-        barBg.setShape(GradientDrawable.RECTANGLE);
-        barBg.setCornerRadius(40.0f);
-        barBg.setColor(Color.parseColor("#1E293B"));
-        barBg.setStroke(2, Color.parseColor("#334155"));
-        switchBar.setBackground(barBg);
-
-        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams switchBtnLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        switchBar.setLayoutParams(barLp);
+        switchBtnLp.topMargin = (int) (13 * density);
+        switchBtn.setLayoutParams(switchBtnLp);
 
-        // Google standard "G" icon
-        try {
-            int iconRes = activity.getResources().getIdentifier("googleg_standard_color_18", "drawable", activity.getPackageName());
-            if (iconRes != 0) {
-                ImageView googleIcon = new ImageView(activity);
-                googleIcon.setImageResource(iconRes);
-                LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(44, 44);
-                iconLp.rightMargin = 18;
-                googleIcon.setLayoutParams(iconLp);
-                switchBar.addView(googleIcon);
-            }
-        } catch (Throwable t) {
-            // ignore
-        }
+        // <RefreshCw size={16} /> color #A99BFF
+        ImageView refreshIcon = new ImageView(activity);
+        int iconPx = (int) (16 * density);
+        refreshIcon.setImageDrawable(createRefreshCwDrawable(activity, Color.parseColor("#A99BFF"), iconPx));
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconPx, iconPx);
+        iconLp.rightMargin = (int) (8 * density); // gap: 8px
+        refreshIcon.setLayoutParams(iconLp);
+        switchBtn.addView(refreshIcon);
 
-        // Text label
+        // Text: Switch account color #E0DDF3
         TextView switchTv = new TextView(activity);
         switchTv.setText("Switch account");
-        switchTv.setTextColor(Color.parseColor("#38BDF8"));
-        switchTv.setTextSize(13.5f);
-        switchTv.setTypeface(null, Typeface.BOLD);
+        switchTv.setTextColor(Color.parseColor("#E0DDF3"));
+        switchTv.setTextSize(14.0f);
+        switchTv.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         switchTv.setSingleLine(true);
         LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
         switchTv.setLayoutParams(textLp);
-        switchBar.addView(switchTv);
+        switchBtn.addView(switchTv);
 
-        // Subtle switch indicator
-        TextView switchSym = new TextView(activity);
-        switchSym.setText(" ⇄");
-        switchSym.setTextColor(Color.parseColor("#64748B"));
-        switchSym.setTextSize(13.5f);
-        switchSym.setSingleLine(true);
-        LinearLayout.LayoutParams symLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        symLp.leftMargin = 8;
-        switchSym.setLayoutParams(symLp);
-        switchBar.addView(switchSym);
-
-        switchBar.setOnClickListener(new View.OnClickListener() {
+        switchBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 switchAccount(activity);
             }
         });
-        container.addView(switchBar);
+        container.addView(switchBtn);
 
-        // 2. Under Switch Account: Log Out action
+        // 2. .account-divider
+        View divider = new View(activity);
+        divider.setBackgroundColor(Color.parseColor("#29283C"));
+        int divHeight = Math.max(1, (int) (1 * density));
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                divHeight
+        );
+        divLp.topMargin = (int) (13 * density);
+        divider.setLayoutParams(divLp);
+        container.addView(divider);
+
+        // 3. .logout-action
         TextView logoutTv = new TextView(activity);
         logoutTv.setText("Log out");
-        logoutTv.setTextColor(Color.parseColor("#94A3B8"));
-        logoutTv.setTextSize(12.5f);
+        logoutTv.setTextColor(Color.parseColor("#F87171"));
+        logoutTv.setTextSize(14.0f);
+        logoutTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         logoutTv.setGravity(Gravity.CENTER);
-        logoutTv.setPadding(36, 12, 36, 12);
         logoutTv.setClickable(true);
         logoutTv.setFocusable(true);
+        logoutTv.setBackgroundColor(Color.TRANSPARENT);
         logoutTv.setSingleLine(true);
+        logoutTv.setPadding(0, (int) (4 * density), 0, (int) (4 * density));
 
         LinearLayout.LayoutParams logoutLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        logoutLp.topMargin = 12;
+        logoutLp.topMargin = (int) (11 * density);
         logoutTv.setLayoutParams(logoutLp);
 
         logoutTv.setOnClickListener(new View.OnClickListener() {
@@ -249,13 +295,16 @@ public final class GoogleAuthUi {
         });
         container.addView(logoutTv);
 
-        // Place container centered at the bottom, above system gesture navigation bar
+        // Place container spanning full width of button (16dp left/right margins)
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        lp.bottomMargin = 115;
+        lp.gravity = Gravity.BOTTOM;
+        int horizMargin = (int) (16 * density);
+        lp.leftMargin = horizMargin;
+        lp.rightMargin = horizMargin;
+        lp.bottomMargin = (int) (22 * density);
         container.setLayoutParams(lp);
 
         root.addView(container);
@@ -286,9 +335,9 @@ public final class GoogleAuthUi {
         layout.setGravity(Gravity.CENTER_HORIZONTAL);
 
         GradientDrawable dialogBg = new GradientDrawable();
-        dialogBg.setColor(Color.parseColor("#0F172A"));
+        dialogBg.setColor(Color.parseColor("#181824"));
         dialogBg.setCornerRadius(32.0f);
-        dialogBg.setStroke(2, Color.parseColor("#334155"));
+        dialogBg.setStroke(2, Color.parseColor("#29283C"));
         layout.setBackground(dialogBg);
 
         // Title
@@ -310,7 +359,7 @@ public final class GoogleAuthUi {
                 ? "Signed in as " + email + ".\nAre you sure you want to log out?"
                 : "Are you sure you want to log out?";
         msgTv.setText(displayMsg);
-        msgTv.setTextColor(Color.parseColor("#94A3B8"));
+        msgTv.setTextColor(Color.parseColor("#E0DDF3"));
         msgTv.setTextSize(13.0f);
         msgTv.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
@@ -326,7 +375,7 @@ public final class GoogleAuthUi {
         confirmBtn.setTextSize(14.0f);
         confirmBtn.setTypeface(null, Typeface.BOLD);
         GradientDrawable confirmBg = new GradientDrawable();
-        confirmBg.setColor(Color.parseColor("#DC2626"));
+        confirmBg.setColor(Color.parseColor("#F87171"));
         confirmBg.setCornerRadius(20.0f);
         confirmBtn.setBackground(confirmBg);
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
@@ -345,7 +394,7 @@ public final class GoogleAuthUi {
         // Cancel
         TextView cancelTv = new TextView(activity);
         cancelTv.setText("Cancel");
-        cancelTv.setTextColor(Color.parseColor("#64748B"));
+        cancelTv.setTextColor(Color.parseColor("#94A3B8"));
         cancelTv.setTextSize(13.0f);
         cancelTv.setGravity(Gravity.CENTER);
         cancelTv.setPadding(16, 16, 16, 16);
