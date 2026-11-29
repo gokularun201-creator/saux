@@ -11,4 +11,5 @@ apk_smali/
 Saux*.apk
 *.idsig
 
+build_deps/
 *.keystore
