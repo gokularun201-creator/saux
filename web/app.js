@@ -456,10 +456,13 @@
     return resp.json();
   }
 
-  async function callModel(messages) {
+  async function callModel(messages, searchCtx = "") {
     if (!state.settings.apiKey) {
+      if (searchCtx) {
+        return `Web Search Results:${searchCtx.replace("\n\n[Atlas Web Search]", "")}`;
+      }
       const last = messages[messages.length - 1]?.content || "";
-      return `Atlas Demo Mode (no API key set).\n\nPrompt received: "${last}"\n\nOpen Settings -> Model Setup to add your OpenAI, Groq, or OpenRouter API key for live AI responses.`;
+      return `No API key configured.\n\nPrompt received: "${last}"\n\nOpen Settings -> Model Setup to add your OpenAI, Groq, or OpenRouter API key, or turn on "Web Search: ON" to search the web directly.`;
     }
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
     const resp = await fetch(`${baseUrl}/chat/completions`, {
@@ -531,7 +534,7 @@
         ),
       ];
 
-      const reply = await callModel(apiMessages);
+      const reply = await callModel(apiMessages, searchCtx);
       conv.messages.push({ id: uid("turn"), role: "assistant", content: reply });
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderMessages();
@@ -599,6 +602,12 @@
   webSearchToggle.addEventListener("click", () => {
     state.webSearchEnabled = !state.webSearchEnabled;
     webSearchToggle.setAttribute("aria-pressed", String(state.webSearchEnabled));
+    webSearchToggle.textContent = state.webSearchEnabled ? "🌐 Web Search: ON" : "🌐 Web Search";
+    if (state.webSearchEnabled && promptInput.value.trim()) {
+      sendMessage();
+    } else {
+      promptInput.focus();
+    }
   });
 
   fileInput.addEventListener("change", async (e) => {
