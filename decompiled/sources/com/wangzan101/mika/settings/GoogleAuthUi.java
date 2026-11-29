@@ -25,10 +25,8 @@ import kotlin.jvm.functions.Function0;
 
 /**
  * Built-from-scratch Google Sign-In SDK integration for Saux.
- * Uses official Google Play Services SDK (GoogleSignInClient)
- * with native account picker dialog, Supabase cloud sync,
- * and TOTP MFA / Biometric protection.
- * Integrated directly into the "Continue with Google" primary action.
+ * Separates "Continue with Google" (authentication & cloud sync)
+ * from "Get started" (onboarding setup navigation).
  */
 public final class GoogleAuthUi {
     public static final String SERVER_CLIENT_ID = "646058240621-ekf6eqa1sbejlfd9ifofmgbjm792okjq.apps.googleusercontent.com";
@@ -41,7 +39,7 @@ public final class GoogleAuthUi {
     private static final String KEY_ID_TOKEN = "id_token";
 
     private static WeakReference<Activity> sCurrentActivity;
-    private static Function0<Unit> sPendingOnStart;
+    private static boolean sSkipGoogleAuth = false;
 
     private GoogleAuthUi() {
     }
@@ -53,7 +51,7 @@ public final class GoogleAuthUi {
         try {
             builder.requestIdToken(SERVER_CLIENT_ID);
         } catch (Throwable t) {
-            // ignore if not configured
+            // ignore
         }
         return GoogleSignIn.getClient(context, builder.build());
     }
@@ -66,10 +64,33 @@ public final class GoogleAuthUi {
     }
 
     /**
-     * Wraps the welcome screen onStart callback so tapping "Continue with Google":
-     * 1. Checks if signed in. If already signed in, immediately proceeds to the next page.
-     * 2. If not signed in, launches the native Google Account Chooser.
-     * 3. On successful selection, syncs to Supabase and seamlessly navigates to the next page!
+     * Dynamic button label:
+     * - Before signing in: "Continue with Google"
+     * - After signing in: "Get started as <Name>" or "Get started"
+     * - If user cancelled picker: "Get started"
+     */
+    public static String getWelcomeButtonText() {
+        Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
+        if (activity != null) {
+            SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            if (prefs.getBoolean(KEY_LOGGED_IN, false)) {
+                String name = prefs.getString(KEY_USER_NAME, "");
+                if (name != null && !name.trim().isEmpty()) {
+                    return "Get started as " + name.trim();
+                }
+                return "Get started";
+            }
+        }
+        if (sSkipGoogleAuth) {
+            return "Get started";
+        }
+        return "Continue with Google";
+    }
+
+    /**
+     * Logic-driven button action:
+     * - If already signed in (or skipped): executes original onStart to open "Set up a model" (Get started)
+     * - If not signed in: performs Google Sign-In ONLY (Continue with Google) without auto-advancing!
      */
     public static Function0<Unit> wrapOnStart(final Function0<Unit> originalOnStart) {
         return new Function0<Unit>() {
@@ -86,12 +107,13 @@ public final class GoogleAuthUi {
                 SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 boolean signedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
 
-                if (signedIn) {
+                if (signedIn || sSkipGoogleAuth) {
+                    // Signed in or skipped: do the "Get started" job to advance!
                     if (originalOnStart != null) {
                         originalOnStart.invoke();
                     }
                 } else {
-                    sPendingOnStart = originalOnStart;
+                    // Not signed in: do the "Continue with Google" job!
                     launchGoogleSignIn(activity);
                 }
                 return Unit.INSTANCE;
@@ -135,8 +157,7 @@ public final class GoogleAuthUi {
     public static void launchGoogleSignIn(final Activity activity) {
         try {
             final GoogleSignInClient client = getGoogleSignInClient(activity);
-            // Sign out first to ensure the user is always shown the account chooser dialog
-            // preventing accidental auto-login with an unexpected cached account
+            // Sign out cached session so account picker always appears fresh
             client.signOut().addOnCompleteListener(activity, new OnCompleteListener<Void>() {
                 @Override
                 public void onComplete(Task<Void> task) {
@@ -146,12 +167,8 @@ public final class GoogleAuthUi {
             });
         } catch (Throwable t) {
             Toast.makeText(activity, "Google Sign-In error: " + t.getMessage(), Toast.LENGTH_LONG).show();
-            // In case of error launching Google dialog, allow user to proceed
-            if (sPendingOnStart != null) {
-                Function0<Unit> pending = sPendingOnStart;
-                sPendingOnStart = null;
-                pending.invoke();
-            }
+            sSkipGoogleAuth = true;
+            activity.recreate();
         }
     }
 
@@ -166,28 +183,27 @@ public final class GoogleAuthUi {
             if (account != null) {
                 saveAccount(activity, account.getEmail(), account.getDisplayName(), account.getIdToken());
                 triggerSupabaseSync(activity, account.getId(), account.getIdToken());
-                Toast.makeText(activity, "Signed in as " + account.getEmail(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "✓ Signed in as " + account.getEmail(), Toast.LENGTH_SHORT).show();
 
-                // Successfully signed in! Proceed to the next page!
-                if (sPendingOnStart != null) {
-                    final Function0<Unit> pending = sPendingOnStart;
-                    sPendingOnStart = null;
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                pending.invoke();
-                            } catch (Throwable t) {
-                                t.printStackTrace();
-                            }
-                        }
-                    });
-                }
+                // DO NOT auto-navigate! Update UI so button becomes "Get started as <Name>"!
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        activity.recreate();
+                    }
+                });
             }
         } catch (ApiException e) {
             int statusCode = e.getStatusCode();
             if (statusCode == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
-                Toast.makeText(activity, "Google Sign-In cancelled. Tap 'Continue with Google' to try again.", Toast.LENGTH_SHORT).show();
+                sSkipGoogleAuth = true;
+                Toast.makeText(activity, "Sign-in cancelled. Tap 'Get started' to continue without account.", Toast.LENGTH_SHORT).show();
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        activity.recreate();
+                    }
+                });
             } else {
                 Toast.makeText(activity, "Google Sign-In failed (" + statusCode + "): " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -203,11 +219,15 @@ public final class GoogleAuthUi {
                 @Override
                 public void onComplete(Task<Void> task) {
                     clearAccount(activity);
+                    sSkipGoogleAuth = false;
                     Toast.makeText(activity, "Signed out of Google Account", Toast.LENGTH_SHORT).show();
+                    activity.recreate();
                 }
             });
         } catch (Throwable t) {
             clearAccount(activity);
+            sSkipGoogleAuth = false;
+            activity.recreate();
         }
     }
 
