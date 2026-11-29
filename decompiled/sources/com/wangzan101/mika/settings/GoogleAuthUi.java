@@ -66,6 +66,7 @@ public final class GoogleAuthUi {
     private static final int SWITCH_VIEW_ID = 0x7f099998;
 
     private static WeakReference<Activity> sCurrentActivity;
+    private static volatile boolean sIsWelcomeScreenActive = false;
 
     private GoogleAuthUi() {
     }
@@ -96,30 +97,44 @@ public final class GoogleAuthUi {
      * Prevents switch account / logout actions from ever leaking into Chat, Settings, or other screens.
      */
     public static boolean isWelcomeScreenPresent(View view) {
+        if (!sIsWelcomeScreenActive) {
+            return false;
+        }
         if (view == null) {
             return false;
         }
-        if (view instanceof TextView) {
-            CharSequence text = ((TextView) view).getText();
-            if (text != null) {
-                String str = text.toString();
-                if (str.contains("Hi, I’m Saux") || str.contains("Hi, I'm Saux") || str.contains("Before you start")) {
+        try {
+            android.view.accessibility.AccessibilityNodeInfo info = view.createAccessibilityNodeInfo();
+            if (info != null) {
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> nodes =
+                        info.findAccessibilityNodeInfosByText("welcome-start");
+                if (nodes != null && !nodes.isEmpty()) {
+                    return true;
+                }
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> startNodes =
+                        info.findAccessibilityNodeInfosByText("Get started");
+                if (startNodes != null && !startNodes.isEmpty()) {
+                    return true;
+                }
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> beforeNodes =
+                        info.findAccessibilityNodeInfosByText("Before you start");
+                if (beforeNodes != null && !beforeNodes.isEmpty()) {
+                    return true;
+                }
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> googleNodes =
+                        info.findAccessibilityNodeInfosByText("Continue with Google");
+                if (googleNodes != null && !googleNodes.isEmpty()) {
                     return true;
                 }
             }
+        } catch (Throwable t) {
+            return sIsWelcomeScreenActive;
         }
-        if (view instanceof ViewGroup) {
-            ViewGroup vg = (ViewGroup) view;
-            for (int i = 0; i < vg.getChildCount(); i++) {
-                if (isWelcomeScreenPresent(vg.getChildAt(i))) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return sIsWelcomeScreenActive;
     }
 
     public static void onWelcomeScreenRendered() {
+        sIsWelcomeScreenActive = true;
         final Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
         if (activity != null && !activity.isFinishing()) {
             activity.runOnUiThread(new Runnable() {
@@ -148,10 +163,7 @@ public final class GoogleAuthUi {
                 activity.getWindow().getDecorView().post(new Runnable() {
                     @Override
                     public void run() {
-                        ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
-                        if (isWelcomeScreenPresent(root)) {
-                            updateSwitchAccountView(activity);
-                        } else {
+                        if (!sIsWelcomeScreenActive) {
                             removeSwitchAccountView();
                         }
                     }
@@ -682,6 +694,7 @@ public final class GoogleAuthUi {
                 boolean signedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
 
                 if (signedIn) {
+                    sIsWelcomeScreenActive = false;
                     removeSwitchAccountView();
                     if (originalOnStart != null) {
                         originalOnStart.invoke();
@@ -791,6 +804,7 @@ public final class GoogleAuthUi {
     }
 
     private static void clearAccount(Context context) {
+        sIsWelcomeScreenActive = false;
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit()
                 .putBoolean(KEY_LOGGED_IN, false)
