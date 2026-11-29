@@ -3,128 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saux — AI Assistant for Android</title>
-  <meta name="description" content="Saux (com.arvindvincentz.saux) is a user-configured AI assistant for Android with virtual display automation, voice calls, MCP tools, free web search, and Supabase sync." />
+  <title>Saux — AI Assistant</title>
+  <meta name="description" content="Saux Web App — AI Assistant with Supabase Cloud Sync, Google Sign-In, Memories, Web Search, and BYO Model Providers." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230B0F19'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%231E293B'/%3E%3Ccircle cx='54' cy='54' r='28' fill='none' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath fill='%232563EB' d='M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z'/%3E%3Cpath fill='%2338BDF8' d='M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z'/%3E%3Cpath fill='%2360A5FA' d='M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav-row">
-      <a class="brand" href="/">
-        <svg class="brand-icon" viewBox="0 0 108 108" width="36" height="36" aria-hidden="true">
-          <rect width="108" height="108" rx="24" fill="#0B0F19" />
-          <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
-          <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
-          <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
-          <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
-          <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
-        </svg>
-        <span class="brand-name">Saux</span>
-        <span class="badge">Android</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#security">Security</a>
-        <a href="/privacy.html">Privacy Policy</a>
-        <a class="btn-outline" href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">GitHub</a>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <button id="brandBtn" class="brand" type="button" title="Saux Home">
+          <svg viewBox="0 0 108 108" width="32" height="32" aria-hidden="true">
+            <rect width="108" height="108" rx="24" fill="#0B0F19" />
+            <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
+            <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
+            <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
+            <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
+            <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
+          </svg>
+          <span>Saux</span>
+          <span class="version-pill">Web</span>
+        </button>
+        <button id="newChatBtn" class="btn-new-chat" type="button">+ New Chat</button>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary">
+        <button class="nav-item active" data-view="chat" type="button">Chat</button>
+        <button class="nav-item" data-view="memories" type="button">Memories</button>
+        <button class="nav-item" data-view="tools" type="button">Search &amp; MCP</button>
+        <button class="nav-item" data-view="settings" type="button">Settings</button>
       </nav>
-    </div>
-  </header>
 
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="pill">Package ID: <code>com.arvindvincentz.saux</code></div>
-          <h1>Your User-Configured AI Assistant for Android</h1>
-          <p class="subtitle">
-            Saux brings autonomous virtual-display task execution, realtime voice calls,
-            MCP tool integrations, free web search, and encrypted Supabase cloud sync
-            directly to your phone—without third-party tracking.
-          </p>
-          <div class="cta-row">
-            <a class="btn-primary" href="https://github.com/Arvindvincentz/mika-phone/releases" target="_blank" rel="noopener">
-              Download / Releases
-            </a>
-            <a class="btn-secondary" href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">
-              View Source on GitHub
-            </a>
+      <div class="conv-section">
+        <div class="conv-header">
+          <span>Conversations</span>
+          <span id="syncBadge" class="sync-badge">Local</span>
+        </div>
+        <div id="conversationList" class="conversation-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="authArea" class="auth-area"></div>
+        <div class="footer-meta">
+          <a href="/privacy.html">Privacy Policy</a>
+          <span>•</span>
+          <a href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">Android APK</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
+          <span id="activeTitle" class="active-title">Saux Assistant</span>
+        </div>
+        <div class="topbar-right">
+          <span id="providerBadge" class="provider-badge">No API Key (Demo)</span>
+          <button id="openSettingsQuickBtn" class="btn-small" type="button">Configure Model</button>
+        </div>
+      </header>
+
+      <!-- VIEW: CHAT -->
+      <section id="view-chat" class="view active chat-view">
+        <div id="messagesContainer" class="messages-container">
+          <!-- Populated dynamically -->
+        </div>
+
+        <form id="composerForm" class="composer-wrap">
+          <div id="attachmentPreview" class="attachment-preview hidden"></div>
+          <div class="composer-box">
+            <textarea
+              id="promptInput"
+              rows="1"
+              placeholder="Message Saux..."
+              autocomplete="off"
+            ></textarea>
+            <div class="composer-actions">
+              <div class="composer-left-tools">
+                <label class="tool-chip" title="Attach text or image">
+                  <input id="fileInput" type="file" hidden accept="image/*,.txt,.md,.json,.csv,.py,.js,.java" />
+                  📎 Attach
+                </label>
+                <button id="webSearchToggle" class="tool-chip" type="button" aria-pressed="false" title="Toggle Saux Free Web Search">
+                  🌐 Web Search
+                </button>
+                <button id="voiceInputBtn" class="tool-chip" type="button" title="Voice input">
+                  🎙️ Voice
+                </button>
+              </div>
+              <button id="sendBtn" class="btn-send" type="submit">Send</button>
+            </div>
           </div>
-        </div>
-        <div class="hero-card">
-          <div class="card-glow">
-            <svg viewBox="0 0 108 108" width="132" height="132" aria-label="Saux Icon">
-              <rect width="108" height="108" rx="26" fill="#0B0F19" />
-              <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
-              <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
-              <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
-              <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
-              <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
-            </svg>
-            <h2>Saux</h2>
-            <p>Android AI Agent • Google Sign-In • Supabase Sync • TOTP MFA</p>
+        </form>
+      </section>
+
+      <!-- VIEW: MEMORIES -->
+      <section id="view-memories" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Memories</h2>
+            <p>Saved context synced with your Saux Supabase account (<code>public.memories</code>).</p>
           </div>
+          <form id="memoryForm" class="inline-form">
+            <select id="memoryKind">
+              <option value="preference">Preference</option>
+              <option value="fact">Fact</option>
+              <option value="instruction">Instruction</option>
+            </select>
+            <input id="memoryText" type="text" placeholder="Add a memory for Saux..." required />
+            <button class="btn-primary" type="submit">Save Memory</button>
+          </form>
+          <div id="memoriesList" class="list-stack"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="features" class="section">
-      <div class="container">
-        <h2 class="section-title">Built for Mobile Autonomy</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Virtual Display Automation</h3>
-            <p>Runs UI tasks cleanly on Saux's virtual display or hands off to your main screen only when requested.</p>
-          </article>
-          <article class="card">
-            <h3>Realtime Voice Calls</h3>
-            <p>Supports OpenAI Realtime WebSocket voice sessions, speech-to-text, and call standby features.</p>
-          </article>
-          <article class="card">
-            <h3>Free Web Search &amp; MCP</h3>
-            <p>Built-in Saux Search powered by DuckDuckGo with You.com fallback plus JSON-RPC MCP server support.</p>
-          </article>
-          <article class="card">
-            <h3>Google Auth &amp; Supabase Sync</h3>
-            <p>Sign in with Google to persist chats, memories, and preferences across reinstalls with TOTP MFA support.</p>
-          </article>
-          <article class="card">
-            <h3>Android 13+ Storage</h3>
-            <p>Scoped Storage &amp; MediaStore integration for exporting web browser downloads and safe device file access.</p>
-          </article>
-          <article class="card">
-            <h3>BYO Provider Keys</h3>
-            <p>Connect your own AI models and check provider allowances across domestic and international endpoints.</p>
-          </article>
+      <!-- VIEW: TOOLS & MCP -->
+      <section id="view-tools" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Saux Search &amp; MCP</h2>
+            <p>Test Saux free web search (DuckDuckGo) or inspect an MCP JSON-RPC endpoint.</p>
+          </div>
+          <form id="searchTestForm" class="inline-form">
+            <input id="searchTestInput" type="text" placeholder="Search query (e.g. latest Android release)..." required />
+            <button class="btn-primary" type="submit">Run Saux Search</button>
+          </form>
+          <div id="searchTestResults" class="list-stack"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="security" class="section section-alt">
-      <div class="container">
-        <h2 class="section-title">Privacy &amp; Security First</h2>
-        <div class="security-box">
-          <ul>
-            <li><strong>On-Device Encryption:</strong> Credentials and local history stay encrypted with Android Keystore.</li>
-            <li><strong>No Ad Tracking:</strong> Saux never sells or shares personal data with third-party advertisers.</li>
-            <li><strong>Minimal Permissions:</strong> <code>RECEIVE_SMS</code> is removed; sensitive permissions use prominent in-app disclosure.</li>
-            <li><strong>Hardened Execution:</strong> Verified TLS connections and confined shell execution.</li>
-          </ul>
-          <a class="btn-primary" href="/privacy.html">Read Full Privacy Policy</a>
+      <!-- VIEW: SETTINGS -->
+      <section id="view-settings" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Model &amp; Provider Settings</h2>
+            <p>Your API key is stored only in your browser's <code>localStorage</code> and sent directly to your chosen provider.</p>
+          </div>
+          <form id="settingsForm" class="settings-form">
+            <label>
+              Provider Preset
+              <select id="providerSelect">
+                <option value="openai">OpenAI (api.openai.com/v1)</option>
+                <option value="groq">Groq (api.groq.com/openai/v1)</option>
+                <option value="openrouter">OpenRouter (openrouter.ai/api/v1)</option>
+                <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+              </select>
+            </label>
+            <label>
+              Base URL
+              <input id="baseUrlInput" type="url" placeholder="https://api.openai.com/v1" required />
+            </label>
+            <label>
+              Model Name
+              <input id="modelInput" type="text" placeholder="gpt-4o-mini" required />
+            </label>
+            <label>
+              API Key
+              <input id="apiKeyInput" type="password" placeholder="sk-... / gsk_... / sk-or-..." />
+            </label>
+            <label>
+              System Prompt
+              <textarea id="systemPromptInput" rows="3"></textarea>
+            </label>
+            <div class="settings-actions">
+              <button class="btn-primary" type="submit">Save Settings</button>
+              <button id="clearKeyBtn" class="btn-secondary" type="button">Clear API Key</button>
+            </div>
+          </form>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-row">
-      <span>Saux (<code>com.arvindvincentz.saux</code>)</span>
-      <div class="footer-links">
-        <a href="/privacy.html">Privacy Policy</a>
-        <a href="https://github.com/Arvindvincentz/mika-phone/issues" target="_blank" rel="noopener">Issues &amp; Support</a>
-      </div>
+      </section>
     </div>
-  </footer>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
