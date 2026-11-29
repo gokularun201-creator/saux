@@ -794,4 +794,111 @@
   }
 
   init();
+
+  // Subtle Space Starfield & Little Falling Stars
+  (function initSpaceStars() {
+    const canvas = document.getElementById("spaceCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0;
+    let height = 0;
+    let stars = [];
+    const fallingStars = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = Math.min(120, Math.max(45, Math.floor((width * height) / 15000)));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.5 + Math.random() * 1.1,
+        alpha: 0.25 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.008 + Math.random() * 0.015,
+      }));
+    }
+
+    function spawnFallingStar() {
+      const startX = Math.random() * width * 1.1;
+      const startY = -10 + Math.random() * height * 0.35;
+      const speed = 2.6 + Math.random() * 2.4;
+      const angle = (Math.PI / 180) * (112 + Math.random() * 16);
+      fallingStars.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 28 + Math.random() * 34,
+        alpha: 0.85,
+        size: 1.0 + Math.random() * 0.8,
+      });
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of stars) {
+        s.phase += s.speed;
+        const a = s.alpha * (0.65 + 0.35 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(226, 238, 255, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!reducedMotion) {
+        if (fallingStars.length < 3 && Math.random() < 0.022) {
+          spawnFallingStar();
+        }
+        for (let i = fallingStars.length - 1; i >= 0; i -= 1) {
+          const f = fallingStars[i];
+          const tailX = f.x - (f.vx / Math.hypot(f.vx, f.vy)) * f.len;
+          const tailY = f.y - (f.vy / Math.hypot(f.vx, f.vy)) * f.len;
+
+          const grad = ctx.createLinearGradient(f.x, f.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha.toFixed(3)})`);
+          grad.addColorStop(0.35, `rgba(125, 211, 252, ${(f.alpha * 0.55).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(125, 211, 252, 0)");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = f.size;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.size * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          f.x += f.vx;
+          f.y += f.vy;
+          f.alpha -= 0.0085;
+
+          if (f.alpha <= 0 || f.y > height + 60 || f.x < -60) {
+            fallingStars.splice(i, 1);
+          }
+        }
+      }
+
+      if (!reducedMotion) {
+        requestAnimationFrame(frame);
+      }
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    frame();
+  })();
 })();
