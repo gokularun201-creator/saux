@@ -27,8 +27,10 @@ import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.wangzan101.mika.sync.SupabaseConfig;
 import com.wangzan101.mika.sync.SupabaseSyncManager;
 
+import java.io.File;
 import java.lang.ref.WeakReference;
 
 import kotlin.Unit;
@@ -36,9 +38,11 @@ import kotlin.jvm.functions.Function0;
 
 /**
  * Built-from-scratch Google Sign-In SDK integration for Saux.
- * Separates "Continue with Google" (authentication & cloud sync)
- * from "Get started" (onboarding setup navigation).
- * Includes an aesthetic top-right "Switch account / Log out" profile pill and dialog.
+ * - Before sign-in: Button says "Continue with Google".
+ *   Cancelling keeps "Continue with Google" without advancing or turning into "Get started".
+ * - After sign-in: Button says "Get started as <Name>".
+ *   Directly under "Get started" sits an aesthetic "Switch account" action.
+ * - Tapping "Get started as <Name>" proceeds to onboarding setup ("Set up a model").
  */
 public final class GoogleAuthUi {
     public static final String SERVER_CLIENT_ID = "646058240621-ekf6eqa1sbejlfd9ifofmgbjm792okjq.apps.googleusercontent.com";
@@ -53,7 +57,6 @@ public final class GoogleAuthUi {
     private static final int SWITCH_VIEW_ID = 0x7f099998;
 
     private static WeakReference<Activity> sCurrentActivity;
-    private static boolean sSkipGoogleAuth = false;
 
     private GoogleAuthUi() {
     }
@@ -68,6 +71,26 @@ public final class GoogleAuthUi {
             // ignore
         }
         return GoogleSignIn.getClient(context, builder.build());
+    }
+
+    public static boolean isLoggedIn() {
+        final Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
+        if (activity != null) {
+            SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            final boolean loggedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (loggedIn) {
+                        updateSwitchAccountView(activity);
+                    } else {
+                        removeSwitchAccountView();
+                    }
+                }
+            });
+            return loggedIn;
+        }
+        return false;
     }
 
     public static void checkAndPromptGoogleAuth(final Activity activity) {
@@ -90,9 +113,8 @@ public final class GoogleAuthUi {
     }
 
     /**
-     * Renders an aesthetic, compact profile pill in the top-right corner:
-     * "[ (M) Mr Rajeshwari  v ]"
-     * Allows the user to easily switch accounts or log out if they selected the wrong Gmail.
+     * Renders an aesthetic "Switch account" pill directly UNDER the "Get started as <Name>" button.
+     * Only shown when logged in.
      */
     public static void updateSwitchAccountView(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
@@ -124,43 +146,24 @@ public final class GoogleAuthUi {
         LinearLayout pill = new LinearLayout(activity);
         pill.setId(SWITCH_VIEW_ID);
         pill.setOrientation(LinearLayout.HORIZONTAL);
-        pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(32, 14, 32, 14);
+        pill.setGravity(Gravity.CENTER);
+        pill.setPadding(36, 14, 36, 14);
         pill.setClickable(true);
         pill.setFocusable(true);
 
         GradientDrawable pillBg = new GradientDrawable();
         pillBg.setShape(GradientDrawable.RECTANGLE);
-        pillBg.setCornerRadius(30.0f);
+        pillBg.setCornerRadius(24.0f);
         pillBg.setColor(Color.parseColor("#1E293B"));
         pillBg.setStroke(2, Color.parseColor("#334155"));
         pill.setBackground(pillBg);
 
-        // Small round avatar with initial
-        TextView avatar = new TextView(activity);
-        String initial = (!name.isEmpty()) ? String.valueOf(name.charAt(0)).toUpperCase() : "G";
-        avatar.setText(initial);
-        avatar.setTextColor(Color.WHITE);
-        avatar.setTextSize(12.0f);
-        avatar.setTypeface(null, Typeface.BOLD);
-        avatar.setGravity(Gravity.CENTER);
-        GradientDrawable avBg = new GradientDrawable();
-        avBg.setShape(GradientDrawable.OVAL);
-        avBg.setColor(Color.parseColor("#2563EB"));
-        avatar.setBackground(avBg);
-        LinearLayout.LayoutParams avLp = new LinearLayout.LayoutParams(56, 56);
-        avLp.rightMargin = 16;
-        avatar.setLayoutParams(avLp);
-        pill.addView(avatar);
-
-        // Name and dropdown arrow
-        TextView nameTv = new TextView(activity);
-        String displayName = name.length() > 14 ? name.substring(0, 12) + "..." : name;
-        nameTv.setText(displayName + "  v");
-        nameTv.setTextColor(Color.parseColor("#F1F5F9"));
-        nameTv.setTextSize(12.5f);
-        nameTv.setTypeface(null, Typeface.BOLD);
-        pill.addView(nameTv);
+        TextView switchTv = new TextView(activity);
+        switchTv.setText("Switch account");
+        switchTv.setTextColor(Color.parseColor("#38BDF8"));
+        switchTv.setTextSize(12.5f);
+        switchTv.setTypeface(null, Typeface.BOLD);
+        pill.addView(switchTv);
 
         pill.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -173,9 +176,9 @@ public final class GoogleAuthUi {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        lp.gravity = Gravity.TOP | Gravity.END;
-        lp.topMargin = 140;
-        lp.rightMargin = 40;
+        lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        // Positioned in the 56dp gap directly below "Get started", above the navigation bar
+        lp.bottomMargin = 96;
         pill.setLayoutParams(lp);
 
         root.addView(pill);
@@ -337,7 +340,7 @@ public final class GoogleAuthUi {
     public static void switchAccount(final Activity activity) {
         try {
             clearAccount(activity);
-            sSkipGoogleAuth = false;
+            removeSwitchAccountView();
             final GoogleSignInClient client = getGoogleSignInClient(activity);
             client.signOut().addOnCompleteListener(activity, new OnCompleteListener<Void>() {
                 @Override
@@ -349,48 +352,16 @@ public final class GoogleAuthUi {
             });
         } catch (Throwable t) {
             clearAccount(activity);
-            sSkipGoogleAuth = false;
+            removeSwitchAccountView();
             launchGoogleSignIn(activity);
         }
-    }
-
-    /**
-     * Note label above button:
-     * - Before signing in: default note
-     * - After signing in: "Signed in as <email> · Tap profile above to switch"
-     * Also ensures the top-right profile pill is attached whenever WelcomeScreen is composed.
-     */
-    public static String getWelcomeNoteText() {
-        final Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
-        if (activity != null) {
-            SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            if (prefs.getBoolean(KEY_LOGGED_IN, false)) {
-                activity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        activity.getWindow().getDecorView().post(new Runnable() {
-                            @Override
-                            public void run() {
-                                updateSwitchAccountView(activity);
-                            }
-                        });
-                    }
-                });
-
-                String email = prefs.getString(KEY_USER_EMAIL, "");
-                if (email != null && !email.trim().isEmpty()) {
-                    return "Signed in as " + email.trim() + " · Tap profile above to switch";
-                }
-            }
-        }
-        return null;
     }
 
     /**
      * Dynamic button label:
      * - Before signing in: "Continue with Google"
      * - After signing in: "Get started as <Name>" or "Get started"
-     * - If user cancelled picker: "Get started"
+     * Cancelling sign-in keeps "Continue with Google" without advancing or changing to "Get started".
      */
     public static String getWelcomeButtonText() {
         Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
@@ -404,15 +375,12 @@ public final class GoogleAuthUi {
                 return "Get started";
             }
         }
-        if (sSkipGoogleAuth) {
-            return "Get started";
-        }
         return "Continue with Google";
     }
 
     /**
      * Logic-driven button action:
-     * - If already signed in (or skipped): executes original onStart to open "Set up a model" (Get started)
+     * - If already signed in: executes original onStart to open "Set up a model" (Get started)
      * - If not signed in: performs Google Sign-In ONLY (Continue with Google) without auto-advancing!
      */
     public static Function0<Unit> wrapOnStart(final Function0<Unit> originalOnStart) {
@@ -431,7 +399,7 @@ public final class GoogleAuthUi {
                 SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 boolean signedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
 
-                if (signedIn || sSkipGoogleAuth) {
+                if (signedIn) {
                     removeSwitchAccountView();
                     if (originalOnStart != null) {
                         originalOnStart.invoke();
@@ -493,14 +461,10 @@ public final class GoogleAuthUi {
         } catch (ApiException e) {
             int statusCode = e.getStatusCode();
             if (statusCode == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
-                sSkipGoogleAuth = true;
-                Toast.makeText(activity, "Sign-in cancelled. Tap 'Get started' to continue without account.", Toast.LENGTH_SHORT).show();
-                activity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        activity.recreate();
-                    }
-                });
+                // User cancelled or backed out without signing in
+                // Keep logged out state: do NOT skip auth, do NOT change button to "Get started"
+                // It remains "Continue with Google" so the user can tap it again
+                Toast.makeText(activity, "Sign-in cancelled. Tap 'Continue with Google' to try again.", Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(activity, "Google Sign-In failed (" + statusCode + "): " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -516,14 +480,14 @@ public final class GoogleAuthUi {
                 @Override
                 public void onComplete(Task<Void> task) {
                     clearAccount(activity);
-                    sSkipGoogleAuth = false;
+                    removeSwitchAccountView();
                     Toast.makeText(activity, "Signed out of Google Account", Toast.LENGTH_SHORT).show();
                     activity.recreate();
                 }
             });
         } catch (Throwable t) {
             clearAccount(activity);
-            sSkipGoogleAuth = false;
+            removeSwitchAccountView();
             activity.recreate();
         }
     }
@@ -551,9 +515,9 @@ public final class GoogleAuthUi {
     private static void triggerSupabaseSync(Context context, String userId, String idToken) {
         try {
             if (context != null && idToken != null) {
-                java.io.File queueFile = new java.io.File(context.getFilesDir(), "supabase_sync_queue.json");
-                com.wangzan101.mika.sync.SupabaseConfig config = com.wangzan101.mika.sync.SupabaseConfig.forSaux();
-                com.wangzan101.mika.sync.SupabaseSyncManager manager = new com.wangzan101.mika.sync.SupabaseSyncManager(config, queueFile);
+                File queueFile = new File(context.getFilesDir(), "supabase_sync_queue.json");
+                SupabaseConfig config = SupabaseConfig.forSaux();
+                SupabaseSyncManager manager = new SupabaseSyncManager(config, queueFile);
                 manager.setSession(userId, idToken, null, System.currentTimeMillis() + 3600000L);
             }
         } catch (Throwable t) {
