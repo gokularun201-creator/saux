@@ -43,7 +43,7 @@ public final class FallbackWebSearch {
         if (query == null || query.isBlank()) {
             return new WebSearchResult.Failure("invalid_query", "Search query must not be blank.", null);
         }
-        int limit = Math.max(1, Math.min(count, 10));
+        int limit = Math.max(1, Math.min(count, 3));
         try {
             String url = DDG_HTML_URL + URLEncoder.encode(query.trim(), StandardCharsets.UTF_8);
             String html = fetcher.get(url);
@@ -73,6 +73,12 @@ public final class FallbackWebSearch {
             }
             String cleanUrl = unwrapDdgRedirect(rawHref);
             if (!title.isEmpty() && !cleanUrl.isEmpty()) {
+                if (title.length() > 80) {
+                    title = title.substring(0, 80);
+                }
+                if (snippet.length() > 140) {
+                    snippet = snippet.substring(0, 140);
+                }
                 hits.add(new WebSearchHit(title, cleanUrl, snippet));
             }
         }
