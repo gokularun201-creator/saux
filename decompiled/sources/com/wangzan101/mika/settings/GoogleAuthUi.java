@@ -19,6 +19,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -82,23 +83,57 @@ public final class GoogleAuthUi {
     }
 
     public static boolean isLoggedIn() {
-        final Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
+        Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
         if (activity != null) {
             SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            final boolean loggedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
+            return prefs.getBoolean(KEY_LOGGED_IN, false);
+        }
+        return false;
+    }
+
+    /**
+     * Checks if the Welcome Screen is actively present in the given view hierarchy.
+     * Prevents switch account / logout actions from ever leaking into Chat, Settings, or other screens.
+     */
+    public static boolean isWelcomeScreenPresent(View view) {
+        if (view == null) {
+            return false;
+        }
+        if (view instanceof TextView) {
+            CharSequence text = ((TextView) view).getText();
+            if (text != null) {
+                String str = text.toString();
+                if (str.contains("Hi, I’m Saux") || str.contains("Hi, I'm Saux") || str.contains("Before you start")) {
+                    return true;
+                }
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                if (isWelcomeScreenPresent(vg.getChildAt(i))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static void onWelcomeScreenRendered() {
+        final Activity activity = sCurrentActivity != null ? sCurrentActivity.get() : null;
+        if (activity != null && !activity.isFinishing()) {
             activity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    if (loggedIn) {
-                        updateSwitchAccountView(activity);
-                    } else {
-                        removeSwitchAccountView();
-                    }
+                    activity.getWindow().getDecorView().post(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateSwitchAccountView(activity);
+                        }
+                    });
                 }
             });
-            return loggedIn;
         }
-        return false;
     }
 
     public static void checkAndPromptGoogleAuth(final Activity activity) {
@@ -113,7 +148,12 @@ public final class GoogleAuthUi {
                 activity.getWindow().getDecorView().post(new Runnable() {
                     @Override
                     public void run() {
-                        updateSwitchAccountView(activity);
+                        ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
+                        if (isWelcomeScreenPresent(root)) {
+                            updateSwitchAccountView(activity);
+                        } else {
+                            removeSwitchAccountView();
+                        }
                     }
                 });
             }
@@ -178,8 +218,15 @@ public final class GoogleAuthUi {
             return;
         }
 
-        ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
+        final ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
         if (root == null) {
+            return;
+        }
+
+        // ABSOLUTE SAFETY GUARD: If the Welcome screen is NOT active / present in the view hierarchy,
+        // remove any existing switch/logout view immediately and do NOT show it!
+        if (!isWelcomeScreenPresent(root)) {
+            removeSwitchAccountView();
             return;
         }
 
@@ -199,6 +246,22 @@ public final class GoogleAuthUi {
         if (email == null || email.isEmpty()) {
             return;
         }
+
+        // Auto-cleanup listener: when user navigates away from Welcome screen (to setup or chat),
+        // automatically detect absence of Welcome screen and remove the view immediately!
+        root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                if (activity.isFinishing() || !isWelcomeScreenPresent(root)) {
+                    removeSwitchAccountView();
+                    try {
+                        root.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    } catch (Throwable t) {
+                        // ignore
+                    }
+                }
+            }
+        });
 
         float density = activity.getResources().getDisplayMetrics().density;
 

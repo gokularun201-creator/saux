@@ -13,3 +13,7 @@ Saux*.apk
 
 build_deps/
 *.keystore
+
+build_classes/
+build_dex/
+dummy_ui_smali/
