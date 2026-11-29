@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Saux</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="/">
+        <span class="brand-name">Saux</span>
+        <span class="badge">Privacy Policy</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container policy-main">
+    <h1>Privacy Policy for Saux</h1>
+    <p class="meta">
+      <strong>Effective Date:</strong> 2026-11-28 &nbsp;|&nbsp;
+      <strong>Package ID:</strong> <code>com.arvindvincentz.saux</code> &nbsp;|&nbsp;
+      <strong>Repository:</strong> <a href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">Arvindvincentz/mika-phone</a>
+    </p>
+
+    <section class="policy-section">
+      <h2>1. Overview</h2>
+      <p>
+        Saux is a user-configured AI assistant for Android. Saux does <strong>not</strong> operate its own
+        backend servers, does <strong>not</strong> sell or share personal data with third-party advertisers,
+        and stores user settings, credentials, and conversation history locally on your device using
+        Android Keystore / encrypted local storage.
+      </p>
+    </section>
+
+    <section class="policy-section">
+      <h2>2. Data Sent to User-Configured Providers</h2>
+      <p>
+        When you submit a task, voice request, or message, only the content required to fulfill your request
+        (such as messages, screenshots, or voice audio) is sent directly from your device to the AI model or
+        speech provider that <strong>you</strong> configure. Update checks contact GitHub
+        (<code>https://api.github.com/repos/Arvindvincentz/mika-phone/releases/latest</code>) or your enabled mirrors.
+      </p>
+    </section>
+
+    <section class="policy-section">
+      <h2>3. Permissions &amp; How They Are Used</h2>
+      <p>Saux requests permissions only when you enable or use the corresponding feature, following prominent in-app disclosure:</p>
+      <ul>
+        <li><strong>AccessibilityService (<code>MikaAccessibilityService</code>):</strong> Used solely to read and interact with UI elements on Saux's virtual display (or on your main screen when you explicitly hand off a task).</li>
+        <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> Used for voice calls and speech-to-text input when you actively start a voice session.</li>
+        <li><strong>Camera (<code>CAMERA</code>) &amp; Photos (<code>READ_MEDIA_IMAGES</code>):</strong> Used only when you attach images or take photos for a task.</li>
+        <li><strong>Location (<code>ACCESS_FINE_LOCATION</code> / <code>ACCESS_COARSE_LOCATION</code>):</strong> Used only when a task explicitly requests location context.</li>
+        <li><strong>Contacts (<code>READ_CONTACTS</code>) &amp; Calendar (<code>READ_CALENDAR</code> / <code>WRITE_CALENDAR</code>):</strong> Used only when you ask Saux to look up contacts or manage calendar events.</li>
+        <li><strong>Phone / Call Handling (<code>CALL_PHONE</code>, <code>READ_PHONE_STATE</code>, <code>MANAGE_ONGOING_CALLS</code>):</strong> Used only for user-enabled call standby and screening features.</li>
+      </ul>
+    </section>
+
+    <section class="policy-section">
+      <h2>4. SMS Permission Removal</h2>
+      <p><code>android.permission.RECEIVE_SMS</code> is <strong>not</strong> requested by Saux.</p>
+    </section>
+
+    <section class="policy-section">
+      <h2>5. Data Retention &amp; Deletion</h2>
+      <p>
+        All local conversation data, credentials, and logs remain on your device and can be cleared or exported
+        at any time from Saux Settings or by uninstalling the app.
+      </p>
+    </section>
+
+    <section class="policy-section">
+      <h2>6. Contact</h2>
+      <p>
+        For privacy questions or issues, open an issue at
+        <a href="https://github.com/Arvindvincentz/mika-phone/issues" target="_blank" rel="noopener">https://github.com/Arvindvincentz/mika-phone/issues</a>.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

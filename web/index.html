@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saux — AI Assistant for Android</title>
+  <meta name="description" content="Saux (com.arvindvincentz.saux) is a user-configured AI assistant for Android with virtual display automation, voice calls, MCP tools, free web search, and Supabase sync." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230B0F19'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%231E293B'/%3E%3Ccircle cx='54' cy='54' r='28' fill='none' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath fill='%232563EB' d='M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z'/%3E%3Cpath fill='%2338BDF8' d='M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z'/%3E%3Cpath fill='%2360A5FA' d='M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="/">
+        <svg class="brand-icon" viewBox="0 0 108 108" width="36" height="36" aria-hidden="true">
+          <rect width="108" height="108" rx="24" fill="#0B0F19" />
+          <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
+          <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
+          <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
+          <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
+          <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
+        </svg>
+        <span class="brand-name">Saux</span>
+        <span class="badge">Android</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a class="btn-outline" href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">Package ID: <code>com.arvindvincentz.saux</code></div>
+          <h1>Your User-Configured AI Assistant for Android</h1>
+          <p class="subtitle">
+            Saux brings autonomous virtual-display task execution, realtime voice calls,
+            MCP tool integrations, free web search, and encrypted Supabase cloud sync
+            directly to your phone—without third-party tracking.
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/Arvindvincentz/mika-phone/releases" target="_blank" rel="noopener">
+              Download / Releases
+            </a>
+            <a class="btn-secondary" href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">
+              View Source on GitHub
+            </a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="card-glow">
+            <svg viewBox="0 0 108 108" width="132" height="132" aria-label="Saux Icon">
+              <rect width="108" height="108" rx="26" fill="#0B0F19" />
+              <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
+              <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
+              <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
+              <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
+              <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
+            </svg>
+            <h2>Saux</h2>
+            <p>Android AI Agent • Google Sign-In • Supabase Sync • TOTP MFA</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 class="section-title">Built for Mobile Autonomy</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Virtual Display Automation</h3>
+            <p>Runs UI tasks cleanly on Saux's virtual display or hands off to your main screen only when requested.</p>
+          </article>
+          <article class="card">
+            <h3>Realtime Voice Calls</h3>
+            <p>Supports OpenAI Realtime WebSocket voice sessions, speech-to-text, and call standby features.</p>
+          </article>
+          <article class="card">
+            <h3>Free Web Search &amp; MCP</h3>
+            <p>Built-in Saux Search powered by DuckDuckGo with You.com fallback plus JSON-RPC MCP server support.</p>
+          </article>
+          <article class="card">
+            <h3>Google Auth &amp; Supabase Sync</h3>
+            <p>Sign in with Google to persist chats, memories, and preferences across reinstalls with TOTP MFA support.</p>
+          </article>
+          <article class="card">
+            <h3>Android 13+ Storage</h3>
+            <p>Scoped Storage &amp; MediaStore integration for exporting web browser downloads and safe device file access.</p>
+          </article>
+          <article class="card">
+            <h3>BYO Provider Keys</h3>
+            <p>Connect your own AI models and check provider allowances across domestic and international endpoints.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Privacy &amp; Security First</h2>
+        <div class="security-box">
+          <ul>
+            <li><strong>On-Device Encryption:</strong> Credentials and local history stay encrypted with Android Keystore.</li>
+            <li><strong>No Ad Tracking:</strong> Saux never sells or shares personal data with third-party advertisers.</li>
+            <li><strong>Minimal Permissions:</strong> <code>RECEIVE_SMS</code> is removed; sensitive permissions use prominent in-app disclosure.</li>
+            <li><strong>Hardened Execution:</strong> Verified TLS connections and confined shell execution.</li>
+          </ul>
+          <a class="btn-primary" href="/privacy.html">Read Full Privacy Policy</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>Saux (<code>com.arvindvincentz.saux</code>)</span>
+      <div class="footer-links">
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="https://github.com/Arvindvincentz/mika-phone/issues" target="_blank" rel="noopener">Issues &amp; Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
