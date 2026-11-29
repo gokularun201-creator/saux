@@ -1,5 +1,5 @@
 param(
-    [string]$Repo = "Arvindvincentz/mika-phone",
+    [string]$Repo = "gokularun201-creator/saux",
     [int]$Interval = 15,
     [string]$Model = "flash",
     [switch]$Once,

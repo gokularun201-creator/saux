@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 
-DEFAULT_REPO = "Arvindvincentz/mika-phone"
+DEFAULT_REPO = "gokularun201-creator/saux"
 DEFAULT_INTERVAL_SECONDS = 15
 DEFAULT_MODEL = "flash"
 STATE_FILE = Path(__file__).resolve().parent / ".issue_watcher_state.json"

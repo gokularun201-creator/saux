@@ -2,13 +2,13 @@
 
 **Effective Date:** 2026-11-28  
 **Package ID:** `com.arvindvincentz.saux`  
-**Repository:** https://github.com/Arvindvincentz/mika-phone
+**Repository:** https://github.com/gokularun201-creator/saux
 
 ## 1. Overview
 Saux is a user-configured AI assistant for Android. Saux does **not** operate its own backend servers, does **not** sell or share personal data with third-party advertisers, and stores user settings, credentials, and conversation history locally on your device using Android Keystore / encrypted local storage.
 
 ## 2. Data Sent to User-Configured Providers
-When you submit a task, voice request, or message, only the content required to fulfill your request (such as messages, screenshots, or voice audio) is sent directly from your device to the AI model or speech provider that **you** configure. Update checks contact GitHub (`https://api.github.com/repos/Arvindvincentz/mika-phone/releases/latest`) or your enabled mirrors.
+When you submit a task, voice request, or message, only the content required to fulfill your request (such as messages, screenshots, or voice audio) is sent directly from your device to the AI model or speech provider that **you** configure. Update checks contact GitHub (`https://api.github.com/repos/gokularun201-creator/saux/releases/latest`) or your enabled mirrors.
 
 ## 3. Permissions & How They Are Used
 Saux requests permissions only when you enable or use the corresponding feature, following prominent in-app disclosure:
@@ -26,4 +26,4 @@ Saux requests permissions only when you enable or use the corresponding feature,
 All local conversation data, credentials, and logs remain on your device and can be cleared or exported at any time from Saux Settings or by uninstalling the app.
 
 ## 6. Contact
-For privacy questions or issues, open an issue at https://github.com/Arvindvincentz/mika-phone/issues.
+For privacy questions or issues, open an issue at https://github.com/gokularun201-creator/saux/issues.
