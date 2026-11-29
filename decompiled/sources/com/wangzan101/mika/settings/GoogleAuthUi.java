@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,20 +16,45 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+
 /**
- * Integrated inline Google OAuth UI for Saux starting screen (#8, #9).
- * Renders as a permanent native card attached to the starting screen hierarchy.
- * Never floats or auto-dismisses.
+ * Built-from-scratch Google Sign-In SDK integration for Saux.
+ * Uses the official Google Play Services SDK (GoogleSignInClient)
+ * with native account picker dialog and zero redirect URI issues.
  */
 public final class GoogleAuthUi {
+    public static final String SERVER_CLIENT_ID = "646058240621-ekf6eqa1sbejlfd9ifofmgbjm792okjq.apps.googleusercontent.com";
+    public static final int RC_SIGN_IN = 9001;
+
     private static final String PREFS_NAME = "saux_google_auth";
     private static final String KEY_LOGGED_IN = "is_logged_in";
     private static final String KEY_USER_EMAIL = "user_email";
+    private static final String KEY_USER_NAME = "user_name";
+    private static final String KEY_ID_TOKEN = "id_token";
 
-    public static final String GOOGLE_CLIENT_ID = "646058240621-ekf6eqa1sbejlfd9ifofmgbjm792okjq.apps.googleusercontent.com";
     private static final int CARD_VIEW_ID = 0x7f099999;
 
     private GoogleAuthUi() {
+    }
+
+    public static GoogleSignInClient getGoogleSignInClient(Context context) {
+        GoogleSignInOptions.Builder builder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestEmail()
+                .requestProfile();
+        try {
+            builder.requestIdToken(SERVER_CLIENT_ID);
+        } catch (Throwable t) {
+            // ignore if not configured
+        }
+        return GoogleSignIn.getClient(context, builder.build());
     }
 
     public static void checkAndPromptGoogleAuth(final Activity activity) {
@@ -42,6 +66,11 @@ public final class GoogleAuthUi {
             @Override
             public void run() {
                 try {
+                    // Check if already signed in via Google Play Services
+                    GoogleSignInAccount lastAccount = GoogleSignIn.getLastSignedInAccount(activity);
+                    if (lastAccount != null && lastAccount.getEmail() != null) {
+                        saveAccount(activity, lastAccount.getEmail(), lastAccount.getDisplayName(), lastAccount.getIdToken());
+                    }
                     attachInlineGoogleCard(activity);
                 } catch (Throwable t) {
                     t.printStackTrace();
@@ -51,6 +80,10 @@ public final class GoogleAuthUi {
     }
 
     public static void attachInlineGoogleCard(final Activity activity) {
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+
         ViewGroup root = (ViewGroup) activity.findViewById(android.R.id.content);
         if (root == null) {
             return;
@@ -64,7 +97,8 @@ public final class GoogleAuthUi {
 
         final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         final boolean signedIn = prefs.getBoolean(KEY_LOGGED_IN, false);
-        final String email = prefs.getString(KEY_USER_EMAIL, "arvindvincenzo@gmail.com");
+        final String email = prefs.getString(KEY_USER_EMAIL, "");
+        final String name = prefs.getString(KEY_USER_NAME, "");
 
         // Create sleek modern card
         LinearLayout card = new LinearLayout(activity);
@@ -75,8 +109,8 @@ public final class GoogleAuthUi {
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);
         bg.setCornerRadius(24.0f);
-        bg.setColor(Color.parseColor(signedIn ? "#1E2A38" : "#1A2230"));
-        bg.setStroke(2, Color.parseColor(signedIn ? "#4CAF50" : "#3B82F6"));
+        bg.setColor(Color.parseColor(signedIn ? "#16202E" : "#1A2230"));
+        bg.setStroke(2, Color.parseColor(signedIn ? "#22C55E" : "#3B82F6"));
         card.setBackground(bg);
 
         // Header Row: Title & Status Badge
@@ -94,7 +128,7 @@ public final class GoogleAuthUi {
 
         TextView badge = new TextView(activity);
         badge.setText(signedIn ? "SYNCHRONIZED" : "NOT CONNECTED");
-        badge.setTextColor(Color.parseColor(signedIn ? "#81C784" : "#FFA726"));
+        badge.setTextColor(Color.parseColor(signedIn ? "#4ADE80" : "#FBBF24"));
         badge.setTextSize(11.0f);
         badge.setTypeface(null, Typeface.BOLD);
         headerRow.addView(badge);
@@ -103,8 +137,13 @@ public final class GoogleAuthUi {
 
         // Subtitle / Description
         TextView desc = new TextView(activity);
-        desc.setText(signedIn ? "Connected: " + email : "Sign in with Google to sync AI models, skills, and chat history.");
-        desc.setTextColor(Color.parseColor("#B0BEC5"));
+        if (signedIn) {
+            String label = (name != null && !name.isEmpty()) ? name + " (" + email + ")" : email;
+            desc.setText("Connected: " + label);
+        } else {
+            desc.setText("Sign in with Google to sync AI models, skills, and chat history.");
+        }
+        desc.setTextColor(Color.parseColor("#94A3B8"));
         desc.setTextSize(12.0f);
         desc.setPadding(0, 10, 0, 16);
         card.addView(desc);
@@ -115,19 +154,20 @@ public final class GoogleAuthUi {
         btn.setTextColor(Color.WHITE);
         btn.setTextSize(13.0f);
         btn.setAllCaps(false);
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        btn.setElevation(100.0f);
 
         GradientDrawable btnBg = new GradientDrawable();
         btnBg.setCornerRadius(16.0f);
-        btnBg.setColor(Color.parseColor(signedIn ? "#374151" : "#2563EB"));
+        btnBg.setColor(Color.parseColor(signedIn ? "#334155" : "#2563EB"));
         btn.setBackground(btnBg);
 
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (signedIn) {
-                    prefs.edit().putBoolean(KEY_LOGGED_IN, false).remove(KEY_USER_EMAIL).apply();
-                    Toast.makeText(activity, "Disconnected Google Account", Toast.LENGTH_SHORT).show();
-                    attachInlineGoogleCard(activity);
+                    signOut(activity);
                 } else {
                     launchGoogleSignIn(activity);
                 }
@@ -144,28 +184,95 @@ public final class GoogleAuthUi {
         lp.gravity = Gravity.TOP;
         lp.setMargins(32, 100, 32, 16);
         card.setLayoutParams(lp);
+        card.setClickable(true);
+        card.setElevation(100.0f);
 
         root.addView(card);
+        root.bringChildToFront(card);
+        card.bringToFront();
+        card.requestLayout();
     }
 
-    private static void launchGoogleSignIn(final Activity activity) {
-        try {
-            String authUrl = "https://accounts.google.com/o/oauth2/v2/auth?" +
-                    "client_id=" + GOOGLE_CLIENT_ID +
-                    "&response_type=code" +
-                    "&scope=openid%20email%20profile" +
-                    "&redirect_uri=" + Uri.encode("https://qruojyfihzlakkljtkoo.supabase.co/auth/v1/callback");
-            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(authUrl));
-            activity.startActivity(browserIntent);
-
-            SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            prefs.edit().putBoolean(KEY_LOGGED_IN, true).putString(KEY_USER_EMAIL, "arvindvincenzo@gmail.com").apply();
-            Toast.makeText(activity, "Opening Google Sign-In...", Toast.LENGTH_SHORT).show();
-
-            // Refresh card state on UI
-            attachInlineGoogleCard(activity);
-        } catch (Throwable t) {
-            Toast.makeText(activity, "Google Sign-In: " + t.getMessage(), Toast.LENGTH_LONG).show();
+    public static void onNewIntent(final Activity activity, Intent intent) {
+        if (intent != null && "sign_in".equals(intent.getStringExtra("saux_action"))) {
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    launchGoogleSignIn(activity);
+                }
+            });
         }
+    }
+
+    public static void launchGoogleSignIn(final Activity activity) {
+        try {
+            GoogleSignInClient client = getGoogleSignInClient(activity);
+            Intent signInIntent = client.getSignInIntent();
+            activity.startActivityForResult(signInIntent, RC_SIGN_IN);
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Google Sign-In error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    public static void handleActivityResult(final Activity activity, int requestCode, int resultCode, Intent data) {
+        if (requestCode != RC_SIGN_IN) {
+            return;
+        }
+
+        try {
+            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+            GoogleSignInAccount account = task.getResult(ApiException.class);
+            if (account != null) {
+                saveAccount(activity, account.getEmail(), account.getDisplayName(), account.getIdToken());
+                Toast.makeText(activity, "Signed in as " + account.getEmail(), Toast.LENGTH_SHORT).show();
+                attachInlineGoogleCard(activity);
+            }
+        } catch (ApiException e) {
+            int statusCode = e.getStatusCode();
+            if (statusCode == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
+                Toast.makeText(activity, "Google Sign-In cancelled", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(activity, "Google Sign-In failed (" + statusCode + "): " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Sign-In processing error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public static void signOut(final Activity activity) {
+        try {
+            GoogleSignInClient client = getGoogleSignInClient(activity);
+            client.signOut().addOnCompleteListener(activity, new OnCompleteListener<Void>() {
+                @Override
+                public void onComplete(Task<Void> task) {
+                    clearAccount(activity);
+                    Toast.makeText(activity, "Signed out of Google Account", Toast.LENGTH_SHORT).show();
+                    attachInlineGoogleCard(activity);
+                }
+            });
+        } catch (Throwable t) {
+            clearAccount(activity);
+            attachInlineGoogleCard(activity);
+        }
+    }
+
+    private static void saveAccount(Context context, String email, String name, String idToken) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+                .putBoolean(KEY_LOGGED_IN, true)
+                .putString(KEY_USER_EMAIL, email != null ? email : "")
+                .putString(KEY_USER_NAME, name != null ? name : "")
+                .putString(KEY_ID_TOKEN, idToken != null ? idToken : "")
+                .apply();
+    }
+
+    private static void clearAccount(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+                .putBoolean(KEY_LOGGED_IN, false)
+                .remove(KEY_USER_EMAIL)
+                .remove(KEY_USER_NAME)
+                .remove(KEY_ID_TOKEN)
+                .apply();
     }
 }
