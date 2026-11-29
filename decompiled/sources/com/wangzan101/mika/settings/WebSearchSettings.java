@@ -79,6 +79,10 @@ public final class WebSearchSettings {
                 iArr[WebSearchProvider.SearXNG.ordinal()] = 6;
             } catch (NoSuchFieldError unused6) {
             }
+            try {
+                iArr[WebSearchProvider.Saux.ordinal()] = 7;
+            } catch (NoSuchFieldError unused7) {
+            }
             $EnumSwitchMapping$0 = iArr;
         }
     }
@@ -150,9 +154,9 @@ public final class WebSearchSettings {
             return new WebSearchConfig(z, webSearchProviderLegacyOfficial, MapsKt.plus(linkedHashMap3, TuplesKt.to(webSearchProviderLegacyOfficial, new WebSearchEntry(null, decrypt(this.prefs.getString(LEGACY_API_KEY, null)), 1, null))), groundingStatusInvoke);
         }
         if (StringsKt.isBlank(strDecrypt)) {
-            return groundingStatusInvoke.getAvailable() ? new WebSearchConfig(false, WebSearchProvider.Google, linkedHashMap3, groundingStatusInvoke) : new WebSearchConfig(z, WebSearchProvider.You, linkedHashMap3, groundingStatusInvoke);
+            return groundingStatusInvoke.getAvailable() ? new WebSearchConfig(false, WebSearchProvider.Google, linkedHashMap3, groundingStatusInvoke) : new WebSearchConfig(z, WebSearchProvider.Saux, linkedHashMap3, groundingStatusInvoke);
         }
-        return new WebSearchConfig(false, WebSearchProvider.You, linkedHashMap3, groundingStatusInvoke);
+        return new WebSearchConfig(false, WebSearchProvider.Saux, linkedHashMap3, groundingStatusInvoke);
     }
 
     public final synchronized void set(WebSearchConfig config) {
@@ -213,6 +217,8 @@ public final class WebSearchSettings {
                     return new SearxngSearch(endpoint, null, 2, null);
                 }
                 throw new IllegalStateException("Required value was null.".toString());
+            case 7:
+                return new com.wangzan101.mika.core.search.SauxSearch();
             default:
                 throw new NoWhenBranchMatchedException();
         }

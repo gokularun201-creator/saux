@@ -52,6 +52,10 @@ public final class WebSearchCopy {
                 iArr[WebSearchProvider.SearXNG.ordinal()] = 6;
             } catch (NoSuchFieldError unused6) {
             }
+            try {
+                iArr[WebSearchProvider.Saux.ordinal()] = 7;
+            } catch (NoSuchFieldError unused7) {
+            }
             $EnumSwitchMapping$0 = iArr;
             int[] iArr2 = new int[WebSearchProvider.Problem.values().length];
             try {
@@ -88,6 +92,8 @@ public final class WebSearchCopy {
                 return "DeepSeek";
             case 6:
                 return "SearXNG";
+            case 7:
+                return "Saux";
             default:
                 throw new NoWhenBranchMatchedException();
         }
@@ -115,6 +121,8 @@ public final class WebSearchCopy {
             case 6:
                 i = R.string.web_search_note_searxng;
                 break;
+            case 7:
+                return "Built-in free web search (powered by DuckDuckGo). Works without an API key (unlimited, zero-cost).";
             default:
                 throw new NoWhenBranchMatchedException();
         }
