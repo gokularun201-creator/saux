@@ -6,8 +6,8 @@ package com.wangzan101.mika.sync;
  * never embed service_role keys in client builds.
  */
 public final class SupabaseConfig {
-    public static final String DEFAULT_SUPABASE_URL = "https://qruojyfihzlakkljtkoo.supabase.co";
-    public static final String DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_YCGmQCIlwFIS8hUD7HxD0A_sFZ00JCI";
+    public static final String DEFAULT_SUPABASE_URL = "https://mjdyngtysumhzwhiwdln.supabase.co";
+    public static final String DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_350NZBLAFaNBrQCzLVnLtg_PFS6Knhi";
 
     private final String url;
     private final String anonKey;

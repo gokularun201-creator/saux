@@ -54,7 +54,7 @@ import kotlin.jvm.functions.Function0;
  * - Tapping "Get started as <Name>" proceeds to onboarding setup ("Set up a model").
  */
 public final class GoogleAuthUi {
-    public static final String SERVER_CLIENT_ID = "646058240621-ekf6eqa1sbejlfd9ifofmgbjm792okjq.apps.googleusercontent.com";
+    public static final String SERVER_CLIENT_ID = "445133726239-h4vi57gfog276uid91mmq3cudo0amc91.apps.googleusercontent.com";
     public static final int RC_SIGN_IN = 9001;
 
     private static final String PREFS_NAME = "saux_google_auth";

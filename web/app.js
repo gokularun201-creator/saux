@@ -1,6 +1,6 @@
 (() => {
-  const SUPABASE_URL = "https://qruojyfihzlakkljtkoo.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_YCGmQCIlwFIS8hUD7HxD0A_sFZ00JCI";
+  const SUPABASE_URL = "https://mjdyngtysumhzwhiwdln.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_350NZBLAFaNBrQCzLVnLtg_PFS6Knhi";
 
   const PROVIDER_PRESETS = {
     openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
