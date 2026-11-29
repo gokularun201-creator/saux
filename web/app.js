@@ -14,22 +14,22 @@
     baseUrl: "https://api.openai.com/v1",
     model: "gpt-4o-mini",
     apiKey: "",
-    systemPrompt: "You are Saux, a personal assistant for Android & Web.",
+    systemPrompt: "You are Atlas, a personal assistant for Android & Web.",
   };
 
   const STORAGE_KEYS = {
-    settings: "saux_web_settings_v1",
-    conversations: "saux_web_conversations_v1",
-    memories: "saux_web_memories_v1",
-    tasks: "saux_web_tasks_v1",
-    calls: "saux_web_calls_v1",
-    entered: "saux_web_entered_v1",
+    settings: "atlas_web_settings_v1",
+    conversations: "atlas_web_conversations_v1",
+    memories: "atlas_web_memories_v1",
+    tasks: "atlas_web_tasks_v1",
+    calls: "atlas_web_calls_v1",
+    entered: "atlas_web_entered_v1",
   };
 
   const BUILTIN_SKILLS = [
     { name: "Use apps", desc: "Taps, types and scrolls on a background screen (Android APK)." },
     { name: "Work with files", desc: "Inspects and organizes CSV, JSON, Markdown, and code files." },
-    { name: "Browse the web", desc: "Uses Saux Free Web Search (DuckDuckGo + Wikipedia fallback)." },
+    { name: "Browse the web", desc: "Uses Atlas Free Web Search (DuckDuckGo + Wikipedia fallback)." },
     { name: "Do it on schedule", desc: "Runs recurring daily, weekly, or conditional tasks." },
     { name: "MCP Tools", desc: "Probes and connects to JSON-RPC Model Context Protocol servers." },
   ];
@@ -256,7 +256,7 @@
 
   function renderMessages() {
     const conv = getActiveConversation();
-    activeTitle.textContent = conv ? conv.title || "Saux" : "Keep the conversation going.";
+    activeTitle.textContent = conv ? conv.title || "Atlas" : "Keep the conversation going.";
     messagesContainer.innerHTML = "";
 
     if (!conv || !conv.messages.length) {
@@ -268,7 +268,7 @@
         <div class="starter-grid">
           <button class="starter-btn" type="button" data-prompt="Search the web for the latest Android release notes.">🌐 Search latest Android news</button>
           <button class="starter-btn" type="button" data-prompt="Help me organize a daily schedule and task checklist.">⏱️ Plan a daily schedule</button>
-          <button class="starter-btn" type="button" data-prompt="Summarize Saux features for voice, files, and MCP.">📱 What can Saux do?</button>
+          <button class="starter-btn" type="button" data-prompt="Summarize Atlas features for voice, files, and MCP.">📱 What can Atlas do?</button>
         </div>
       `;
       empty.querySelectorAll(".starter-btn").forEach((b) => {
@@ -289,7 +289,7 @@
       bubble.textContent = msg.content;
       const meta = document.createElement("div");
       meta.className = "msg-meta";
-      meta.textContent = msg.role === "user" ? "You" : "Saux";
+      meta.textContent = msg.role === "user" ? "You" : "Atlas";
       row.append(bubble, meta);
       messagesContainer.appendChild(row);
     });
@@ -382,7 +382,7 @@
           .order("turn_index", { ascending: true });
         hydrated.push({
           id: c.id,
-          title: c.title || "Saux Chat",
+          title: c.title || "Atlas Chat",
           messages: (turns || []).map((t) => ({
             id: t.id,
             role: t.role,
@@ -413,7 +413,7 @@
     await supabaseClient.from("conversations").upsert({
       id: conv.id,
       user_id: state.user.id,
-      title: (conv.title || "Saux Chat").slice(0, 50),
+      title: (conv.title || "Atlas Chat").slice(0, 50),
       updated_at: new Date().toISOString(),
     });
     if (conv.messages.length) {
@@ -450,7 +450,7 @@
     }
   }
 
-  async function runSauxWebSearch(query) {
+  async function runAtlasWebSearch(query) {
     const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
     if (!resp.ok) throw new Error(`Search HTTP ${resp.status}`);
     return resp.json();
@@ -459,7 +459,7 @@
   async function callModel(messages) {
     if (!state.settings.apiKey) {
       const last = messages[messages.length - 1]?.content || "";
-      return `Saux Demo Mode (no API key set).\n\nPrompt received: "${last}"\n\nOpen Settings -> Model Setup to add your OpenAI, Groq, or OpenRouter API key for live AI responses.`;
+      return `Atlas Demo Mode (no API key set).\n\nPrompt received: "${last}"\n\nOpen Settings -> Model Setup to add your OpenAI, Groq, or OpenRouter API key for live AI responses.`;
     }
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
     const resp = await fetch(`${baseUrl}/chat/completions`, {
@@ -511,9 +511,9 @@
       let searchCtx = "";
       if (state.webSearchEnabled && rawText) {
         try {
-          const s = await runSauxWebSearch(rawText);
+          const s = await runAtlasWebSearch(rawText);
           if (s.results?.length) {
-            searchCtx = "\n\n[Saux Web Search]\n" + s.results.map((r, i) => `${i + 1}. ${r.title} (${r.url}): ${r.snippet}`).join("\n");
+            searchCtx = "\n\n[Atlas Web Search]\n" + s.results.map((r, i) => `${i + 1}. ${r.title} (${r.url}): ${r.snippet}`).join("\n");
           }
         } catch (err) {
           searchCtx = `\n\n[Search failed: ${err.message}]`;
@@ -700,7 +700,7 @@
     if (!q) return;
     searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Searching...</p></div></div>`;
     try {
-      const data = await runSauxWebSearch(q);
+      const data = await runAtlasWebSearch(q);
       searchTestResults.innerHTML = data.results?.length
         ? data.results
             .map((r) => `<div class="list-item"><div class="list-item-body"><strong>${r.source}</strong><p><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a></p><p>${r.snippet}</p></div></div>`)
@@ -719,7 +719,7 @@
       const resp = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "SauxWeb", version: "1.0" } } }),
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "AtlasWeb", version: "1.0" } } }),
       });
       const txt = await resp.text();
       mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${resp.status}</strong><p>${txt.slice(0, 400)}</p></div></div>`;

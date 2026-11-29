@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saux — Personal AI Assistant</title>
-  <meta name="description" content="Saux — Your personal AI assistant. Chat, Memory, Skills, Tasks, Calls, Web Search, Files, and MCP with Supabase Cloud Sync." />
+  <title>Atlas — Personal AI Assistant</title>
+  <meta name="description" content="Atlas — Your personal AI assistant. Chat, Memory, Skills, Tasks, Calls, Web Search, Files, and MCP with Supabase Cloud Sync." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230B0F19'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%231E293B'/%3E%3Ccircle cx='54' cy='54' r='28' fill='none' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath fill='%232563EB' d='M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z'/%3E%3Cpath fill='%2338BDF8' d='M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z'/%3E%3Cpath fill='%2360A5FA' d='M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
-  <!-- 1. WELCOME SCREEN (Matches Saux Android Welcome + GoogleAuthUi) -->
+  <!-- 1. WELCOME SCREEN (Matches Atlas Android Welcome + GoogleAuthUi) -->
   <div id="welcomeScreen" class="welcome-screen">
     <div class="welcome-container">
       <div class="welcome-brand-row">
-        <svg viewBox="0 0 108 108" width="56" height="56" aria-label="Saux Icon">
+        <svg viewBox="0 0 108 108" width="56" height="56" aria-label="Atlas Icon">
           <rect width="108" height="108" rx="24" fill="#0B0F19" />
           <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
           <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
@@ -29,7 +29,7 @@
         </div>
       </div>
 
-      <h1 class="welcome-title">Hi, I’m Saux</h1>
+      <h1 class="welcome-title">Hi, I’m Atlas</h1>
       <p class="welcome-lead">Your personal assistant on your phone — and now on the web.</p>
 
       <div class="welcome-features">
@@ -92,7 +92,7 @@
       <div class="welcome-footer">
         <a href="/privacy.html">Privacy Policy</a>
         <span>•</span>
-        <a href="https://github.com/gokularun201-creator/saux" target="_blank" rel="noopener">Saux Android (com.arvindvincentz.saux)</a>
+        <a href="https://github.com/gokularun201-creator/saux" target="_blank" rel="noopener">Atlas Android (com.arvindvincentz.saux)</a>
       </div>
     </div>
   </div>
@@ -100,7 +100,7 @@
   <!-- Confirm Logout Dialog (Matches GoogleAuthUi) -->
   <div id="logoutDialog" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="saux-dialog">
-      <p>Log out of your Saux Google account?</p>
+      <p>Log out of your Atlas Google account?</p>
       <div class="dialog-actions">
         <button id="confirmLogoutBtn" class="btn-danger" type="button">Log out</button>
         <button id="cancelLogoutBtn" class="btn-cancel" type="button">Cancel</button>
@@ -114,7 +114,7 @@
 
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
-        <button id="backToWelcomeBtn" class="brand" type="button" title="Saux Welcome">
+        <button id="backToWelcomeBtn" class="brand" type="button" title="Atlas Welcome">
           <svg viewBox="0 0 108 108" width="32" height="32" aria-hidden="true">
             <rect width="108" height="108" rx="24" fill="#0B0F19" />
             <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
@@ -123,13 +123,13 @@
             <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
             <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
           </svg>
-          <span>Saux</span>
+          <span>Atlas</span>
           <span id="syncBadge" class="sync-badge">Local</span>
         </button>
         <button id="newChatBtn" class="btn-new-chat" type="button">+ New conversation</button>
       </div>
 
-      <nav class="side-nav" aria-label="Saux Sections">
+      <nav class="side-nav" aria-label="Atlas Sections">
         <button class="nav-item active" data-view="chat" type="button">💬 Chat</button>
         <button class="nav-item" data-view="personal" type="button">🧠 Personal</button>
         <button class="nav-item" data-view="calls" type="button">📞 Calls</button>
@@ -171,7 +171,7 @@
         <form id="composerForm" class="composer-wrap">
           <div id="attachmentPreview" class="attachment-preview hidden"></div>
           <div class="composer-box">
-            <textarea id="promptInput" rows="1" placeholder="Ask Saux anything..."></textarea>
+            <textarea id="promptInput" rows="1" placeholder="Ask Atlas anything..."></textarea>
             <div class="composer-actions">
               <div class="composer-left-tools">
                 <label class="tool-chip">
@@ -192,7 +192,7 @@
         <div class="panel-card">
           <div class="panel-head">
             <h2>Personal</h2>
-            <p>Ideas, everyday life, and the things you ask Saux to do.</p>
+            <p>Ideas, everyday life, and the things you ask Atlas to do.</p>
           </div>
           <div class="subtab-bar">
             <button class="subtab active" data-subtab="memory" type="button">Memory</button>
@@ -248,15 +248,15 @@
         </div>
       </section>
 
-      <!-- VIEW: WEB (Saux Free Search) -->
+      <!-- VIEW: WEB (Atlas Free Search) -->
       <section id="view-web" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
             <h2>Browse the Web</h2>
-            <p>Saux Free Web Search (DuckDuckGo + Wikipedia fallback) to look things up.</p>
+            <p>Atlas Free Web Search (DuckDuckGo + Wikipedia fallback) to look things up.</p>
           </div>
           <form id="searchTestForm" class="inline-form">
-            <input id="searchTestInput" type="text" placeholder="Search the web with Saux..." required />
+            <input id="searchTestInput" type="text" placeholder="Search the web with Atlas..." required />
             <button class="btn-primary" type="submit">Search</button>
           </form>
           <div id="searchTestResults" class="list-stack"></div>
@@ -268,7 +268,7 @@
         <div class="panel-card">
           <div class="panel-head">
             <h2>Work with Files</h2>
-            <p>Inspect, organize, and download text, JSON, CSV, or code files in Saux.</p>
+            <p>Inspect, organize, and download text, JSON, CSV, or code files in Atlas.</p>
           </div>
           <div class="inline-form">
             <label class="btn-primary" style="cursor:pointer;">
@@ -299,7 +299,7 @@
       <section id="view-settings" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>Model &amp; Saux Settings</h2>
+            <h2>Model &amp; Atlas Settings</h2>
             <p>Set up your AI model provider. Keys stay in your browser's <code>localStorage</code>.</p>
           </div>
           <form id="settingsForm" class="settings-form">
@@ -340,7 +340,7 @@
       <section id="view-about" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>About Saux</h2>
+            <h2>About Atlas</h2>
             <p>Package ID: <code>com.arvindvincentz.saux</code></p>
           </div>
           <div class="list-stack">
@@ -359,7 +359,7 @@
             <div class="list-item">
               <div class="list-item-body">
                 <strong>Privacy Policy</strong>
-                <p><a href="/privacy.html">Read Saux Privacy Policy</a></p>
+                <p><a href="/privacy.html">Read Atlas Privacy Policy</a></p>
               </div>
             </div>
           </div>

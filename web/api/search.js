@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const results = [];
     const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
     const ddgResp = await fetch(ddgUrl, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; SauxWeb/1.0)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; AtlasWeb/1.0)" },
     });
     const ddgRaw = await ddgResp.text();
     if (ddgResp.ok && ddgRaw.trim()) {
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     if (!results.length) {
       const wikiUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json`;
       const wikiResp = await fetch(wikiUrl, {
-        headers: { "User-Agent": "SauxWeb/1.0 (https://astro-si.vercel.app)" },
+        headers: { "User-Agent": "AtlasWeb/1.0 (https://atlas-si.vercel.app)" },
       });
       if (wikiResp.ok) {
         const [, titles = [], snippets = [], urls = []] = await wikiResp.json();
