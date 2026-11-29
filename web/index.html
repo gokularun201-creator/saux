@@ -3,21 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saux — AI Assistant</title>
-  <meta name="description" content="Saux Web App — AI Assistant with Supabase Cloud Sync, Google Sign-In, Memories, Web Search, and BYO Model Providers." />
+  <title>Saux — Personal AI Assistant</title>
+  <meta name="description" content="Saux — Your personal AI assistant. Chat, Memory, Skills, Tasks, Calls, Web Search, Files, and MCP with Supabase Cloud Sync." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230B0F19'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%231E293B'/%3E%3Ccircle cx='54' cy='54' r='28' fill='none' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath fill='%232563EB' d='M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z'/%3E%3Cpath fill='%2338BDF8' d='M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z'/%3E%3Cpath fill='%2360A5FA' d='M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Mobile Sidebar Backdrop -->
+  <!-- 1. WELCOME SCREEN (Matches Saux Android Welcome + GoogleAuthUi) -->
+  <div id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-container">
+      <div class="welcome-brand-row">
+        <svg viewBox="0 0 108 108" width="56" height="56" aria-label="Saux Icon">
+          <rect width="108" height="108" rx="24" fill="#0B0F19" />
+          <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
+          <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
+          <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
+          <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
+          <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
+        </svg>
+        <div id="welcomeProfilePill" class="profile-pill hidden">
+          <span id="welcomeAvatar" class="profile-avatar">S</span>
+          <span id="welcomeEmail" class="profile-email"></span>
+        </div>
+      </div>
+
+      <h1 class="welcome-title">Hi, I’m Saux</h1>
+      <p class="welcome-lead">Your personal assistant on your phone — and now on the web.</p>
+
+      <div class="welcome-features">
+        <div class="wf-item">
+          <span class="wf-icon">📱</span>
+          <div>
+            <h3>Use apps</h3>
+            <p>Taps, types and scrolls on a background screen, leaving yours free</p>
+          </div>
+        </div>
+        <div class="wf-item">
+          <span class="wf-icon">📄</span>
+          <div>
+            <h3>Work with files</h3>
+            <p>Spreadsheets, PDFs and data, computed and organized in a separate environment</p>
+          </div>
+        </div>
+        <div class="wf-item">
+          <span class="wf-icon">🌐</span>
+          <div>
+            <h3>Browse the web</h3>
+            <p>Built-in browser to read pages, compare prices and look things up</p>
+          </div>
+        </div>
+        <div class="wf-item">
+          <span class="wf-icon">⏱️</span>
+          <div>
+            <h3>Do it on schedule</h3>
+            <p>Daily, weekly, or automatically when a condition is met</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="welcome-note">Before you start: set up a model or continue in workspace. About 3 minutes.</p>
+
+      <div class="welcome-cta-stack">
+        <button id="welcomePrimaryBtn" class="btn-welcome-primary" type="button">
+          Continue with Google
+        </button>
+
+        <div id="welcomeAccountActions" class="account-actions hidden">
+          <button id="welcomeSwitchBtn" class="switch-account" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A99BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span>Switch account</span>
+          </button>
+          <div class="account-divider"></div>
+          <button id="welcomeLogoutBtn" class="logout-action" type="button">Log out</button>
+        </div>
+
+        <button id="enterGuestBtn" class="btn-welcome-secondary" type="button">
+          Get started without signing in
+        </button>
+      </div>
+
+      <div class="welcome-footer">
+        <a href="/privacy.html">Privacy Policy</a>
+        <span>•</span>
+        <a href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">Saux Android (com.arvindvincentz.saux)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Logout Dialog (Matches GoogleAuthUi) -->
+  <div id="logoutDialog" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="saux-dialog">
+      <p>Log out of your Saux Google account?</p>
+      <div class="dialog-actions">
+        <button id="confirmLogoutBtn" class="btn-danger" type="button">Log out</button>
+        <button id="cancelLogoutBtn" class="btn-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN SAUX APPLICATION SHELL -->
+  <div id="appShell" class="app-shell hidden">
     <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
-        <button id="brandBtn" class="brand" type="button" title="Saux Home">
+        <button id="backToWelcomeBtn" class="brand" type="button" title="Saux Welcome">
           <svg viewBox="0 0 108 108" width="32" height="32" aria-hidden="true">
             <rect width="108" height="108" rx="24" fill="#0B0F19" />
             <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
@@ -27,76 +123,62 @@
             <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
           </svg>
           <span>Saux</span>
-          <span class="version-pill">Web</span>
+          <span id="syncBadge" class="sync-badge">Local</span>
         </button>
-        <button id="newChatBtn" class="btn-new-chat" type="button">+ New Chat</button>
+        <button id="newChatBtn" class="btn-new-chat" type="button">+ New conversation</button>
       </div>
 
-      <nav class="side-nav" aria-label="Primary">
-        <button class="nav-item active" data-view="chat" type="button">Chat</button>
-        <button class="nav-item" data-view="memories" type="button">Memories</button>
-        <button class="nav-item" data-view="tools" type="button">Search &amp; MCP</button>
-        <button class="nav-item" data-view="settings" type="button">Settings</button>
+      <nav class="side-nav" aria-label="Saux Sections">
+        <button class="nav-item active" data-view="chat" type="button">💬 Chat</button>
+        <button class="nav-item" data-view="personal" type="button">🧠 Personal</button>
+        <button class="nav-item" data-view="calls" type="button">📞 Calls</button>
+        <button class="nav-item" data-view="web" type="button">🌐 Web</button>
+        <button class="nav-item" data-view="files" type="button">📁 Files</button>
+        <button class="nav-item" data-view="mcp" type="button">🔌 MCP</button>
+        <button class="nav-item" data-view="settings" type="button">⚙️ Settings</button>
+        <button class="nav-item" data-view="about" type="button">ℹ️ About</button>
       </nav>
 
       <div class="conv-section">
         <div class="conv-header">
-          <span>Conversations</span>
-          <span id="syncBadge" class="sync-badge">Local</span>
+          <span>History</span>
+          <span id="convCount" class="conv-count">0</span>
         </div>
         <div id="conversationList" class="conversation-list"></div>
       </div>
 
       <div class="sidebar-footer">
-        <div id="authArea" class="auth-area"></div>
-        <div class="footer-meta">
-          <a href="/privacy.html">Privacy Policy</a>
-          <span>•</span>
-          <a href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">Android APK</a>
-        </div>
+        <div id="sidebarAuthBox" class="sidebar-auth-box"></div>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
           <button id="menuToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
-          <span id="activeTitle" class="active-title">Saux Assistant</span>
+          <span id="activeTitle" class="active-title">Keep the conversation going.</span>
         </div>
         <div class="topbar-right">
-          <span id="providerBadge" class="provider-badge">No API Key (Demo)</span>
-          <button id="openSettingsQuickBtn" class="btn-small" type="button">Configure Model</button>
+          <span id="providerBadge" class="provider-badge">Demo Mode</span>
+          <button id="openSettingsQuickBtn" class="btn-small" type="button">Model Setup</button>
         </div>
       </header>
 
       <!-- VIEW: CHAT -->
       <section id="view-chat" class="view active chat-view">
-        <div id="messagesContainer" class="messages-container">
-          <!-- Populated dynamically -->
-        </div>
-
+        <div id="messagesContainer" class="messages-container"></div>
         <form id="composerForm" class="composer-wrap">
           <div id="attachmentPreview" class="attachment-preview hidden"></div>
           <div class="composer-box">
-            <textarea
-              id="promptInput"
-              rows="1"
-              placeholder="Message Saux..."
-              autocomplete="off"
-            ></textarea>
+            <textarea id="promptInput" rows="1" placeholder="Ask Saux anything..."></textarea>
             <div class="composer-actions">
               <div class="composer-left-tools">
-                <label class="tool-chip" title="Attach text or image">
+                <label class="tool-chip">
                   <input id="fileInput" type="file" hidden accept="image/*,.txt,.md,.json,.csv,.py,.js,.java" />
-                  📎 Attach
+                  📎 File
                 </label>
-                <button id="webSearchToggle" class="tool-chip" type="button" aria-pressed="false" title="Toggle Saux Free Web Search">
-                  🌐 Web Search
-                </button>
-                <button id="voiceInputBtn" class="tool-chip" type="button" title="Voice input">
-                  🎙️ Voice
-                </button>
+                <button id="webSearchToggle" class="tool-chip" type="button" aria-pressed="false">🌐 Web Search</button>
+                <button id="voiceInputBtn" class="tool-chip" type="button">🎙️ Voice</button>
               </div>
               <button id="sendBtn" class="btn-send" type="submit">Send</button>
             </div>
@@ -104,38 +186,111 @@
         </form>
       </section>
 
-      <!-- VIEW: MEMORIES -->
-      <section id="view-memories" class="view panel-view">
+      <!-- VIEW: PERSONAL (Memory | Skills | Tasks) -->
+      <section id="view-personal" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>Memories</h2>
-            <p>Saved context synced with your Saux Supabase account (<code>public.memories</code>).</p>
+            <h2>Personal</h2>
+            <p>Ideas, everyday life, and the things you ask Saux to do.</p>
           </div>
-          <form id="memoryForm" class="inline-form">
-            <select id="memoryKind">
-              <option value="preference">Preference</option>
-              <option value="fact">Fact</option>
-              <option value="instruction">Instruction</option>
-            </select>
-            <input id="memoryText" type="text" placeholder="Add a memory for Saux..." required />
-            <button class="btn-primary" type="submit">Save Memory</button>
-          </form>
-          <div id="memoriesList" class="list-stack"></div>
+          <div class="subtab-bar">
+            <button class="subtab active" data-subtab="memory" type="button">Memory</button>
+            <button class="subtab" data-subtab="skills" type="button">Skills</button>
+            <button class="subtab" data-subtab="tasks" type="button">Tasks</button>
+          </div>
+
+          <div id="subtab-memory" class="subtab-panel active">
+            <form id="memoryForm" class="inline-form">
+              <select id="memoryKind">
+                <option value="preference">Preference</option>
+                <option value="fact">Fact</option>
+                <option value="instruction">Instruction</option>
+              </select>
+              <input id="memoryText" type="text" placeholder="Save a memory (synced to Supabase)..." required />
+              <button class="btn-primary" type="submit">Add Memory</button>
+            </form>
+            <div id="memoriesList" class="list-stack"></div>
+          </div>
+
+          <div id="subtab-skills" class="subtab-panel">
+            <div class="list-stack" id="skillsList"></div>
+          </div>
+
+          <div id="subtab-tasks" class="subtab-panel">
+            <form id="taskForm" class="inline-form">
+              <input id="taskTitle" type="text" placeholder="Scheduled task (e.g. Daily summary at 9:00 AM)..." required />
+              <select id="taskSchedule">
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="On Condition">On Condition</option>
+              </select>
+              <button class="btn-primary" type="submit">Schedule Task</button>
+            </form>
+            <div id="tasksList" class="list-stack"></div>
+          </div>
         </div>
       </section>
 
-      <!-- VIEW: TOOLS & MCP -->
-      <section id="view-tools" class="view panel-view">
+      <!-- VIEW: CALLS (Call | History | Settings) -->
+      <section id="view-calls" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>Saux Search &amp; MCP</h2>
-            <p>Test Saux free web search (DuckDuckGo) or inspect an MCP JSON-RPC endpoint.</p>
+            <h2>Calls &amp; Voice</h2>
+            <p>Answer, Dial, and Realtime Voice session controls.</p>
+          </div>
+          <div class="call-actions-row">
+            <button id="startVoiceCallBtn" class="btn-primary" type="button">📞 Start Voice Session</button>
+            <button id="stopVoiceCallBtn" class="btn-secondary hidden" type="button">End Call</button>
+          </div>
+          <div id="voiceCallStatus" class="status-banner">Idle — tap Start Voice Session to talk using browser Speech &amp; TTS.</div>
+          <div id="callHistoryList" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: WEB (Saux Free Search) -->
+      <section id="view-web" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Browse the Web</h2>
+            <p>Saux Free Web Search (DuckDuckGo + Wikipedia fallback) to look things up.</p>
           </div>
           <form id="searchTestForm" class="inline-form">
-            <input id="searchTestInput" type="text" placeholder="Search query (e.g. latest Android release)..." required />
-            <button class="btn-primary" type="submit">Run Saux Search</button>
+            <input id="searchTestInput" type="text" placeholder="Search the web with Saux..." required />
+            <button class="btn-primary" type="submit">Search</button>
           </form>
           <div id="searchTestResults" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: FILES -->
+      <section id="view-files" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Work with Files</h2>
+            <p>Inspect, organize, and download text, JSON, CSV, or code files in Saux.</p>
+          </div>
+          <div class="inline-form">
+            <label class="btn-primary" style="cursor:pointer;">
+              <input id="workspaceFileInput" type="file" hidden />
+              Upload File to Workspace
+            </label>
+          </div>
+          <div id="workspaceFilesList" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: MCP -->
+      <section id="view-mcp" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>MCP Servers</h2>
+            <p>Configure and probe Model Context Protocol JSON-RPC endpoints.</p>
+          </div>
+          <form id="mcpForm" class="inline-form">
+            <input id="mcpUrlInput" type="url" placeholder="https://your-mcp-server.example.com/mcp" required />
+            <button class="btn-primary" type="submit">Probe Initialize</button>
+          </form>
+          <div id="mcpProbeResult" class="list-stack"></div>
         </div>
       </section>
 
@@ -143,8 +298,8 @@
       <section id="view-settings" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>Model &amp; Provider Settings</h2>
-            <p>Your API key is stored only in your browser's <code>localStorage</code> and sent directly to your chosen provider.</p>
+            <h2>Model &amp; Saux Settings</h2>
+            <p>Set up your AI model provider. Keys stay in your browser's <code>localStorage</code>.</p>
           </div>
           <form id="settingsForm" class="settings-form">
             <label>
@@ -158,18 +313,18 @@
             </label>
             <label>
               Base URL
-              <input id="baseUrlInput" type="url" placeholder="https://api.openai.com/v1" required />
+              <input id="baseUrlInput" type="url" required />
             </label>
             <label>
               Model Name
-              <input id="modelInput" type="text" placeholder="gpt-4o-mini" required />
+              <input id="modelInput" type="text" required />
             </label>
             <label>
               API Key
               <input id="apiKeyInput" type="password" placeholder="sk-... / gsk_... / sk-or-..." />
             </label>
             <label>
-              System Prompt
+              Persona / System Prompt
               <textarea id="systemPromptInput" rows="3"></textarea>
             </label>
             <div class="settings-actions">
@@ -177,6 +332,36 @@
               <button id="clearKeyBtn" class="btn-secondary" type="button">Clear API Key</button>
             </div>
           </form>
+        </div>
+      </section>
+
+      <!-- VIEW: ABOUT -->
+      <section id="view-about" class="view panel-view">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>About Saux</h2>
+            <p>Package ID: <code>com.arvindvincentz.saux</code></p>
+          </div>
+          <div class="list-stack">
+            <div class="list-item">
+              <div class="list-item-body">
+                <strong>Repository</strong>
+                <p><a href="https://github.com/Arvindvincentz/mika-phone" target="_blank" rel="noopener">github.com/Arvindvincentz/mika-phone</a></p>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="list-item-body">
+                <strong>Cloud Sync</strong>
+                <p>Supabase Auth + Row-Level Security (<code>user_profiles</code>, <code>conversations</code>, <code>conversation_turns</code>, <code>memories</code>)</p>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="list-item-body">
+                <strong>Privacy Policy</strong>
+                <p><a href="/privacy.html">Read Saux Privacy Policy</a></p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>

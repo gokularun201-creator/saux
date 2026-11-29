@@ -14,45 +14,78 @@
     baseUrl: "https://api.openai.com/v1",
     model: "gpt-4o-mini",
     apiKey: "",
-    systemPrompt: "You are Saux, a helpful, precise AI assistant.",
+    systemPrompt: "You are Saux, a personal assistant for Android & Web.",
   };
 
   const STORAGE_KEYS = {
     settings: "saux_web_settings_v1",
     conversations: "saux_web_conversations_v1",
     memories: "saux_web_memories_v1",
+    tasks: "saux_web_tasks_v1",
+    calls: "saux_web_calls_v1",
+    entered: "saux_web_entered_v1",
   };
 
-  let supabaseClient = null;
-  if (window.supabase && typeof window.supabase.createClient === "function") {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
+  const BUILTIN_SKILLS = [
+    { name: "Use apps", desc: "Taps, types and scrolls on a background screen (Android APK)." },
+    { name: "Work with files", desc: "Inspects and organizes CSV, JSON, Markdown, and code files." },
+    { name: "Browse the web", desc: "Uses Saux Free Web Search (DuckDuckGo + Wikipedia fallback)." },
+    { name: "Do it on schedule", desc: "Runs recurring daily, weekly, or conditional tasks." },
+    { name: "MCP Tools", desc: "Probes and connects to JSON-RPC Model Context Protocol servers." },
+  ];
+
+  const supabaseClient =
+    window.supabase && typeof window.supabase.createClient === "function"
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
   const state = {
     user: null,
     conversations: loadJson(STORAGE_KEYS.conversations, []),
     activeConvId: null,
     memories: loadJson(STORAGE_KEYS.memories, []),
+    tasks: loadJson(STORAGE_KEYS.tasks, []),
+    calls: loadJson(STORAGE_KEYS.calls, []),
+    files: [],
     settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, {}) },
     webSearchEnabled: false,
     pendingAttachment: null,
     isSending: false,
+    voiceRec: null,
   };
 
-  // DOM refs
+  // Welcome & Dialog DOM
+  const welcomeScreen = document.getElementById("welcomeScreen");
+  const appShell = document.getElementById("appShell");
+  const welcomeProfilePill = document.getElementById("welcomeProfilePill");
+  const welcomeAvatar = document.getElementById("welcomeAvatar");
+  const welcomeEmail = document.getElementById("welcomeEmail");
+  const welcomePrimaryBtn = document.getElementById("welcomePrimaryBtn");
+  const welcomeAccountActions = document.getElementById("welcomeAccountActions");
+  const welcomeSwitchBtn = document.getElementById("welcomeSwitchBtn");
+  const welcomeLogoutBtn = document.getElementById("welcomeLogoutBtn");
+  const enterGuestBtn = document.getElementById("enterGuestBtn");
+  const logoutDialog = document.getElementById("logoutDialog");
+  const confirmLogoutBtn = document.getElementById("confirmLogoutBtn");
+  const cancelLogoutBtn = document.getElementById("cancelLogoutBtn");
+
+  // Shell DOM
   const sidebar = document.getElementById("sidebar");
   const sidebarBackdrop = document.getElementById("sidebarBackdrop");
   const menuToggleBtn = document.getElementById("menuToggleBtn");
+  const backToWelcomeBtn = document.getElementById("backToWelcomeBtn");
   const newChatBtn = document.getElementById("newChatBtn");
-  const brandBtn = document.getElementById("brandBtn");
   const navItems = document.querySelectorAll(".nav-item");
   const views = document.querySelectorAll(".view");
   const conversationList = document.getElementById("conversationList");
+  const convCount = document.getElementById("convCount");
   const syncBadge = document.getElementById("syncBadge");
-  const authArea = document.getElementById("authArea");
+  const sidebarAuthBox = document.getElementById("sidebarAuthBox");
   const activeTitle = document.getElementById("activeTitle");
   const providerBadge = document.getElementById("providerBadge");
   const openSettingsQuickBtn = document.getElementById("openSettingsQuickBtn");
+
+  // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
   const composerForm = document.getElementById("composerForm");
   const promptInput = document.getElementById("promptInput");
@@ -62,14 +95,30 @@
   const voiceInputBtn = document.getElementById("voiceInputBtn");
   const sendBtn = document.getElementById("sendBtn");
 
-  // Memories & Tools & Settings refs
+  // Sub-views DOM
+  const subtabs = document.querySelectorAll(".subtab");
+  const subtabPanels = document.querySelectorAll(".subtab-panel");
   const memoryForm = document.getElementById("memoryForm");
   const memoryKind = document.getElementById("memoryKind");
   const memoryText = document.getElementById("memoryText");
   const memoriesList = document.getElementById("memoriesList");
+  const skillsList = document.getElementById("skillsList");
+  const taskForm = document.getElementById("taskForm");
+  const taskTitle = document.getElementById("taskTitle");
+  const taskSchedule = document.getElementById("taskSchedule");
+  const tasksList = document.getElementById("tasksList");
+  const startVoiceCallBtn = document.getElementById("startVoiceCallBtn");
+  const stopVoiceCallBtn = document.getElementById("stopVoiceCallBtn");
+  const voiceCallStatus = document.getElementById("voiceCallStatus");
+  const callHistoryList = document.getElementById("callHistoryList");
   const searchTestForm = document.getElementById("searchTestForm");
   const searchTestInput = document.getElementById("searchTestInput");
   const searchTestResults = document.getElementById("searchTestResults");
+  const workspaceFileInput = document.getElementById("workspaceFileInput");
+  const workspaceFilesList = document.getElementById("workspaceFilesList");
+  const mcpForm = document.getElementById("mcpForm");
+  const mcpUrlInput = document.getElementById("mcpUrlInput");
+  const mcpProbeResult = document.getElementById("mcpProbeResult");
   const settingsForm = document.getElementById("settingsForm");
   const providerSelect = document.getElementById("providerSelect");
   const baseUrlInput = document.getElementById("baseUrlInput");
@@ -91,7 +140,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // ignore quota errors
+      // ignore
     }
   }
 
@@ -100,6 +149,18 @@
       return `${prefix}_${window.crypto.randomUUID()}`;
     }
     return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function enterApp() {
+    saveJson(STORAGE_KEYS.entered, true);
+    welcomeScreen.classList.add("hidden");
+    appShell.classList.remove("hidden");
+  }
+
+  function showWelcome() {
+    saveJson(STORAGE_KEYS.entered, false);
+    appShell.classList.add("hidden");
+    welcomeScreen.classList.remove("hidden");
   }
 
   function closeSidebarMobile() {
@@ -113,147 +174,122 @@
     closeSidebarMobile();
   }
 
+  function renderAuthUI() {
+    if (state.user) {
+      const email = state.user.email || "Signed in";
+      welcomeProfilePill.classList.remove("hidden");
+      welcomeAvatar.textContent = email.slice(0, 1).toUpperCase();
+      welcomeEmail.textContent = email;
+      welcomePrimaryBtn.textContent = "Get started";
+      welcomeAccountActions.classList.remove("hidden");
+      enterGuestBtn.classList.add("hidden");
+      syncBadge.textContent = "Synced";
+      sidebarAuthBox.innerHTML = `<div style="font-size:0.82rem;color:var(--auth-text);overflow:hidden;text-overflow:ellipsis;">${email}</div>`;
+    } else {
+      welcomeProfilePill.classList.add("hidden");
+      welcomePrimaryBtn.textContent = "Continue with Google";
+      welcomeAccountActions.classList.add("hidden");
+      enterGuestBtn.classList.remove("hidden");
+      syncBadge.textContent = "Local";
+      sidebarAuthBox.innerHTML = `<button id="sidebarGoogleBtn" class="btn-small" style="width:100%;" type="button">Continue with Google</button>`;
+      document.getElementById("sidebarGoogleBtn").addEventListener("click", signInWithGoogle);
+    }
+  }
+
+  async function signInWithGoogle() {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) {
+      alert(`Google Sign-In error: ${error.message}`);
+    }
+  }
+
+  async function signOut() {
+    if (supabaseClient) {
+      await supabaseClient.auth.signOut();
+    }
+    state.user = null;
+    renderAuthUI();
+    logoutDialog.classList.add("hidden");
+  }
+
   function getActiveConversation() {
     return state.conversations.find((c) => c.id === state.activeConvId) || null;
   }
 
   function updateProviderBadge() {
-    if (state.settings.apiKey) {
-      providerBadge.textContent = `${state.settings.provider} • ${state.settings.model}`;
-    } else {
-      providerBadge.textContent = "Demo Mode (Set API Key)";
-    }
-  }
-
-  function renderAuthArea() {
-    authArea.innerHTML = "";
-    if (!state.user) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-google";
-      btn.textContent = "Continue with Google";
-      btn.addEventListener("click", signInWithGoogle);
-      authArea.appendChild(btn);
-      syncBadge.textContent = "Local";
-      return;
-    }
-
-    syncBadge.textContent = "Synced";
-    const pill = document.createElement("div");
-    pill.className = "user-pill";
-
-    const email = document.createElement("div");
-    email.className = "user-email";
-    email.textContent = state.user.email || "Signed in";
-
-    const actions = document.createElement("div");
-    actions.className = "user-actions";
-
-    const switchBtn = document.createElement("button");
-    switchBtn.type = "button";
-    switchBtn.className = "btn-small";
-    switchBtn.textContent = "Switch Account";
-    switchBtn.addEventListener("click", signInWithGoogle);
-
-    const logoutBtn = document.createElement("button");
-    logoutBtn.type = "button";
-    logoutBtn.className = "btn-small";
-    logoutBtn.textContent = "Log Out";
-    logoutBtn.addEventListener("click", signOut);
-
-    actions.append(switchBtn, logoutBtn);
-    pill.append(email, actions);
-    authArea.appendChild(pill);
+    providerBadge.textContent = state.settings.apiKey
+      ? `${state.settings.provider} • ${state.settings.model}`
+      : "Demo Mode (Set Model)";
   }
 
   function renderConversations() {
+    convCount.textContent = String(state.conversations.length);
     conversationList.innerHTML = "";
-    if (!state.conversations.length) {
-      const empty = document.createElement("div");
-      empty.style.color = "var(--muted)";
-      empty.style.fontSize = "0.82rem";
-      empty.style.padding = "0.4rem 0.25rem";
-      empty.textContent = "No conversations yet.";
-      conversationList.appendChild(empty);
-      return;
-    }
-
     state.conversations.forEach((conv) => {
       const row = document.createElement("div");
       row.className = `conv-item${conv.id === state.activeConvId ? " active" : ""}`;
-
-      const titleBtn = document.createElement("span");
-      titleBtn.className = "conv-title";
-      titleBtn.textContent = conv.title || "New Chat";
+      const title = document.createElement("span");
+      title.className = "conv-title";
+      title.textContent = conv.title || "New Chat";
       row.addEventListener("click", () => {
         state.activeConvId = conv.id;
         switchView("chat");
         renderConversations();
         renderMessages();
       });
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "conv-del";
-      delBtn.title = "Delete conversation";
-      delBtn.textContent = "✕";
-      delBtn.addEventListener("click", (e) => {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "conv-del";
+      del.textContent = "✕";
+      del.addEventListener("click", (e) => {
         e.stopPropagation();
         deleteConversation(conv.id);
       });
-
-      row.append(titleBtn, delBtn);
+      row.append(title, del);
       conversationList.appendChild(row);
     });
   }
 
   function renderMessages() {
     const conv = getActiveConversation();
-    activeTitle.textContent = conv ? conv.title || "Saux Chat" : "Saux Assistant";
+    activeTitle.textContent = conv ? conv.title || "Saux" : "Keep the conversation going.";
     messagesContainer.innerHTML = "";
 
     if (!conv || !conv.messages.length) {
-      const welcome = document.createElement("div");
-      welcome.className = "welcome-card";
-      welcome.innerHTML = `
-        <svg viewBox="0 0 108 108" width="84" height="84" aria-hidden="true">
-          <rect width="108" height="108" rx="24" fill="#0B0F19" />
-          <path fill="#1E293B" d="M54,14 A40,40 0 1 0 54,94 A40,40 0 1 0 54,14 Z" />
-          <path fill="none" stroke="#38BDF8" stroke-width="2.5" d="M54,26 A28,28 0 1 0 54,82 A28,28 0 1 0 54,26 Z" />
-          <path fill="#2563EB" d="M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z" />
-          <path fill="#38BDF8" d="M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z" />
-          <path fill="#60A5FA" d="M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z" />
-        </svg>
-        <h1>How can Saux help today?</h1>
-        <p>Chat with your configured AI model, search the web with Saux Search, and sync conversations &amp; memories with Supabase.</p>
+      const empty = document.createElement("div");
+      empty.className = "empty-chat";
+      empty.innerHTML = `
+        <h2>Keep the conversation going.</h2>
+        <p>Ideas, everyday life, and the things you ask me to do.</p>
         <div class="starter-grid">
-          <button class="starter-btn" type="button" data-prompt="Summarize what Saux can do on Android and Web.">Summarize Saux features</button>
-          <button class="starter-btn" type="button" data-prompt="Search the web for the latest Android Studio release notes.">Search latest Android news</button>
-          <button class="starter-btn" type="button" data-prompt="Help me draft a clean Kotlin coroutine helper with error handling.">Write Kotlin coroutine helper</button>
+          <button class="starter-btn" type="button" data-prompt="Search the web for the latest Android release notes.">🌐 Search latest Android news</button>
+          <button class="starter-btn" type="button" data-prompt="Help me organize a daily schedule and task checklist.">⏱️ Plan a daily schedule</button>
+          <button class="starter-btn" type="button" data-prompt="Summarize Saux features for voice, files, and MCP.">📱 What can Saux do?</button>
         </div>
       `;
-      welcome.querySelectorAll(".starter-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          promptInput.value = btn.dataset.prompt;
+      empty.querySelectorAll(".starter-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          promptInput.value = b.dataset.prompt;
           sendMessage();
         });
       });
-      messagesContainer.appendChild(welcome);
+      messagesContainer.appendChild(empty);
       return;
     }
 
     conv.messages.forEach((msg) => {
       const row = document.createElement("div");
       row.className = `msg-row ${msg.role}`;
-
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
       bubble.textContent = msg.content;
-
       const meta = document.createElement("div");
       meta.className = "msg-meta";
       meta.textContent = msg.role === "user" ? "You" : "Saux";
-
       row.append(bubble, meta);
       messagesContainer.appendChild(row);
     });
@@ -266,68 +302,77 @@
       memoriesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No memories saved yet.</p></div></div>`;
       return;
     }
-    state.memories.forEach((mem) => {
+    state.memories.forEach((m) => {
       const item = document.createElement("div");
       item.className = "list-item";
-
-      const body = document.createElement("div");
-      body.className = "list-item-body";
-      const kind = document.createElement("strong");
-      kind.textContent = mem.kind;
-      const text = document.createElement("p");
-      text.textContent = mem.text;
-      body.append(kind, text);
-
+      item.innerHTML = `<div class="list-item-body"><strong>${m.kind}</strong><p>${m.text}</p></div>`;
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn-small";
       del.textContent = "Delete";
-      del.addEventListener("click", () => deleteMemory(mem.id));
-
-      item.append(body, del);
+      del.addEventListener("click", () => deleteMemory(m.id));
+      item.appendChild(del);
       memoriesList.appendChild(item);
     });
   }
 
-  function hydrateSettingsForm() {
-    providerSelect.value = state.settings.provider || "openai";
-    baseUrlInput.value = state.settings.baseUrl || DEFAULT_SETTINGS.baseUrl;
-    modelInput.value = state.settings.model || DEFAULT_SETTINGS.model;
-    apiKeyInput.value = state.settings.apiKey || "";
-    systemPromptInput.value = state.settings.systemPrompt || DEFAULT_SETTINGS.systemPrompt;
-    updateProviderBadge();
+  function renderSkills() {
+    skillsList.innerHTML = BUILTIN_SKILLS.map(
+      (s) => `<div class="list-item"><div class="list-item-body"><strong>Skill</strong><p><b>${s.name}</b> — ${s.desc}</p></div></div>`
+    ).join("");
   }
 
-  // Supabase Auth & Sync
-  async function signInWithGoogle() {
-    if (!supabaseClient) {
-      alert("Supabase client failed to load.");
+  function renderTasks() {
+    tasksList.innerHTML = "";
+    if (!state.tasks.length) {
+      tasksList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No scheduled tasks yet.</p></div></div>`;
       return;
     }
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
+    state.tasks.forEach((t) => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      item.innerHTML = `<div class="list-item-body"><strong>${t.schedule}</strong><p>${t.title}</p></div>`;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-small";
+      del.textContent = "Remove";
+      del.addEventListener("click", () => {
+        state.tasks = state.tasks.filter((x) => x.id !== t.id);
+        saveJson(STORAGE_KEYS.tasks, state.tasks);
+        renderTasks();
+      });
+      item.appendChild(del);
+      tasksList.appendChild(item);
     });
-    if (error) {
-      alert(`Google sign-in error: ${error.message}`);
-    }
   }
 
-  async function signOut() {
-    if (!supabaseClient) return;
-    await supabaseClient.auth.signOut();
-    state.user = null;
-    renderAuthArea();
+  function renderCalls() {
+    callHistoryList.innerHTML = state.calls.length
+      ? state.calls
+          .map((c) => `<div class="list-item"><div class="list-item-body"><strong>${c.time}</strong><p>${c.summary}</p></div></div>`)
+          .join("")
+      : `<div class="list-item"><div class="list-item-body"><p>No voice call history yet.</p></div></div>`;
+  }
+
+  function renderFiles() {
+    workspaceFilesList.innerHTML = state.files.length
+      ? state.files
+          .map(
+            (f) =>
+              `<div class="list-item"><div class="list-item-body"><strong>${f.size} bytes</strong><p>${f.name}</p><p style="color:var(--muted);">${f.preview.slice(0, 220)}</p></div></div>`
+          )
+          .join("")
+      : `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
   }
 
   async function syncFromSupabase() {
     if (!supabaseClient || !state.user) return;
-    const { data: convs, error: convErr } = await supabaseClient
+    const { data: convs } = await supabaseClient
       .from("conversations")
       .select("id, title, updated_at")
       .order("updated_at", { ascending: false })
       .limit(40);
-    if (!convErr && convs && convs.length) {
+    if (convs && convs.length) {
       const hydrated = [];
       for (const c of convs) {
         const { data: turns } = await supabaseClient
@@ -346,19 +391,17 @@
         });
       }
       state.conversations = hydrated;
-      if (!state.activeConvId && hydrated.length) {
-        state.activeConvId = hydrated[0].id;
-      }
+      if (!state.activeConvId && hydrated.length) state.activeConvId = hydrated[0].id;
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderConversations();
       renderMessages();
     }
 
-    const { data: mems, error: memErr } = await supabaseClient
+    const { data: mems } = await supabaseClient
       .from("memories")
       .select("id, kind, text, updated_at")
       .order("updated_at", { ascending: false });
-    if (!memErr && mems) {
+    if (mems) {
       state.memories = mems;
       saveJson(STORAGE_KEYS.memories, state.memories);
       renderMemories();
@@ -373,24 +416,23 @@
       title: (conv.title || "Saux Chat").slice(0, 50),
       updated_at: new Date().toISOString(),
     });
-    const turnRows = conv.messages.map((m, idx) => ({
-      id: m.id,
-      conversation_id: conv.id,
-      user_id: state.user.id,
-      turn_index: idx,
-      role: m.role,
-      content_json: { text: m.content },
-    }));
-    if (turnRows.length) {
-      await supabaseClient.from("conversation_turns").upsert(turnRows);
+    if (conv.messages.length) {
+      await supabaseClient.from("conversation_turns").upsert(
+        conv.messages.map((m, idx) => ({
+          id: m.id,
+          conversation_id: conv.id,
+          user_id: state.user.id,
+          turn_index: idx,
+          role: m.role,
+          content_json: { text: m.content },
+        }))
+      );
     }
   }
 
   async function deleteConversation(convId) {
     state.conversations = state.conversations.filter((c) => c.id !== convId);
-    if (state.activeConvId === convId) {
-      state.activeConvId = state.conversations[0]?.id || null;
-    }
+    if (state.activeConvId === convId) state.activeConvId = state.conversations[0]?.id || null;
     saveJson(STORAGE_KEYS.conversations, state.conversations);
     renderConversations();
     renderMessages();
@@ -408,72 +450,51 @@
     }
   }
 
-  // Saux Free Web Search via /api/search
   async function runSauxWebSearch(query) {
     const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-    if (!resp.ok) {
-      throw new Error(`Search HTTP ${resp.status}`);
-    }
+    if (!resp.ok) throw new Error(`Search HTTP ${resp.status}`);
     return resp.json();
   }
 
-  // AI completion
   async function callModel(messages) {
     if (!state.settings.apiKey) {
       const last = messages[messages.length - 1]?.content || "";
-      return (
-        "Saux Demo Mode (no API key configured yet).\n\n" +
-        `You said: "${last}"\n\n` +
-        "To connect a live AI model (OpenAI, Groq, OpenRouter, or custom endpoint), click \"Configure Model\" in the top bar and paste your API key."
-      );
+      return `Saux Demo Mode (no API key set).\n\nPrompt received: "${last}"\n\nOpen Settings -> Model Setup to add your OpenAI, Groq, or OpenRouter API key for live AI responses.`;
     }
-
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const resp = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${state.settings.apiKey}`,
       },
-      body: JSON.stringify({
-        model: state.settings.model,
-        messages,
-      }),
+      body: JSON.stringify({ model: state.settings.model, messages }),
     });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`Provider HTTP ${response.status}: ${errText.slice(0, 300)}`);
+    if (!resp.ok) {
+      throw new Error(`Provider HTTP ${resp.status}: ${(await resp.text()).slice(0, 260)}`);
     }
-
-    const data = await response.json();
+    const data = await resp.json();
     return data.choices?.[0]?.message?.content || "(Empty response)";
   }
 
-  async function sendMessage() {
+  async function sendMessage(speakReply = false) {
     if (state.isSending) return;
     const rawText = promptInput.value.trim();
     if (!rawText && !state.pendingAttachment) return;
 
     let conv = getActiveConversation();
     if (!conv) {
-      conv = {
-        id: uid("conv"),
-        title: rawText.slice(0, 50) || "New Chat",
-        messages: [],
-      };
+      conv = { id: uid("conv"), title: rawText.slice(0, 50) || "New Chat", messages: [] };
       state.conversations.unshift(conv);
       state.activeConvId = conv.id;
     }
 
     const userContent = state.pendingAttachment
-      ? `${rawText}\n\n[Attached: ${state.pendingAttachment.name}]\n${state.pendingAttachment.preview}`
+      ? `${rawText}\n\n[File: ${state.pendingAttachment.name}]\n${state.pendingAttachment.preview}`
       : rawText;
 
     conv.messages.push({ id: uid("turn"), role: "user", content: userContent });
-    if (conv.messages.length === 1) {
-      conv.title = (rawText || "Attachment").slice(0, 50);
-    }
+    if (conv.messages.length === 1) conv.title = (rawText || "Attachment").slice(0, 50);
 
     promptInput.value = "";
     state.pendingAttachment = null;
@@ -487,30 +508,26 @@
     sendBtn.textContent = "Thinking...";
 
     try {
-      let searchContext = "";
+      let searchCtx = "";
       if (state.webSearchEnabled && rawText) {
         try {
-          const searchData = await runSauxWebSearch(rawText);
-          if (searchData.results && searchData.results.length) {
-            searchContext =
-              "\n\n[Saux Web Search Results]\n" +
-              searchData.results.map((r, i) => `${i + 1}. ${r.title}: ${r.snippet} (${r.url})`).join("\n");
+          const s = await runSauxWebSearch(rawText);
+          if (s.results?.length) {
+            searchCtx = "\n\n[Saux Web Search]\n" + s.results.map((r, i) => `${i + 1}. ${r.title} (${r.url}): ${r.snippet}`).join("\n");
           }
         } catch (err) {
-          searchContext = `\n\n[Web search unavailable: ${err.message}]`;
+          searchCtx = `\n\n[Search failed: ${err.message}]`;
         }
       }
 
-      const memoryBlock = state.memories.length
-        ? "\n\nUser Memories:\n" + state.memories.map((m) => `- [${m.kind}] ${m.text}`).join("\n")
+      const memCtx = state.memories.length
+        ? "\n\nMemories:\n" + state.memories.map((m) => `- [${m.kind}] ${m.text}`).join("\n")
         : "";
 
       const apiMessages = [
-        { role: "system", content: `${state.settings.systemPrompt}${memoryBlock}` },
+        { role: "system", content: `${state.settings.systemPrompt}${memCtx}` },
         ...conv.messages.slice(-14).map((m, idx, arr) =>
-          idx === arr.length - 1 && searchContext
-            ? { role: m.role, content: `${m.content}${searchContext}` }
-            : { role: m.role, content: m.content }
+          idx === arr.length - 1 && searchCtx ? { role: m.role, content: `${m.content}${searchCtx}` } : { role: m.role, content: m.content }
         ),
       ];
 
@@ -519,6 +536,11 @@
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderMessages();
       await persistConversationToSupabase(conv);
+
+      if (speakReply && "speechSynthesis" in window) {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply.slice(0, 300)));
+      }
+      return reply;
     } catch (err) {
       conv.messages.push({ id: uid("turn"), role: "assistant", content: `Error: ${err.message}` });
       saveJson(STORAGE_KEYS.conversations, state.conversations);
@@ -528,22 +550,28 @@
       sendBtn.disabled = false;
       sendBtn.textContent = "Send";
     }
+    return "";
   }
 
-  // Event Listeners
+  // Event Wiring
+  welcomePrimaryBtn.addEventListener("click", () => {
+    if (state.user) enterApp();
+    else signInWithGoogle();
+  });
+  enterGuestBtn.addEventListener("click", enterApp);
+  welcomeSwitchBtn.addEventListener("click", signInWithGoogle);
+  welcomeLogoutBtn.addEventListener("click", () => logoutDialog.classList.remove("hidden"));
+  cancelLogoutBtn.addEventListener("click", () => logoutDialog.classList.add("hidden"));
+  confirmLogoutBtn.addEventListener("click", signOut);
+  backToWelcomeBtn.addEventListener("click", showWelcome);
+
   menuToggleBtn.addEventListener("click", () => {
     sidebar.classList.add("open");
     sidebarBackdrop.classList.remove("hidden");
   });
   sidebarBackdrop.addEventListener("click", closeSidebarMobile);
-
-  navItems.forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
-  });
-
+  navItems.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   openSettingsQuickBtn.addEventListener("click", () => switchView("settings"));
-  brandBtn.addEventListener("click", () => switchView("chat"));
-
   newChatBtn.addEventListener("click", () => {
     state.activeConvId = null;
     switchView("chat");
@@ -551,18 +579,23 @@
     renderMessages();
   });
 
+  subtabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      subtabs.forEach((t) => t.classList.toggle("active", t === tab));
+      subtabPanels.forEach((p) => p.classList.toggle("active", p.id === `subtab-${tab.dataset.subtab}`));
+    });
+  });
+
   composerForm.addEventListener("submit", (e) => {
     e.preventDefault();
     sendMessage();
   });
-
   promptInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
   });
-
   webSearchToggle.addEventListener("click", () => {
     state.webSearchEnabled = !state.webSearchEnabled;
     webSearchToggle.setAttribute("aria-pressed", String(state.webSearchEnabled));
@@ -571,36 +604,70 @@
   fileInput.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    let preview = `[Binary file, ${file.size} bytes]`;
-    if (file.type.startsWith("text/") || /\.(md|json|csv|py|js|java|txt)$/i.test(file.name)) {
-      preview = (await file.text()).slice(0, 1500);
-    }
+    const preview = file.type.startsWith("text/") || /\.(md|json|csv|py|js|java|txt)$/i.test(file.name)
+      ? (await file.text()).slice(0, 1500)
+      : `[Binary file, ${file.size} bytes]`;
     state.pendingAttachment = { name: file.name, preview };
-    attachmentPreview.innerHTML = `<span>Attached: <strong>${file.name}</strong></span><button type="button" class="btn-small" id="removeAttachBtn">Remove</button>`;
+    attachmentPreview.innerHTML = `<span>Attached: <strong>${file.name}</strong></span><button type="button" class="btn-small" id="rmAttachBtn">Remove</button>`;
     attachmentPreview.classList.remove("hidden");
-    document.getElementById("removeAttachBtn").addEventListener("click", () => {
+    document.getElementById("rmAttachBtn").addEventListener("click", () => {
       state.pendingAttachment = null;
       attachmentPreview.classList.add("hidden");
       fileInput.value = "";
     });
   });
 
+  workspaceFileInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const preview = file.type.startsWith("text/") || /\.(md|json|csv|py|js|java|txt)$/i.test(file.name)
+      ? (await file.text()).slice(0, 1500)
+      : `[Binary file, ${file.size} bytes]`;
+    state.files.unshift({ name: file.name, size: file.size, preview });
+    renderFiles();
+  });
+
   voiceInputBtn.addEventListener("click", () => {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      alert("Speech recognition is not supported in this browser.");
-      return;
-    }
-    const rec = new SpeechRec();
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert("Speech recognition not supported in this browser.");
+    const rec = new SR();
     rec.lang = "en-US";
     voiceInputBtn.classList.add("active");
-    rec.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
-      promptInput.value = `${promptInput.value} ${transcript}`.trim();
+    rec.onresult = (ev) => {
+      promptInput.value = `${promptInput.value} ${ev.results?.[0]?.[0]?.transcript || ""}`.trim();
     };
     rec.onend = () => voiceInputBtn.classList.remove("active");
-    rec.onerror = () => voiceInputBtn.classList.remove("active");
     rec.start();
+  });
+
+  startVoiceCallBtn.addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert("Speech recognition not supported in this browser.");
+    const rec = new SR();
+    rec.lang = "en-US";
+    state.voiceRec = rec;
+    startVoiceCallBtn.classList.add("hidden");
+    stopVoiceCallBtn.classList.remove("hidden");
+    voiceCallStatus.textContent = "Listening... speak now.";
+    rec.onresult = async (ev) => {
+      const said = ev.results?.[0]?.[0]?.transcript || "";
+      voiceCallStatus.textContent = `You said: "${said}"`;
+      promptInput.value = said;
+      await sendMessage(true);
+      state.calls.unshift({ time: new Date().toLocaleTimeString(), summary: said });
+      saveJson(STORAGE_KEYS.calls, state.calls);
+      renderCalls();
+    };
+    rec.onend = () => {
+      startVoiceCallBtn.classList.remove("hidden");
+      stopVoiceCallBtn.classList.add("hidden");
+    };
+    rec.start();
+  });
+
+  stopVoiceCallBtn.addEventListener("click", () => {
+    if (state.voiceRec) state.voiceRec.stop();
+    voiceCallStatus.textContent = "Voice session ended.";
   });
 
   memoryForm.addEventListener("submit", async (e) => {
@@ -617,26 +684,47 @@
     }
   });
 
+  taskForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = taskTitle.value.trim();
+    if (!title) return;
+    state.tasks.unshift({ id: uid("task"), title, schedule: taskSchedule.value });
+    taskTitle.value = "";
+    saveJson(STORAGE_KEYS.tasks, state.tasks);
+    renderTasks();
+  });
+
   searchTestForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const q = searchTestInput.value.trim();
     if (!q) return;
-    searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Searching DuckDuckGo...</p></div></div>`;
+    searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Searching...</p></div></div>`;
     try {
       const data = await runSauxWebSearch(q);
-      searchTestResults.innerHTML = "";
-      if (!data.results?.length) {
-        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No results found.</p></div></div>`;
-        return;
-      }
-      data.results.forEach((r) => {
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `<div class="list-item-body"><strong>${r.source || "Web"}</strong><p><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a></p><p>${r.snippet}</p></div>`;
-        searchTestResults.appendChild(item);
-      });
+      searchTestResults.innerHTML = data.results?.length
+        ? data.results
+            .map((r) => `<div class="list-item"><div class="list-item-body"><strong>${r.source}</strong><p><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a></p><p>${r.snippet}</p></div></div>`)
+            .join("")
+        : `<div class="list-item"><div class="list-item-body"><p>No results found.</p></div></div>`;
     } catch (err) {
       searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Search error: ${err.message}</p></div></div>`;
+    }
+  });
+
+  mcpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = mcpUrlInput.value.trim();
+    mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${url}...</p></div></div>`;
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "SauxWeb", version: "1.0" } } }),
+      });
+      const txt = await resp.text();
+      mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${resp.status}</strong><p>${txt.slice(0, 400)}</p></div></div>`;
+    } catch (err) {
+      mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>Probe Error</strong><p>${err.message}</p></div></div>`;
     }
   });
 
@@ -669,27 +757,38 @@
     updateProviderBadge();
   });
 
-  // Init
   async function init() {
-    hydrateSettingsForm();
+    providerSelect.value = state.settings.provider || "openai";
+    baseUrlInput.value = state.settings.baseUrl || DEFAULT_SETTINGS.baseUrl;
+    modelInput.value = state.settings.model || DEFAULT_SETTINGS.model;
+    apiKeyInput.value = state.settings.apiKey || "";
+    systemPromptInput.value = state.settings.systemPrompt || DEFAULT_SETTINGS.systemPrompt;
+    updateProviderBadge();
+
     renderConversations();
     renderMessages();
     renderMemories();
-    renderAuthArea();
+    renderSkills();
+    renderTasks();
+    renderCalls();
+    renderFiles();
+    renderAuthUI();
+
+    if (loadJson(STORAGE_KEYS.entered, false)) {
+      enterApp();
+    }
 
     if (supabaseClient) {
       const { data } = await supabaseClient.auth.getSession();
       if (data?.session?.user) {
         state.user = data.session.user;
-        renderAuthArea();
+        renderAuthUI();
         await syncFromSupabase();
       }
-      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+      supabaseClient.auth.onAuthStateChange(async (_ev, session) => {
         state.user = session?.user || null;
-        renderAuthArea();
-        if (state.user) {
-          await syncFromSupabase();
-        }
+        renderAuthUI();
+        if (state.user) await syncFromSupabase();
       });
     }
   }
