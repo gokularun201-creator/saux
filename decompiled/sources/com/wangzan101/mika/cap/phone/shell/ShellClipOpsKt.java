@@ -60,7 +60,7 @@ public final class ShellClipOpsKt {
             throw new NoWhenBranchMatchedException();
         }
         Intrinsics.checkNotNull(primaryClip);
-        if (Intrinsics.areEqual(primaryClip.getDescription().getLabel(), "Mika") && primaryClip.getItemCount() == 1 && str != null) {
+        if (Intrinsics.areEqual(primaryClip.getDescription().getLabel(), "Saux") && primaryClip.getItemCount() == 1 && str != null) {
             CharSequence text = primaryClip.getItemAt(0).getText();
             if (Intrinsics.areEqual(text != null ? text.toString() : null, str)) {
                 return ShellClip.Now.Ours;

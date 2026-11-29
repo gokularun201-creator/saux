@@ -278,7 +278,7 @@ public final class ProviderStore {
             public final Object invoke() {
                 return ProviderStore._init_$lambda$1();
             }
-        } : function0, (i & 32) != 0 ? "Mika" : str, (i & 64) != 0 ? new AnonymousClass4(INSTANCE) : function5, (i & 128) != 0 ? INSTANCE.getDefaultChatGptAuth$app_release() : chatGptAuth, (i & 256) != 0 ? INSTANCE.getDefaultXaiAuth$app_release() : xaiAuth, (i & 512) != 0 ? INSTANCE.getDefaultOpenRouterAuth$app_release() : openRouterAuth, (i & 1024) != 0 ? new Function0() { // from class: com.wangzan101.mika.settings.ProviderStore$$ExternalSyntheticLambda11
+        } : function0, (i & 32) != 0 ? "Saux" : str, (i & 64) != 0 ? new AnonymousClass4(INSTANCE) : function5, (i & 128) != 0 ? INSTANCE.getDefaultChatGptAuth$app_release() : chatGptAuth, (i & 256) != 0 ? INSTANCE.getDefaultXaiAuth$app_release() : xaiAuth, (i & 512) != 0 ? INSTANCE.getDefaultOpenRouterAuth$app_release() : openRouterAuth, (i & 1024) != 0 ? new Function0() { // from class: com.wangzan101.mika.settings.ProviderStore$$ExternalSyntheticLambda11
             @Override // kotlin.jvm.functions.Function0
             public final Object invoke() {
                 return Long.valueOf(ProviderStore._init_$lambda$2());

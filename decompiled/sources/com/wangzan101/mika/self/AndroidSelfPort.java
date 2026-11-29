@@ -587,7 +587,7 @@ public final class AndroidSelfPort implements SelfPort {
                 String str = this.$text;
                 try {
                     Result.Companion companion = Result.INSTANCE;
-                    clipboardManager.setPrimaryClip(ClipData.newPlainText("Mika", str));
+                    clipboardManager.setPrimaryClip(ClipData.newPlainText("Saux", str));
                     objM9749constructorimpl = Result.m9749constructorimpl(Boxing.boxBoolean(true));
                 } catch (Throwable th) {
                     Result.Companion companion2 = Result.INSTANCE;

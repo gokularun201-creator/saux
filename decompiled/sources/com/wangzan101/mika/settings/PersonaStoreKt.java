@@ -16,6 +16,6 @@ public final class PersonaStoreKt {
 
     public static final boolean getChangesNothing(Persona persona) {
         Intrinsics.checkNotNullParameter(persona, "<this>");
-        return persona.getStyle().isDefault() && StringsKt.isBlank(persona.getPrompt()) && Intrinsics.areEqual(getAssistant(persona), "Mika");
+        return persona.getStyle().isDefault() && StringsKt.isBlank(persona.getPrompt()) && Intrinsics.areEqual(getAssistant(persona), "Saux");
     }
 }

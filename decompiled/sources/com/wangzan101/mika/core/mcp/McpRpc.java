@@ -804,7 +804,7 @@ public final class McpRpc {
     private final JsonObject serverInfo() {
         JsonObjectBuilder jsonObjectBuilder = new JsonObjectBuilder();
         JsonElementBuildersKt.put(jsonObjectBuilder, "name", "mika");
-        JsonElementBuildersKt.put(jsonObjectBuilder, TerminalActivity.EXTRA_TITLE, "Mika");
+        JsonElementBuildersKt.put(jsonObjectBuilder, TerminalActivity.EXTRA_TITLE, "Saux");
         JsonElementBuildersKt.put(jsonObjectBuilder, "version", this.serverVersion);
         return jsonObjectBuilder.build();
     }

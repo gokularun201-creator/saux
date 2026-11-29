@@ -1864,7 +1864,7 @@ public final class McpServerStore {
                         OkHttpClient okHttpClient = mcpServerStore.http;
                         int timeoutSec = mcpServerConfig.getTimeoutSec();
                         mcpServerStore$open$1.label = 3;
-                        legacySseMcpEndpointM7550connecttZkwj4A = companion.m7550connecttZkwj4A(id, url, (128 & 4) != 0 ? new OkHttpClient() : okHttpClient, (128 & 8) != 0 ? MapsKt.emptyMap() : map, (128 & 16) != 0 ? 60 : timeoutSec, (128 & 32) != 0 ? "Mika" : "Mika", (128 & 64) != 0 ? "1" : BuildConfig.VERSION_NAME, (128 & 128) != 0 ? LegacySseMcpEndpoint.PROTOCOL_VERSION : null, mcpServerStore$open$1);
+                        legacySseMcpEndpointM7550connecttZkwj4A = companion.m7550connecttZkwj4A(id, url, (128 & 4) != 0 ? new OkHttpClient() : okHttpClient, (128 & 8) != 0 ? MapsKt.emptyMap() : map, (128 & 16) != 0 ? 60 : timeoutSec, (128 & 32) != 0 ? "Saux" : "Saux", (128 & 64) != 0 ? "1" : BuildConfig.VERSION_NAME, (128 & 128) != 0 ? LegacySseMcpEndpoint.PROTOCOL_VERSION : null, mcpServerStore$open$1);
                         if (legacySseMcpEndpointM7550connecttZkwj4A == coroutine_suspended) {
                             return coroutine_suspended;
                         }
@@ -1882,7 +1882,7 @@ public final class McpServerStore {
                     OkHttpClient okHttpClient2 = mcpServerStore.http;
                     int timeoutSec2 = mcpServerConfig.getTimeoutSec();
                     mcpServerStore$open$1.label = 4;
-                    httpMcpEndpointM7547connecttZkwj4A = companion3.m7547connecttZkwj4A(id2, url2, (128 & 4) != 0 ? new OkHttpClient() : okHttpClient2, (128 & 8) != 0 ? MapsKt.emptyMap() : map, (128 & 16) != 0 ? 60 : timeoutSec2, (128 & 32) != 0 ? "Mika" : "Mika", (128 & 64) != 0 ? "1" : BuildConfig.VERSION_NAME, (128 & 128) != 0 ? "2025-03-26" : null, mcpServerStore$open$1);
+                    httpMcpEndpointM7547connecttZkwj4A = companion3.m7547connecttZkwj4A(id2, url2, (128 & 4) != 0 ? new OkHttpClient() : okHttpClient2, (128 & 8) != 0 ? MapsKt.emptyMap() : map, (128 & 16) != 0 ? 60 : timeoutSec2, (128 & 32) != 0 ? "Saux" : "Saux", (128 & 64) != 0 ? "1" : BuildConfig.VERSION_NAME, (128 & 128) != 0 ? "2025-03-26" : null, mcpServerStore$open$1);
                     if (httpMcpEndpointM7547connecttZkwj4A == coroutine_suspended) {
                         return coroutine_suspended;
                     }
@@ -1965,7 +1965,7 @@ public final class McpServerStore {
             mcpServerStore$open$1.L$3 = null;
             mcpServerStore$open$1.L$4 = null;
             mcpServerStore$open$1.label = 2;
-            Object objM7556connectLiYkppA = companion8.m7556connectLiYkppA(id3, list3, mcpStdioLauncher2, str5, (256 & 16) != 0 ? MapsKt.emptyMap() : mapEmptyMap, (256 & 32) != 0 ? 60 : timeoutSec3, (256 & 64) != 0 ? "Mika" : "Mika", (256 & 128) != 0 ? "1" : BuildConfig.VERSION_NAME, (256 & 256) != 0 ? "2025-03-26" : null, mcpServerStore$open$1);
+            Object objM7556connectLiYkppA = companion8.m7556connectLiYkppA(id3, list3, mcpStdioLauncher2, str5, (256 & 16) != 0 ? MapsKt.emptyMap() : mapEmptyMap, (256 & 32) != 0 ? 60 : timeoutSec3, (256 & 64) != 0 ? "Saux" : "Saux", (256 & 128) != 0 ? "1" : BuildConfig.VERSION_NAME, (256 & 256) != 0 ? "2025-03-26" : null, mcpServerStore$open$1);
             if (objM7556connectLiYkppA == coroutine_suspended) {
                 return coroutine_suspended;
             }

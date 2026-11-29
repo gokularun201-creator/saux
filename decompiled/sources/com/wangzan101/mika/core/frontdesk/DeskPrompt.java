@@ -31,7 +31,7 @@ public final class DeskPrompt {
         String strNickname = PersonaPrompt.INSTANCE.nickname(persona.getAssistant());
         String[] strArr = new String[3];
         strArr[0] = Prompts.INSTANCE.fill(Prompts.INSTANCE.role("front_desk"), MapsKt.mapOf(TuplesKt.to("assistant", strNickname)));
-        strArr[1] = Intrinsics.areEqual(strNickname, "Mika") ? null : Prompts.INSTANCE.fill(Prompts.INSTANCE.read("persona/renamed.md"), MapsKt.mapOf(TuplesKt.to("assistant", strNickname)));
+        strArr[1] = Intrinsics.areEqual(strNickname, "Saux") ? null : Prompts.INSTANCE.fill(Prompts.INSTANCE.read("persona/renamed.md"), MapsKt.mapOf(TuplesKt.to("assistant", strNickname)));
         strArr[2] = persona.getLayer();
         String strJoinToString$default = CollectionsKt.joinToString$default(CollectionsKt.listOfNotNull((Object[]) strArr), "\n\n", null, null, 0, null, null, 62, null);
         return spoken ? "You are talking by voice: every word you write is read aloud by speech synthesis. Reply in short, natural spoken sentences in the language the other person speaks, usually a sentence or two a turn; say more only when asked for detail. No markdown, lists, emoji, links or code.\n\n" + strJoinToString$default : strJoinToString$default;

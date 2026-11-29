@@ -638,7 +638,7 @@ public final class TraceArchive {
     }
 
     private final byte[] payload(List<Span> spans) {
-        byte[] byteArray = ExportTraceServiceRequest.newBuilder().addResourceSpans(ResourceSpans.newBuilder().setResource(Resource.newBuilder().addAttributes(KeyValue.newBuilder().setKey("service.name").setValue(AnyValue.newBuilder().setStringValue("Mika")))).addScopeSpans(ScopeSpans.newBuilder().setScope(InstrumentationScope.newBuilder().setName("mika.harness")).addAllSpans(spans))).build().toByteArray();
+        byte[] byteArray = ExportTraceServiceRequest.newBuilder().addResourceSpans(ResourceSpans.newBuilder().setResource(Resource.newBuilder().addAttributes(KeyValue.newBuilder().setKey("service.name").setValue(AnyValue.newBuilder().setStringValue("Saux")))).addScopeSpans(ScopeSpans.newBuilder().setScope(InstrumentationScope.newBuilder().setName("mika.harness")).addAllSpans(spans))).build().toByteArray();
         Intrinsics.checkNotNullExpressionValue(byteArray, "toByteArray(...)");
         return byteArray;
     }

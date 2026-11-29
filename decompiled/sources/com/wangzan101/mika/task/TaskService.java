@@ -1400,7 +1400,7 @@ public final class TaskService extends Service {
             } else if (delivery instanceof Delivery.Notice) {
                 int iNextResultId$app_release = nextResultId$app_release();
                 Delivery.Notice notice = (Delivery.Notice) delivery;
-                Notification.Builder autoCancel2 = new Notification.Builder(context, TaskService.CHANNEL_RESULT).setSmallIcon(R.drawable.ic_notification).setContentTitle("Mika").setContentText(notice.getText()).setContentIntent(openApp$app_release(context, notice.getThreadId())).setAutoCancel(true);
+                Notification.Builder autoCancel2 = new Notification.Builder(context, TaskService.CHANNEL_RESULT).setSmallIcon(R.drawable.ic_notification).setContentTitle("Saux").setContentText(notice.getText()).setContentIntent(openApp$app_release(context, notice.getThreadId())).setAutoCancel(true);
                 if (scheduled) {
                     Intrinsics.checkNotNull(autoCancel2);
                     TaskServiceKt.applyScheduledQuietHours(autoCancel2, context);
@@ -1844,7 +1844,7 @@ public final class TaskService extends Service {
             Intrinsics.checkNotNullParameter(state, "state");
             Intrinsics.checkNotNullParameter(appLabel, "appLabel");
             if (Intrinsics.areEqual(state, TaskState.Idle.INSTANCE)) {
-                return TuplesKt.to("Mika", "");
+                return TuplesKt.to("Saux", "");
             }
             if (state instanceof TaskState.Running) {
                 String strTr = UiTextKt.tr(R.string.task_running, new Object[0]);

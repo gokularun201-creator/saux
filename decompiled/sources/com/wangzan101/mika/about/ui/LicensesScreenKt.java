@@ -157,7 +157,7 @@ public final class LicensesScreenKt {
             List<Licenses.Entry> entries = Licenses.INSTANCE.getENTRIES();
             ArrayList arrayList = new ArrayList();
             for (Object obj : entries) {
-                if (!Intrinsics.areEqual(((Licenses.Entry) obj).getName(), "Mika")) {
+                if (!Intrinsics.areEqual(((Licenses.Entry) obj).getName(), "Saux")) {
                     arrayList.add(obj);
                 }
             }

@@ -70,7 +70,7 @@ public final /* data */ class DeskPersona {
     }
 
     public /* synthetic */ DeskPersona(String str, String str2, int i, DefaultConstructorMarker defaultConstructorMarker) {
-        this((i & 1) != 0 ? "Mika" : str, (i & 2) != 0 ? null : str2);
+        this((i & 1) != 0 ? "Saux" : str, (i & 2) != 0 ? null : str2);
     }
 
     public final String getAssistant() {

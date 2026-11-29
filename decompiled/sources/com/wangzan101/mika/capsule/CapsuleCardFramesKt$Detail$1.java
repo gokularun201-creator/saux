@@ -118,7 +118,7 @@ final class CapsuleCardFramesKt$Detail$1 implements Function3<ColumnScope, Compo
         }
         String strPlain = ScreenCopy.INSTANCE.plain(this.$r.getRun().getGoal());
         if (StringsKt.isBlank(strPlain)) {
-            strPlain = "Mika";
+            strPlain = "Saux";
         }
         CapsuleCardFramesKt.Header(strPlain, this.$sub, this.$actions, this.$handle, composer, 0);
         Bitmap bitmap = this.$preview;

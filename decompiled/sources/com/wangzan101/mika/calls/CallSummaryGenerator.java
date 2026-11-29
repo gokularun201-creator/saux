@@ -208,7 +208,7 @@ public final class CallSummaryGenerator {
             return null;
         }
         if (Intrinsics.areEqual(line.getRole(), "assistant")) {
-            str = "Mika";
+            str = "Saux";
         }
         return str + ": " + string;
     }

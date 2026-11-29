@@ -940,7 +940,7 @@ public final class RunPrepStagesKt {
         String strNickname = PersonaPrompt.INSTANCE.nickname(personaActive != null ? personaActive.getNickname() : null);
         String strLayer = personaActive != null ? PersonaPrompt.INSTANCE.layer(personaActive.getName(), personaActive.getPrompt(), personaActive.getStyle(), strNickname) : null;
         String strWithLanguage = SystemPrompt.INSTANCE.withLanguage(SystemPrompt.INSTANCE.withPersona(SystemPrompt.INSTANCE.identity(strNickname), strLayer), AppLanguage.INSTANCE.current(taskRun.getService()).getTag());
-        if (personaActive == null || (strLayer == null && Intrinsics.areEqual(strNickname, "Mika"))) {
+        if (personaActive == null || (strLayer == null && Intrinsics.areEqual(strNickname, "Saux"))) {
             strText = null;
         } else {
             strText = Redactor.INSTANCE.text(personaActive.getName() + " · v" + personaActive.getRevision());

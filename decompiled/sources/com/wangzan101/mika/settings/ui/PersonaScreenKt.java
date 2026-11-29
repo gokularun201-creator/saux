@@ -676,7 +676,7 @@ public final class PersonaScreenKt {
                     composer.updateRememberedValue(objRememberedValue);
                 }
                 composer.endReplaceGroup();
-                RowsKt.m9160InputRowzpcZPOU(strStringResource, strPersonaPage$lambda$21, (Function1) objRememberedValue, "Mika", true, 0, false, 0.0f, TestTagKt.testTag(Modifier.INSTANCE, "persona-nickname"), null, null, null, null, composer, 100690944, 0, 7904);
+                RowsKt.m9160InputRowzpcZPOU(strStringResource, strPersonaPage$lambda$21, (Function1) objRememberedValue, "Saux", true, 0, false, 0.0f, TestTagKt.testTag(Modifier.INSTANCE, "persona-nickname"), null, null, null, null, composer, 100690944, 0, 7904);
                 if (ComposerKt.isTraceInProgress()) {
                     ComposerKt.traceEventEnd();
                 }
@@ -2319,7 +2319,7 @@ public final class PersonaScreenKt {
         }
         ArrayList arrayList = new ArrayList();
         composer.startReplaceGroup(-193283586);
-        if (!Intrinsics.areEqual(PersonaStoreKt.getAssistant(persona), "Mika")) {
+        if (!Intrinsics.areEqual(PersonaStoreKt.getAssistant(persona), "Saux")) {
             arrayList.add(StringResources_androidKt.stringResource(R.string.persona_nickname, composer, 0) + StringUtils.SPACE + PersonaStoreKt.getAssistant(persona));
         }
         composer.endReplaceGroup();

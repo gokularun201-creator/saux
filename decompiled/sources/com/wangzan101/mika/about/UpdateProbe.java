@@ -531,7 +531,7 @@ public final class UpdateProbe {
                 if (i == 0) {
                     ResultKt.throwOnFailure(obj);
                     this.label = 1;
-                    obj = UpdateProbe.INSTANCE.fetch(this.$client, this.$prefix, this.$apiUrl, this.$releasesUrl, CollectionsKt.emptyList(), "Mika", this);
+                    obj = UpdateProbe.INSTANCE.fetch(this.$client, this.$prefix, this.$apiUrl, this.$releasesUrl, CollectionsKt.emptyList(), "Saux", this);
                     if (obj == coroutine_suspended) {
                         return coroutine_suspended;
                     }

@@ -391,7 +391,7 @@ public final class CapsuleCards {
             case 12:
                 return UiTextKt.tr(R.string.notice_hint_title, new Object[0]);
             case 13:
-                return "Mika";
+                return "Saux";
             default:
                 throw new NoWhenBranchMatchedException();
         }

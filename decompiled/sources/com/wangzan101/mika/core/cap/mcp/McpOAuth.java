@@ -452,7 +452,7 @@ public final class McpOAuth {
 
     public static /* synthetic */ Object register$default(McpOAuth mcpOAuth, McpOAuthServer mcpOAuthServer, String str, String str2, Continuation continuation, int i, Object obj) {
         if ((i & 4) != 0) {
-            str2 = "Mika";
+            str2 = "Saux";
         }
         return mcpOAuth.register(mcpOAuthServer, str, str2, continuation);
     }

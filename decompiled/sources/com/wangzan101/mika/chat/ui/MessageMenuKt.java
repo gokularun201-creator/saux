@@ -785,7 +785,7 @@ public final class MessageMenuKt {
     public static final void copyMessage(Context context, String text) {
         Intrinsics.checkNotNullParameter(context, "context");
         Intrinsics.checkNotNullParameter(text, "text");
-        ((ClipboardManager) context.getSystemService(ClipboardManager.class)).setPrimaryClip(ClipData.newPlainText("Mika", text));
+        ((ClipboardManager) context.getSystemService(ClipboardManager.class)).setPrimaryClip(ClipData.newPlainText("Saux", text));
         Toast.makeText(context, context.getString(R.string.chat_copied), 0).show();
     }
 

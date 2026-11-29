@@ -463,7 +463,7 @@ public final class AndroidTranscribePort implements TranscribePort {
             ResolvedAccount account = resolvedVoiceModel.getAccount();
             ResolvedAccount.ExistingProvider existingProvider = account instanceof ResolvedAccount.ExistingProvider ? (ResolvedAccount.ExistingProvider) account : null;
             if (existingProvider == null || (mapM7734ofp1OjvMs = existingProvider.getHeaders()) == null) {
-                mapM7734ofp1OjvMs = ClientHeaders.INSTANCE.m7734ofp1OjvMs("Mika", provider.getProvider().getSessionHeader(), ModelSession.INSTANCE.m7756freshONFMWcQ());
+                mapM7734ofp1OjvMs = ClientHeaders.INSTANCE.m7734ofp1OjvMs("Saux", provider.getProvider().getSessionHeader(), ModelSession.INSTANCE.m7756freshONFMWcQ());
             }
             Transcriber transcriber = new Transcriber(ProviderStore.INSTANCE.getModelHttp(), mapM7734ofp1OjvMs);
             Provider provider2 = provider.getProvider();
@@ -521,7 +521,7 @@ public final class AndroidTranscribePort implements TranscribePort {
             if (!Transcriber.INSTANCE.supports(provider2)) {
                 throw new TranscribeError.Unsupported("this provider cannot transcribe files; choose a provider speech model in Settings › Speech to text");
             }
-            Transcriber transcriber = new Transcriber(ProviderStore.INSTANCE.getModelHttp(), ClientHeaders.INSTANCE.m7734ofp1OjvMs("Mika", provider2.getSessionHeader(), ModelSession.INSTANCE.m7756freshONFMWcQ()));
+            Transcriber transcriber = new Transcriber(ProviderStore.INSTANCE.getModelHttp(), ClientHeaders.INSTANCE.m7734ofp1OjvMs("Saux", provider2.getSessionHeader(), ModelSession.INSTANCE.m7756freshONFMWcQ()));
             String strProviderKey = ProviderKeysKt.providerKey(providerStore, provider2.getId());
             String model = provider.getModel();
             TranscribeMethod method = provider.getMethod();

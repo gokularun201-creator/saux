@@ -17,7 +17,7 @@ public final /* data */ class ExportLabels {
 
     /* JADX INFO: renamed from: Companion, reason: from kotlin metadata */
     public static final Companion INSTANCE = new Companion(null);
-    private static final ExportLabels English = new ExportLabels("User", "Mika", "Message during the task", "Answer", "Tool steps", "Attachments", "Screenshots", "Files", "Quoted", "From page", "Exported", ExifInterface.TAG_MODEL, "Unknown", "Warnings", "truncated, original length %d", "Missing: %s", "Too large: %s", "Run record no longer available", "Not verified: %s", "Not done: %s", "Cancelled", "Error", "Step %d");
+    private static final ExportLabels English = new ExportLabels("User", "Saux", "Message during the task", "Answer", "Tool steps", "Attachments", "Screenshots", "Files", "Quoted", "From page", "Exported", ExifInterface.TAG_MODEL, "Unknown", "Warnings", "truncated, original length %d", "Missing: %s", "Too large: %s", "Run record no longer available", "Not verified: %s", "Not done: %s", "Cancelled", "Error", "Step %d");
     private final String answer;
     private final String attachments;
     private final String cancelled;

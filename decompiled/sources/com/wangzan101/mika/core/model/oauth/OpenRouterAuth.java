@@ -44,7 +44,7 @@ public final class OpenRouterAuth {
     private static final MediaType JSON_TYPE = MediaType.INSTANCE.get("application/json");
     public static final String KEYS_PAGE = "https://openrouter.ai/settings/keys";
     public static final String KEYS_URL = "https://openrouter.ai/api/v1/auth/keys";
-    public static final String KEY_LABEL = "Mika";
+    public static final String KEY_LABEL = "Saux";
     private final String authUrl;
     private final OkHttpClient http;
     private final Json json;
@@ -103,7 +103,7 @@ public final class OpenRouterAuth {
 
     public final String authorizeUrl(OpenRouterAttempt attempt) {
         Intrinsics.checkNotNullParameter(attempt, "attempt");
-        return HttpUrl.INSTANCE.get(this.authUrl).newBuilder().addQueryParameter("callback_url", attempt.getCallbackUrl()).addQueryParameter("code_challenge", attempt.getChallenge()).addQueryParameter("code_challenge_method", "S256").addQueryParameter("key_label", "Mika").addQueryParameter("state", attempt.getState()).build().getUrl();
+        return HttpUrl.INSTANCE.get(this.authUrl).newBuilder().addQueryParameter("callback_url", attempt.getCallbackUrl()).addQueryParameter("code_challenge", attempt.getChallenge()).addQueryParameter("code_challenge_method", "S256").addQueryParameter("key_label", "Saux").addQueryParameter("state", attempt.getState()).build().getUrl();
     }
 
     public final boolean accepts(Map<String, String> params, OpenRouterAttempt attempt) {

@@ -34,7 +34,7 @@ public final class SelfSignedCertificate {
         Intrinsics.checkNotNullParameter(keyPair, "keyPair");
         byte[] bArrSeq = seq(tlv$core(6, SHA256_WITH_RSA), tlv$core(5, new byte[0]));
         byte[] bArrTlv$core = tlv$core(6, COMMON_NAME);
-        byte[] bytes = "Mika".getBytes(Charsets.UTF_8);
+        byte[] bytes = "Saux".getBytes(Charsets.UTF_8);
         Intrinsics.checkNotNullExpressionValue(bytes, "getBytes(...)");
         byte[] bArrSeq2 = seq(tlv$core(49, seq(bArrTlv$core, tlv$core(12, bytes))));
         byte[] bytes2 = "700101000000Z".getBytes(Charsets.UTF_8);

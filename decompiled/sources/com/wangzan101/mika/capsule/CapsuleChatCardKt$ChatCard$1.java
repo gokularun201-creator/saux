@@ -98,7 +98,7 @@ final class CapsuleChatCardKt$ChatCard$1 implements Function3<ColumnScope, Compo
             }
             String strPlain = screenCopy.plain(goal);
             if (StringsKt.isBlank(strPlain)) {
-                strPlain = "Mika";
+                strPlain = "Saux";
             }
             CapsuleCardFramesKt.Header(strPlain, CollectionsKt.joinToString$default(CollectionsKt.listOfNotNull((Object[]) new String[]{CapsuleCards.INSTANCE.status(this.$r.getKind()), this.$elapsed.invoke(this.$r.getStartedAt(), composer, 0)}), " · ", null, null, 0, null, null, 62, null), this.$actions, this.$handle, composer, 0);
             composer.endReplaceGroup();

@@ -26,7 +26,7 @@ public final class SystemPrompt {
 
     public static /* synthetic */ String identity$default(SystemPrompt systemPrompt, String str, int i, Object obj) {
         if ((i & 1) != 0) {
-            str = "Mika";
+            str = "Saux";
         }
         return systemPrompt.identity(str);
     }
@@ -36,7 +36,7 @@ public final class SystemPrompt {
         String strNickname = PersonaPrompt.INSTANCE.nickname(assistant);
         String[] strArr = new String[4];
         strArr[0] = Prompts.INSTANCE.fill(Prompts.INSTANCE.system("identity"), MapsKt.mapOf(TuplesKt.to("assistant", strNickname)));
-        strArr[1] = Intrinsics.areEqual(strNickname, "Mika") ? null : Prompts.INSTANCE.fill(Prompts.INSTANCE.read("persona/renamed.md"), MapsKt.mapOf(TuplesKt.to("assistant", strNickname)));
+        strArr[1] = Intrinsics.areEqual(strNickname, "Saux") ? null : Prompts.INSTANCE.fill(Prompts.INSTANCE.read("persona/renamed.md"), MapsKt.mapOf(TuplesKt.to("assistant", strNickname)));
         strArr[2] = Prompts.INSTANCE.system("principles");
         strArr[3] = read$core(GENERAL);
         return CollectionsKt.joinToString$default(CollectionsKt.listOfNotNull((Object[]) strArr), "\n\n", null, null, 0, null, null, 62, null);

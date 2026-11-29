@@ -6571,7 +6571,7 @@ public final class AndroidSelfCheck implements SelfCheckPort {
                 ResultKt.throwOnFailure(objWithContext);
             }
             if (Intrinsics.areEqual(objWithContext, this.app.getPackageName())) {
-                str = "Mika";
+                str = "Saux";
             } else {
                 str = "another app";
             }
@@ -6589,7 +6589,7 @@ public final class AndroidSelfCheck implements SelfCheckPort {
             return coroutine_suspended;
         }
         if (Intrinsics.areEqual(objWithContext, this.app.getPackageName())) {
-            str = "Mika";
+            str = "Saux";
         } else {
             str = "another app";
         }

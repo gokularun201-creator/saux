@@ -91,7 +91,7 @@ public final class ShellService extends IMikaShell.Stub {
     public static final int ACTIVITY_TYPE_STANDARD = 1;
     public static final int ACTIVITY_TYPE_UNDEFINED = 0;
     public static final int CLIP_FAILED = 2;
-    public static final String CLIP_LABEL = "Mika";
+    public static final String CLIP_LABEL = "Saux";
     public static final int CLIP_SET = 0;
     public static final int CLIP_UNREADABLE = 1;
     public static final long CMD_TIMEOUT_S = 10;
@@ -2126,7 +2126,7 @@ public final class ShellService extends IMikaShell.Stub {
                     this.savedClip = primaryClip;
                     this.clipSaved = true;
                 }
-                ClipData clipDataNewPlainText = ClipData.newPlainText("Mika", text);
+                ClipData clipDataNewPlainText = ClipData.newPlainText("Saux", text);
                 Intrinsics.checkNotNull(clipDataNewPlainText);
                 ShellClipOpsKt.suppressOverlay(this, clipDataNewPlainText);
                 ShellClipOpsKt.markSensitive(this, clipDataNewPlainText);

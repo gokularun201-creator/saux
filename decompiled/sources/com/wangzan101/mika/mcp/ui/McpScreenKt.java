@@ -3968,7 +3968,7 @@ public final class McpScreenKt {
 
     /* JADX INFO: Access modifiers changed from: private */
     public static final void copy(Context context, String str) {
-        ((ClipboardManager) context.getSystemService(ClipboardManager.class)).setPrimaryClip(ClipData.newPlainText("Mika", str));
+        ((ClipboardManager) context.getSystemService(ClipboardManager.class)).setPrimaryClip(ClipData.newPlainText("Saux", str));
         Toast.makeText(context, context.getString(R.string.mcp_copied), 0).show();
     }
 

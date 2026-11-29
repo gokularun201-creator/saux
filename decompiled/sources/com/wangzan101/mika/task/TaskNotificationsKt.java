@@ -224,7 +224,7 @@ public final class TaskNotificationsKt {
 
     public static final Notification preparingNotification(TaskService taskService) {
         Intrinsics.checkNotNullParameter(taskService, "<this>");
-        Notification notificationBuild = new Notification.Builder(taskService, TaskService.CHANNEL_PROGRESS).setSmallIcon(R.drawable.ic_notification).setContentTitle("Mika").setContentText(TaskService.INSTANCE.getPREPARING$app_release()).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(openApp$default(taskService, null, 1, null)).build();
+        Notification notificationBuild = new Notification.Builder(taskService, TaskService.CHANNEL_PROGRESS).setSmallIcon(R.drawable.ic_notification).setContentTitle("Saux").setContentText(TaskService.INSTANCE.getPREPARING$app_release()).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(openApp$default(taskService, null, 1, null)).build();
         Intrinsics.checkNotNullExpressionValue(notificationBuild, "build(...)");
         return notificationBuild;
     }
