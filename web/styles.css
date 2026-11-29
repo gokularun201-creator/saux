@@ -1,18 +1,18 @@
 :root {
-  --bg: #0b0f19;
-  --sidebar: #0f1523;
-  --surface: #131b2e;
-  --surface-2: #1e293b;
-  --auth-dialog: #181824;
-  --auth-divider: #29283c;
-  --auth-text: #e0ddf3;
+  --bg: #000000;
+  --sidebar: #080808;
+  --surface: #0f0f0f;
+  --surface-2: #1a1a1a;
+  --auth-dialog: #111111;
+  --auth-divider: #262626;
+  --auth-text: #f5f5f5;
   --auth-accent: #a99bff;
   --danger: #f87171;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --primary: #2563eb;
-  --border: rgba(56, 189, 248, 0.16);
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --accent: #e5e5e5;
+  --primary: #262626;
+  --border: #262626;
 }
 
 * {
@@ -37,11 +37,11 @@ a:hover {
 }
 
 code {
-  background: rgba(30, 41, 59, 0.9);
+  background: #1a1a1a;
   padding: 0.12rem 0.4rem;
   border-radius: 6px;
   font-size: 0.88em;
-  color: #93c5fd;
+  color: #e5e5e5;
 }
 
 .hidden {
@@ -55,7 +55,7 @@ code {
   align-items: center;
   justify-content: center;
   padding: 2rem 1.25rem;
-  background: radial-gradient(circle at top, rgba(37, 99, 235, 0.2), transparent 55%), var(--bg);
+  background: #000000;
 }
 
 .welcome-container {
