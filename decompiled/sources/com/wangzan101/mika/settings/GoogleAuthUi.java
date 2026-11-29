@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -113,7 +114,8 @@ public final class GoogleAuthUi {
     }
 
     /**
-     * Renders an aesthetic "Switch account" pill directly UNDER the "Get started as <Name>" button.
+     * Renders an enhanced, aesthetic "Switch account" bar directly UNDER "Get started as <Name>",
+     * and directly beneath it an understated "Log out" action with confirmation.
      * Only shown when logged in.
      */
     public static void updateSwitchAccountView(final Activity activity) {
@@ -143,47 +145,220 @@ public final class GoogleAuthUi {
             return;
         }
 
-        LinearLayout pill = new LinearLayout(activity);
-        pill.setId(SWITCH_VIEW_ID);
-        pill.setOrientation(LinearLayout.HORIZONTAL);
-        pill.setGravity(Gravity.CENTER);
-        pill.setPadding(36, 14, 36, 14);
-        pill.setClickable(true);
-        pill.setFocusable(true);
+        // Vertical container holding the Switch Account bar and Logout action
+        LinearLayout container = new LinearLayout(activity);
+        container.setId(SWITCH_VIEW_ID);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        GradientDrawable pillBg = new GradientDrawable();
-        pillBg.setShape(GradientDrawable.RECTANGLE);
-        pillBg.setCornerRadius(24.0f);
-        pillBg.setColor(Color.parseColor("#1E293B"));
-        pillBg.setStroke(2, Color.parseColor("#334155"));
-        pill.setBackground(pillBg);
+        // 1. Enhanced Switch Account Bar
+        LinearLayout switchBar = new LinearLayout(activity);
+        switchBar.setOrientation(LinearLayout.HORIZONTAL);
+        switchBar.setGravity(Gravity.CENTER);
+        switchBar.setPadding(48, 20, 48, 20);
+        switchBar.setClickable(true);
+        switchBar.setFocusable(true);
 
+        GradientDrawable barBg = new GradientDrawable();
+        barBg.setShape(GradientDrawable.RECTANGLE);
+        barBg.setCornerRadius(40.0f);
+        barBg.setColor(Color.parseColor("#1E293B"));
+        barBg.setStroke(2, Color.parseColor("#334155"));
+        switchBar.setBackground(barBg);
+
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        switchBar.setLayoutParams(barLp);
+
+        // Google standard "G" icon
+        try {
+            int iconRes = activity.getResources().getIdentifier("googleg_standard_color_18", "drawable", activity.getPackageName());
+            if (iconRes != 0) {
+                ImageView googleIcon = new ImageView(activity);
+                googleIcon.setImageResource(iconRes);
+                LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(44, 44);
+                iconLp.rightMargin = 18;
+                googleIcon.setLayoutParams(iconLp);
+                switchBar.addView(googleIcon);
+            }
+        } catch (Throwable t) {
+            // ignore
+        }
+
+        // Text label
         TextView switchTv = new TextView(activity);
         switchTv.setText("Switch account");
         switchTv.setTextColor(Color.parseColor("#38BDF8"));
-        switchTv.setTextSize(12.5f);
+        switchTv.setTextSize(13.5f);
         switchTv.setTypeface(null, Typeface.BOLD);
-        pill.addView(switchTv);
+        switchTv.setSingleLine(true);
+        LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        switchTv.setLayoutParams(textLp);
+        switchBar.addView(switchTv);
 
-        pill.setOnClickListener(new View.OnClickListener() {
+        // Subtle switch indicator
+        TextView switchSym = new TextView(activity);
+        switchSym.setText(" ⇄");
+        switchSym.setTextColor(Color.parseColor("#64748B"));
+        switchSym.setTextSize(13.5f);
+        switchSym.setSingleLine(true);
+        LinearLayout.LayoutParams symLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        symLp.leftMargin = 8;
+        switchSym.setLayoutParams(symLp);
+        switchBar.addView(switchSym);
+
+        switchBar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showAccountDialog(activity);
+                switchAccount(activity);
             }
         });
+        container.addView(switchBar);
 
+        // 2. Under Switch Account: Log Out action
+        TextView logoutTv = new TextView(activity);
+        logoutTv.setText("Log out");
+        logoutTv.setTextColor(Color.parseColor("#94A3B8"));
+        logoutTv.setTextSize(12.5f);
+        logoutTv.setGravity(Gravity.CENTER);
+        logoutTv.setPadding(36, 12, 36, 12);
+        logoutTv.setClickable(true);
+        logoutTv.setFocusable(true);
+        logoutTv.setSingleLine(true);
+
+        LinearLayout.LayoutParams logoutLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        logoutLp.topMargin = 12;
+        logoutTv.setLayoutParams(logoutLp);
+
+        logoutTv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLogoutConfirmDialog(activity);
+            }
+        });
+        container.addView(logoutTv);
+
+        // Place container centered at the bottom, above system gesture navigation bar
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
         lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        // Positioned in the 56dp gap directly below "Get started", above the navigation bar
-        lp.bottomMargin = 96;
-        pill.setLayoutParams(lp);
+        lp.bottomMargin = 115;
+        container.setLayoutParams(lp);
 
-        root.addView(pill);
-        root.bringChildToFront(pill);
-        pill.bringToFront();
+        root.addView(container);
+        root.bringChildToFront(container);
+        container.bringToFront();
+    }
+
+    /**
+     * Confirmation dialog when tapping "Log out" under the switch account bar.
+     */
+    public static void showLogoutConfirmDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+
+        SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String email = prefs.getString(KEY_USER_EMAIL, "");
+
+        final Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(52, 48, 52, 40);
+        layout.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        GradientDrawable dialogBg = new GradientDrawable();
+        dialogBg.setColor(Color.parseColor("#0F172A"));
+        dialogBg.setCornerRadius(32.0f);
+        dialogBg.setStroke(2, Color.parseColor("#334155"));
+        layout.setBackground(dialogBg);
+
+        // Title
+        TextView titleTv = new TextView(activity);
+        titleTv.setText("Log Out");
+        titleTv.setTextColor(Color.WHITE);
+        titleTv.setTextSize(18.0f);
+        titleTv.setTypeface(null, Typeface.BOLD);
+        titleTv.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleLp.bottomMargin = 16;
+        titleTv.setLayoutParams(titleLp);
+        layout.addView(titleTv);
+
+        // Message
+        TextView msgTv = new TextView(activity);
+        String displayMsg = (email != null && !email.isEmpty())
+                ? "Signed in as " + email + ".\nAre you sure you want to log out?"
+                : "Are you sure you want to log out?";
+        msgTv.setText(displayMsg);
+        msgTv.setTextColor(Color.parseColor("#94A3B8"));
+        msgTv.setTextSize(13.0f);
+        msgTv.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msgLp.bottomMargin = 36;
+        msgTv.setLayoutParams(msgLp);
+        layout.addView(msgTv);
+
+        // Confirm button
+        Button confirmBtn = new Button(activity);
+        confirmBtn.setText("Log Out");
+        confirmBtn.setTextColor(Color.WHITE);
+        confirmBtn.setTextSize(14.0f);
+        confirmBtn.setTypeface(null, Typeface.BOLD);
+        GradientDrawable confirmBg = new GradientDrawable();
+        confirmBg.setColor(Color.parseColor("#DC2626"));
+        confirmBg.setCornerRadius(20.0f);
+        confirmBtn.setBackground(confirmBg);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 115);
+        btnLp.bottomMargin = 14;
+        confirmBtn.setLayoutParams(btnLp);
+        confirmBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                signOut(activity);
+            }
+        });
+        layout.addView(confirmBtn);
+
+        // Cancel
+        TextView cancelTv = new TextView(activity);
+        cancelTv.setText("Cancel");
+        cancelTv.setTextColor(Color.parseColor("#64748B"));
+        cancelTv.setTextSize(13.0f);
+        cancelTv.setGravity(Gravity.CENTER);
+        cancelTv.setPadding(16, 16, 16, 16);
+        cancelTv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        layout.addView(cancelTv);
+
+        dialog.setContentView(layout);
+        dialog.show();
     }
 
     /**
@@ -339,20 +514,15 @@ public final class GoogleAuthUi {
 
     public static void switchAccount(final Activity activity) {
         try {
-            clearAccount(activity);
-            removeSwitchAccountView();
             final GoogleSignInClient client = getGoogleSignInClient(activity);
             client.signOut().addOnCompleteListener(activity, new OnCompleteListener<Void>() {
                 @Override
                 public void onComplete(Task<Void> task) {
-                    Toast.makeText(activity, "Choose a different Google account", Toast.LENGTH_SHORT).show();
                     Intent signInIntent = client.getSignInIntent();
                     activity.startActivityForResult(signInIntent, RC_SIGN_IN);
                 }
             });
         } catch (Throwable t) {
-            clearAccount(activity);
-            removeSwitchAccountView();
             launchGoogleSignIn(activity);
         }
     }
@@ -461,10 +631,16 @@ public final class GoogleAuthUi {
         } catch (ApiException e) {
             int statusCode = e.getStatusCode();
             if (statusCode == GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
-                // User cancelled or backed out without signing in
-                // Keep logged out state: do NOT skip auth, do NOT change button to "Get started"
-                // It remains "Continue with Google" so the user can tap it again
-                Toast.makeText(activity, "Sign-in cancelled. Tap 'Continue with Google' to try again.", Toast.LENGTH_SHORT).show();
+                // If user was already logged in and cancelled switching, keep current session intact
+                // If user was logged out, keep logged out state
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isLoggedIn()) {
+                            updateSwitchAccountView(activity);
+                        }
+                    }
+                });
             } else {
                 Toast.makeText(activity, "Google Sign-In failed (" + statusCode + "): " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
