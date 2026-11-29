@@ -10,3 +10,5 @@ tools/
 apk_smali/
 Saux*.apk
 *.idsig
+
+*.keystore

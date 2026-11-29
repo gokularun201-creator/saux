@@ -1000,7 +1000,7 @@
     <string name="chat_example_github_star">打开网页 https://github.com/wangzan101/mika，给这个项目点 star</string>
     <string name="chat_example_github_star_blurb">支持一下 Saux 开源项目</string>
     <string name="chat_example_github_star_title">给 GitHub 项目点 star</string>
-    <string name="chat_example_group_summary">帮我总结微信群聊，Mika内测体验群今天都聊了些啥</string>
+    <string name="chat_example_group_summary">帮我总结微信群聊，Saux内测体验群今天都聊了些啥</string>
     <string name="chat_example_group_summary_blurb">一句话看完内测群今天聊了啥</string>
     <string name="chat_example_group_summary_title">总结微信群聊</string>
     <string name="chat_example_pdf">把发来的 PDF 整理成一段摘要</string>

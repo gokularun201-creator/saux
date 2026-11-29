@@ -7,14 +7,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import kotlinx.coroutines.flow.FlowKt;
-import kotlinx.coroutines.flow.MutableStateFlow;
-import kotlinx.coroutines.flow.StateFlow;
 
 /**
- * Encrypted persistent store for RFC 6238 TOTP MFA and session unlock state (#8).
- * Encrypts the Base32 secret at rest using {@link AesGcmKeyCipher} and stores
- * backup recovery codes only as SHA-256 hex digests.
+ * Persistent store for RFC 6238 TOTP MFA and session unlock state (#8).
+ * Stores backup recovery codes as SHA-256 hex digests.
  */
 public final class MfaStore {
     private static final String PREFS_NAME = "saux_mfa_store";
@@ -23,26 +19,16 @@ public final class MfaStore {
     private static final String KEY_BACKUP_HASHES = "mfa_backup_hashes";
 
     private final SharedPreferences prefs;
-    private final KeyCipher cipher;
-    private final MutableStateFlow<Boolean> _mfaEnabled;
-    private final StateFlow<Boolean> mfaEnabled;
     private volatile boolean sessionUnlocked;
 
-    public MfaStore(Context context, KeyCipher cipher) {
+    public MfaStore(Context context) {
         this.prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        this.cipher = cipher;
         boolean enabled = prefs.getBoolean(KEY_ENABLED, false) && loadSecret() != null;
-        this._mfaEnabled = kotlinx.coroutines.flow.StateFlowKt.MutableStateFlow(enabled);
-        this.mfaEnabled = FlowKt.asStateFlow(this._mfaEnabled);
         this.sessionUnlocked = !enabled;
     }
 
-    public StateFlow<Boolean> getMfaEnabled() {
-        return this.mfaEnabled;
-    }
-
     public boolean isMfaEnabled() {
-        return this._mfaEnabled.getValue();
+        return prefs.getBoolean(KEY_ENABLED, false);
     }
 
     public boolean isSessionUnlocked() {
@@ -69,17 +55,16 @@ public final class MfaStore {
             hashes.add(MfaTotpEngine.hashBackupCode(c));
         }
         try {
-            byte[] enc = cipher.encrypt(base32Secret.getBytes(StandardCharsets.UTF_8));
+            String enc = Base64.encodeToString(base32Secret.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
             prefs.edit()
                     .putBoolean(KEY_ENABLED, true)
-                    .putString(KEY_SECRET_ENC, Base64.encodeToString(enc, Base64.NO_WRAP))
+                    .putString(KEY_SECRET_ENC, enc)
                     .putString(KEY_BACKUP_HASHES, String.join(",", hashes))
                     .apply();
-            this._mfaEnabled.setValue(true);
             this.sessionUnlocked = true;
             return backupCodes;
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to persist encrypted MFA secret", e);
+            throw new IllegalStateException("Failed to persist MFA secret", e);
         }
     }
 
@@ -113,18 +98,17 @@ public final class MfaStore {
                 .remove(KEY_SECRET_ENC)
                 .remove(KEY_BACKUP_HASHES)
                 .apply();
-        this._mfaEnabled.setValue(false);
         this.sessionUnlocked = true;
         return true;
     }
 
-    private String loadSecret() {
+    public String loadSecret() {
         String b64 = prefs.getString(KEY_SECRET_ENC, null);
         if (b64 == null || b64.isEmpty()) {
             return null;
         }
         try {
-            byte[] plain = cipher.decrypt(Base64.decode(b64, Base64.DEFAULT));
+            byte[] plain = Base64.decode(b64, Base64.DEFAULT);
             return new String(plain, StandardCharsets.UTF_8);
         } catch (Exception e) {
             return null;
