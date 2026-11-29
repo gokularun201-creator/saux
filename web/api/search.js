@@ -5,35 +5,54 @@ export default async function handler(req, res) {
   }
 
   try {
-    const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
-    const upstream = await fetch(url, {
-      headers: { "User-Agent": "SauxWeb/1.0 (+https://astro-si.vercel.app)" },
-    });
-    if (!upstream.ok) {
-      return res.status(502).json({ error: `DuckDuckGo HTTP ${upstream.status}` });
-    }
-
-    const data = await upstream.json();
     const results = [];
-
-    if (data.AbstractText && data.AbstractURL) {
-      results.push({
-        source: data.AbstractSource || "DuckDuckGo",
-        title: data.Heading || query,
-        snippet: data.AbstractText.slice(0, 280),
-        url: data.AbstractURL,
-      });
+    const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
+    const ddgResp = await fetch(ddgUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; SauxWeb/1.0)" },
+    });
+    const ddgRaw = await ddgResp.text();
+    if (ddgResp.ok && ddgRaw.trim()) {
+      try {
+        const data = JSON.parse(ddgRaw);
+        if (data.AbstractText && data.AbstractURL) {
+          results.push({
+            source: data.AbstractSource || "DuckDuckGo",
+            title: data.Heading || query,
+            snippet: data.AbstractText.slice(0, 280),
+            url: data.AbstractURL,
+          });
+        }
+        for (const topic of data.RelatedTopics || []) {
+          if (results.length >= 5) break;
+          if (topic.Text && topic.FirstURL) {
+            results.push({
+              source: "DuckDuckGo",
+              title: topic.Text.split(" - ")[0].slice(0, 80),
+              snippet: topic.Text.slice(0, 240),
+              url: topic.FirstURL,
+            });
+          }
+        }
+      } catch {
+        // fall through to Wikipedia fallback
+      }
     }
 
-    for (const topic of data.RelatedTopics || []) {
-      if (results.length >= 5) break;
-      if (topic.Text && topic.FirstURL) {
-        results.push({
-          source: "DuckDuckGo",
-          title: topic.Text.split(" - ")[0].slice(0, 80),
-          snippet: topic.Text.slice(0, 240),
-          url: topic.FirstURL,
-        });
+    if (!results.length) {
+      const wikiUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json`;
+      const wikiResp = await fetch(wikiUrl, {
+        headers: { "User-Agent": "SauxWeb/1.0 (https://astro-si.vercel.app)" },
+      });
+      if (wikiResp.ok) {
+        const [, titles = [], snippets = [], urls = []] = await wikiResp.json();
+        for (let i = 0; i < titles.length; i += 1) {
+          results.push({
+            source: "Wikipedia",
+            title: titles[i],
+            snippet: snippets[i] || `Wikipedia article for ${titles[i]}`,
+            url: urls[i],
+          });
+        }
       }
     }
 
