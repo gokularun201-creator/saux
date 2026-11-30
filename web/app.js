@@ -895,6 +895,7 @@
   const mcpTotalCount = document.getElementById("mcpTotalCount");
   let mcpCatalog = [];
   const enabledMcps = new Set(loadJson("atlas_web_enabled_mcps_v1", []));
+  const mcpSecrets = loadJson("atlas_web_mcp_secrets_v1", {});
 
   async function probeMcpServer(url, token = "", targetEl = mcpProbeResult) {
     targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${url}...</p></div></div>`;
@@ -934,11 +935,38 @@
       const isEnabled = enabledMcps.has(m.id);
       const body = document.createElement("div");
       body.className = "list-item-body";
+      const subline = m.endpoint || (m.command || []).join(" ") || m.officialSource;
       body.innerHTML = `
         <strong>${m.category} • ${m.transport} • auth:${m.auth}</strong>
         <p><b>${m.name}</b> — ${m.summary}</p>
-        <p style="color:var(--muted);font-size:0.8rem;">${m.endpoint || (m.command || []).join(" ") || m.officialSource}</p>
+        <p style="color:var(--muted);font-size:0.8rem;">${subline}</p>
       `;
+
+      if (m.fields && m.fields.length) {
+        const fieldsWrap = document.createElement("div");
+        fieldsWrap.style.marginTop = "0.45rem";
+        fieldsWrap.style.display = "flex";
+        fieldsWrap.style.gap = "0.4rem";
+        fieldsWrap.style.flexWrap = "wrap";
+        m.fields.forEach((f) => {
+          const inp = document.createElement("input");
+          inp.type = f.secret ? "password" : "text";
+          inp.placeholder = `${f.label} (${f.name})`;
+          inp.value = mcpSecrets[`${m.id}:${f.id}`] || "";
+          inp.style.padding = "0.35rem 0.55rem";
+          inp.style.borderRadius = "8px";
+          inp.style.border = "1px solid var(--border)";
+          inp.style.background = "var(--bg)";
+          inp.style.color = "var(--text)";
+          inp.style.fontSize = "0.8rem";
+          inp.addEventListener("input", () => {
+            mcpSecrets[`${m.id}:${f.id}`] = inp.value;
+            saveJson("atlas_web_mcp_secrets_v1", mcpSecrets);
+          });
+          fieldsWrap.appendChild(inp);
+        });
+        body.appendChild(fieldsWrap);
+      }
 
       const actions = document.createElement("div");
       actions.style.display = "flex";
@@ -951,10 +979,29 @@
         probeBtn.className = "btn-small";
         probeBtn.textContent = "Probe";
         probeBtn.addEventListener("click", () => {
+          const firstField = m.fields?.[0];
+          const fieldVal = firstField ? (mcpSecrets[`${m.id}:${firstField.id}`] || "").trim() : "";
+          const token = fieldVal || mcpTokenInput?.value.trim() || "";
           mcpUrlInput.value = m.endpoint;
-          probeMcpServer(m.endpoint, mcpTokenInput?.value.trim() || "");
+          probeMcpServer(m.endpoint, token);
         });
         actions.appendChild(probeBtn);
+      } else if (m.command && m.command.length) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-small";
+        copyBtn.textContent = "Copy Cmd";
+        copyBtn.addEventListener("click", async () => {
+          const cmd = `npx -y ${m.command.join(" ")}`;
+          try {
+            await navigator.clipboard.writeText(cmd);
+            copyBtn.textContent = "Copied ✓";
+            setTimeout(() => { copyBtn.textContent = "Copy Cmd"; }, 1500);
+          } catch {
+            alert(cmd);
+          }
+        });
+        actions.appendChild(copyBtn);
       }
 
       const toggleBtn = document.createElement("button");
