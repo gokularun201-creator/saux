@@ -366,68 +366,170 @@
       : `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
   }
 
+  function extractTurnText(contentJson) {
+    if (!contentJson) return "";
+    if (typeof contentJson === "string") return contentJson;
+    if (typeof contentJson.text === "string") return contentJson.text;
+    if (typeof contentJson.content === "string") return contentJson.content;
+    if (Array.isArray(contentJson.parts)) {
+      return contentJson.parts.map((p) => p?.text || "").filter(Boolean).join("\n");
+    }
+    return JSON.stringify(contentJson);
+  }
+
+  function updateSyncStatusBadge(pendingCount = 0) {
+    if (!state.user) {
+      syncBadge.textContent = "Local";
+      return;
+    }
+    syncBadge.textContent = pendingCount > 0 ? `Pending (${pendingCount})` : "Synced";
+  }
+
+  function enqueueSyncOp(op) {
+    const q = loadJson("atlas_web_sync_queue_v1", []);
+    q.push({ ...op, queued_at: Date.now() });
+    saveJson("atlas_web_sync_queue_v1", q);
+    updateSyncStatusBadge(q.length);
+  }
+
+  async function flushSyncQueue() {
+    if (!supabaseClient || !state.user) return;
+    const q = loadJson("atlas_web_sync_queue_v1", []);
+    if (!q.length) {
+      updateSyncStatusBadge(0);
+      return;
+    }
+    const remaining = [];
+    for (let i = 0; i < q.length; i += 1) {
+      const item = q[i];
+      let err = null;
+      if (item.op === "delete") {
+        const res = await supabaseClient.from(item.table).delete().eq("id", item.recordId);
+        err = res.error;
+      } else {
+        const res = await supabaseClient.from(item.table).upsert(item.payload);
+        err = res.error;
+      }
+      if (err) {
+        remaining.push(...q.slice(i));
+        break;
+      }
+    }
+    saveJson("atlas_web_sync_queue_v1", remaining);
+    updateSyncStatusBadge(remaining.length);
+  }
+
+  async function syncUserProfile() {
+    if (!supabaseClient || !state.user) return;
+    await supabaseClient.from("user_profiles").upsert({
+      id: state.user.id,
+      email: state.user.email || "",
+      updated_at: new Date().toISOString(),
+    });
+  }
+
   async function syncFromSupabase() {
     if (!supabaseClient || !state.user) return;
-    const { data: convs } = await supabaseClient
+    await syncUserProfile();
+    await flushSyncQueue();
+
+    const { data: convs, error: convErr } = await supabaseClient
       .from("conversations")
-      .select("id, title, updated_at")
+      .select("id, title, pinned_at, archived_at, updated_at")
+      .is("archived_at", null)
       .order("updated_at", { ascending: false })
       .limit(40);
-    if (convs && convs.length) {
-      const hydrated = [];
+
+    if (!convErr && Array.isArray(convs)) {
+      const cloudMap = new Map();
       for (const c of convs) {
         const { data: turns } = await supabaseClient
           .from("conversation_turns")
           .select("id, turn_index, role, content_json")
           .eq("conversation_id", c.id)
           .order("turn_index", { ascending: true });
-        hydrated.push({
+        cloudMap.set(c.id, {
           id: c.id,
           title: c.title || "Atlas Chat",
+          pinned_at: c.pinned_at ?? null,
+          archived_at: c.archived_at ?? null,
           messages: (turns || []).map((t) => ({
             id: t.id,
             role: t.role,
-            content: t.content_json?.text || JSON.stringify(t.content_json || {}),
+            content: extractTurnText(t.content_json),
           })),
         });
       }
-      state.conversations = hydrated;
-      if (!state.activeConvId && hydrated.length) state.activeConvId = hydrated[0].id;
+
+      // Preserve & push any local-only conversations created before sign-in
+      for (const localConv of state.conversations) {
+        if (!cloudMap.has(localConv.id)) {
+          cloudMap.set(localConv.id, localConv);
+          await persistConversationToSupabase(localConv);
+        }
+      }
+
+      const merged = Array.from(cloudMap.values()).sort((a, b) => (b.pinned_at || 0) - (a.pinned_at || 0));
+      state.conversations = merged;
+      if (!state.activeConvId && merged.length) state.activeConvId = merged[0].id;
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderConversations();
       renderMessages();
     }
 
-    const { data: mems } = await supabaseClient
+    const { data: mems, error: memErr } = await supabaseClient
       .from("memories")
       .select("id, kind, text, updated_at")
       .order("updated_at", { ascending: false });
-    if (mems) {
-      state.memories = mems;
+
+    if (!memErr && Array.isArray(mems)) {
+      const memMap = new Map(mems.map((m) => [m.id, m]));
+      for (const localMem of state.memories) {
+        if (!memMap.has(localMem.id)) {
+          memMap.set(localMem.id, localMem);
+          await supabaseClient.from("memories").upsert({
+            id: localMem.id,
+            user_id: state.user.id,
+            kind: localMem.kind,
+            text: localMem.text,
+            updated_at: localMem.updated_at || new Date().toISOString(),
+          });
+        }
+      }
+      state.memories = Array.from(memMap.values());
       saveJson(STORAGE_KEYS.memories, state.memories);
       renderMemories();
     }
+    updateSyncStatusBadge(loadJson("atlas_web_sync_queue_v1", []).length);
   }
 
   async function persistConversationToSupabase(conv) {
     if (!supabaseClient || !state.user) return;
-    await supabaseClient.from("conversations").upsert({
+    const convPayload = {
       id: conv.id,
       user_id: state.user.id,
       title: (conv.title || "Atlas Chat").slice(0, 50),
+      pinned_at: conv.pinned_at ?? null,
+      archived_at: conv.archived_at ?? null,
       updated_at: new Date().toISOString(),
-    });
+    };
+    const { error: convErr } = await supabaseClient.from("conversations").upsert(convPayload);
+    if (convErr) {
+      enqueueSyncOp({ op: "upsert", table: "conversations", recordId: conv.id, payload: convPayload });
+    }
     if (conv.messages.length) {
-      await supabaseClient.from("conversation_turns").upsert(
-        conv.messages.map((m, idx) => ({
-          id: m.id,
-          conversation_id: conv.id,
-          user_id: state.user.id,
-          turn_index: idx,
-          role: m.role,
-          content_json: { text: m.content },
-        }))
-      );
+      const turnRows = conv.messages.map((m, idx) => ({
+        id: m.id,
+        conversation_id: conv.id,
+        user_id: state.user.id,
+        turn_index: idx,
+        role: m.role,
+        content_json: { text: m.content },
+      }));
+      const { error: turnErr } = await supabaseClient.from("conversation_turns").upsert(turnRows);
+      if (turnErr) {
+        enqueueSyncOp({ op: "upsert", table: "conversation_turns", recordId: conv.id, payload: turnRows });
+      }
     }
   }
 
@@ -438,7 +540,8 @@
     renderConversations();
     renderMessages();
     if (supabaseClient && state.user) {
-      await supabaseClient.from("conversations").delete().eq("id", convId);
+      const { error } = await supabaseClient.from("conversations").delete().eq("id", convId);
+      if (error) enqueueSyncOp({ op: "delete", table: "conversations", recordId: convId });
     }
   }
 
@@ -447,7 +550,8 @@
     saveJson(STORAGE_KEYS.memories, state.memories);
     renderMemories();
     if (supabaseClient && state.user) {
-      await supabaseClient.from("memories").delete().eq("id", memId);
+      const { error } = await supabaseClient.from("memories").delete().eq("id", memId);
+      if (error) enqueueSyncOp({ op: "delete", table: "memories", recordId: memId });
     }
   }
 
@@ -741,13 +845,16 @@
     const url = mcpUrlInput.value.trim();
     mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${url}...</p></div></div>`;
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch("/api/mcp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "AtlasWeb", version: "1.0" } } }),
+        body: JSON.stringify({ url }),
       });
-      const txt = await resp.text();
-      mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${resp.status}</strong><p>${txt.slice(0, 400)}</p></div></div>`;
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || `HTTP ${resp.status}`);
+      }
+      mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${data.status}</strong><p>${(data.body || "").slice(0, 400)}</p></div></div>`;
     } catch (err) {
       mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>Probe Error</strong><p>${err.message}</p></div></div>`;
     }
