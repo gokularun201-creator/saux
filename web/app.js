@@ -4,7 +4,7 @@
 
   const PROVIDER_PRESETS = {
     openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-    groq: { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+    groq: { baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-20b" },
     openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-4o-mini" },
     custom: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
   };
