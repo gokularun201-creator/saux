@@ -474,7 +474,20 @@
       body: JSON.stringify({ model: state.settings.model, messages }),
     });
     if (!resp.ok) {
-      throw new Error(`Provider HTTP ${resp.status}: ${(await resp.text()).slice(0, 260)}`);
+      const rawErr = await resp.text();
+      let errMsg = rawErr;
+      let errCode = "";
+      try {
+        const parsed = JSON.parse(rawErr);
+        errMsg = parsed?.error?.message || rawErr;
+        errCode = parsed?.error?.code || parsed?.error?.type || "";
+      } catch {
+        // keep plain text error
+      }
+      if (resp.status === 429 && /insufficient_quota|credit/i.test(`${errCode} ${errMsg}`)) {
+        throw new Error(`No API credits remaining (HTTP 429). Add billing credits to this provider or switch to a free Groq / OpenRouter key in Model Setup. (${errMsg})`);
+      }
+      throw new Error(`Provider HTTP ${resp.status}: ${errMsg}`);
     }
     const data = await resp.json();
     return data.choices?.[0]?.message?.content || "(Empty response)";
