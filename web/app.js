@@ -438,7 +438,15 @@
           downloadPdfFile(conv.title || "Atlas Document", msg.content);
         });
 
-        actions.append(copyBtn, editDocBtn, pdfBtn);
+        const htmlBtn = document.createElement("button");
+        htmlBtn.type = "button";
+        htmlBtn.className = "btn-small";
+        htmlBtn.textContent = "🌐 Download HTML";
+        htmlBtn.addEventListener("click", () => {
+          downloadHtmlFile(conv.title || "Atlas Website", msg.content);
+        });
+
+        actions.append(copyBtn, editDocBtn, pdfBtn, htmlBtn);
       }
 
       row.append(bubble, actions);
@@ -1454,6 +1462,9 @@
   const docTitleInput = document.getElementById("docTitleInput");
   const docEditorInput = document.getElementById("docEditorInput");
   const docDownloadPdfBtn = document.getElementById("docDownloadPdfBtn");
+  const docDownloadHtmlBtn = document.getElementById("docDownloadHtmlBtn");
+  const docPreviewHtmlBtn = document.getElementById("docPreviewHtmlBtn");
+  const htmlPreviewFrame = document.getElementById("htmlPreviewFrame");
   const docDownloadTxtBtn = document.getElementById("docDownloadTxtBtn");
   const docSaveWorkspaceBtn = document.getElementById("docSaveWorkspaceBtn");
   const docAiImproveBtn = document.getElementById("docAiImproveBtn");
@@ -1759,8 +1770,70 @@
     openDocumentInEditor(conv?.title || "Atlas Document", lastAssistant?.content || docEditorInput?.value || "");
   });
 
+  function buildHtmlWebsiteFile(title, rawContent) {
+    const text = String(rawContent || "").trim();
+    const fencedHtml = text.match(/```html\s*\n([\s\S]*?)```/i);
+    if (fencedHtml && fencedHtml[1]) {
+      return fencedHtml[1].trim();
+    }
+    if (/^<!doctype\s+html>|^<html[\s>]/i.test(text)) {
+      return text;
+    }
+    const safeTitle = escapeHtml(title || "Atlas Website");
+    const renderedBody = renderSafeMarkdown(text);
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <style>
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0a0a0c; color: #f4f4f5; line-height: 1.65; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    header { border-bottom: 1px solid #27272a; padding-bottom: 1rem; margin-bottom: 1.75rem; }
+    h1 { margin: 0; font-size: 2rem; }
+    h2, h3 { color: #e4e4e7; margin-top: 1.5rem; }
+    a { color: #38bdf8; }
+    pre, code { background: #18181b; border: 1px solid #27272a; border-radius: 8px; }
+    pre { padding: 0.9rem; overflow-x: auto; }
+    code { padding: 0.15rem 0.35rem; }
+    .code-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: #a1a1aa; padding: 0.35rem 0.75rem; background: #18181b; }
+    .code-copy-btn { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><h1>${safeTitle}</h1></header>
+    ${renderedBody}
+  </main>
+</body>
+</html>`;
+  }
+
+  function downloadHtmlFile(title, bodyText) {
+    const html = buildHtmlWebsiteFile(title, bodyText);
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const filename = `${(title || "atlas-website").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48)}.html`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   docDownloadPdfBtn?.addEventListener("click", () => {
     downloadPdfFile(docTitleInput?.value || "Atlas Document", docEditorInput?.value || "");
+  });
+
+  docDownloadHtmlBtn?.addEventListener("click", () => {
+    downloadHtmlFile(docTitleInput?.value || "Atlas Website", docEditorInput?.value || "");
+  });
+
+  docPreviewHtmlBtn?.addEventListener("click", () => {
+    if (!htmlPreviewFrame) return;
+    const html = buildHtmlWebsiteFile(docTitleInput?.value || "Atlas Website", docEditorInput?.value || "");
+    htmlPreviewFrame.srcdoc = html;
+    htmlPreviewFrame.classList.remove("hidden");
   });
 
   docDownloadTxtBtn?.addEventListener("click", () => {
