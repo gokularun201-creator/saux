@@ -305,13 +305,14 @@
           <form id="settingsForm" class="settings-form">
             <label>
               API Key
-              <input id="apiKeyInput" type="password" placeholder="Paste sk-... / gsk_... / sk-or-... (auto-fills below)" />
+              <input id="apiKeyInput" type="password" placeholder="Paste sk-... / gsk_... / sk-or-... / AIza... (auto-fills below)" />
               <small id="apiKeyStatus" style="color:var(--muted);"></small>
             </label>
             <label>
               Provider Preset
               <select id="providerSelect">
                 <option value="openai">OpenAI (api.openai.com/v1)</option>
+                <option value="gemini">Google Gemini (generativelanguage.googleapis.com)</option>
                 <option value="groq">Groq (api.groq.com/openai/v1)</option>
                 <option value="openrouter">OpenRouter (openrouter.ai/api/v1)</option>
                 <option value="custom">Custom OpenAI-Compatible Endpoint</option>

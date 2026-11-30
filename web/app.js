@@ -4,6 +4,7 @@
 
   const PROVIDER_PRESETS = {
     openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+    gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
     groq: { baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-20b" },
     openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-4o-mini" },
     custom: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
@@ -755,6 +756,7 @@
   function detectProviderFromKey(key) {
     const k = String(key || "").trim();
     if (!k) return null;
+    if (k.startsWith("AIza")) return "gemini";
     if (k.startsWith("gsk_")) return "groq";
     if (k.startsWith("sk-or-")) return "openrouter";
     if (k.startsWith("sk-")) return "openai";
