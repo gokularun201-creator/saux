@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlas — Personal AI Assistant</title>
   <meta name="description" content="Atlas — Your personal AI assistant. Chat, Memory, Skills, Tasks, Calls, Web Search, Files, and MCP with Supabase Cloud Sync." />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230B0F19'/%3E%3Ccircle cx='54' cy='54' r='40' fill='%231E293B'/%3E%3Ccircle cx='54' cy='54' r='28' fill='none' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath fill='%232563EB' d='M66,38 C66,38 42,34 42,46 C42,56 66,54 66,64 C66,74 42,70 42,70 L42,65 C42,65 60,68 60,62 C60,54 36,56 36,44 C36,32 66,32 66,32 Z'/%3E%3Cpath fill='%2338BDF8' d='M66,38 L66,33 C66,33 46,33 42,44 C44,38 56,38 66,38 Z'/%3E%3Cpath fill='%2360A5FA' d='M70,32 L72,36 L76,38 L72,40 L70,44 L68,40 L64,38 L68,36 Z'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -180,6 +180,7 @@
                 </label>
                 <button id="webSearchToggle" class="tool-chip" type="button" aria-pressed="false">🌐 Web Search</button>
                 <button id="voiceInputBtn" class="tool-chip" type="button">🎙️ Voice</button>
+                <button id="openPdfStudioBtn" class="tool-chip" type="button">📄 PDF Editor</button>
               </div>
               <button id="sendBtn" class="btn-send" type="submit">Send</button>
             </div>
@@ -267,8 +268,24 @@
       <section id="view-files" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>Work with Files</h2>
-            <p>Inspect, organize, and download text, JSON, CSV, or code files in Atlas.</p>
+            <h2>Work with Files &amp; Editable PDF Studio</h2>
+            <p>Create, edit, refine with AI, and export real <code>.pdf</code> or text documents.</p>
+          </div>
+          <div class="settings-form" style="margin-bottom:0.5rem;">
+            <label>
+              Document Title
+              <input id="docTitleInput" type="text" placeholder="Atlas Document" value="Atlas Document" />
+            </label>
+            <label>
+              Editable Document Content
+              <textarea id="docEditorInput" rows="10" placeholder="Write or paste content here, or click 'Edit Document' on any AI reply..."></textarea>
+            </label>
+            <div class="settings-actions">
+              <button id="docDownloadPdfBtn" class="btn-primary" type="button">📄 Download PDF</button>
+              <button id="docDownloadTxtBtn" class="btn-secondary" type="button">Download .txt</button>
+              <button id="docSaveWorkspaceBtn" class="btn-secondary" type="button">Save to Files</button>
+              <button id="docAiImproveBtn" class="btn-secondary" type="button">✨ AI Improve</button>
+            </div>
           </div>
           <div class="inline-form">
             <label class="btn-primary" style="cursor:pointer;">
@@ -383,6 +400,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

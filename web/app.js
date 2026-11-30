@@ -421,7 +421,24 @@
             // ignore
           }
         });
-        actions.appendChild(copyBtn);
+
+        const editDocBtn = document.createElement("button");
+        editDocBtn.type = "button";
+        editDocBtn.className = "btn-small";
+        editDocBtn.textContent = "✏️ Edit Document";
+        editDocBtn.addEventListener("click", () => {
+          openDocumentInEditor(conv.title || "Atlas Document", msg.content);
+        });
+
+        const pdfBtn = document.createElement("button");
+        pdfBtn.type = "button";
+        pdfBtn.className = "btn-small";
+        pdfBtn.textContent = "📄 Download PDF";
+        pdfBtn.addEventListener("click", () => {
+          downloadPdfFile(conv.title || "Atlas Document", msg.content);
+        });
+
+        actions.append(copyBtn, editDocBtn, pdfBtn);
       }
 
       row.append(bubble, actions);
@@ -1431,6 +1448,174 @@
       });
     }
   }
+
+  // Editable Document & Real PDF Generator
+  const openPdfStudioBtn = document.getElementById("openPdfStudioBtn");
+  const docTitleInput = document.getElementById("docTitleInput");
+  const docEditorInput = document.getElementById("docEditorInput");
+  const docDownloadPdfBtn = document.getElementById("docDownloadPdfBtn");
+  const docDownloadTxtBtn = document.getElementById("docDownloadTxtBtn");
+  const docSaveWorkspaceBtn = document.getElementById("docSaveWorkspaceBtn");
+  const docAiImproveBtn = document.getElementById("docAiImproveBtn");
+
+  function cleanTextForPdf(raw) {
+    return String(raw || "")
+      .replace(/```[a-zA-Z0-9_-]*\n?/g, "")
+      .replace(/```/g, "")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/\*\*\*([^*]+)\*\*\*/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/[^\x20-\x7E\r\n]/g, " ");
+  }
+
+  function escapePdfStr(s) {
+    return String(s || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+
+  function wrapLines(text, maxChars = 84) {
+    const out = [];
+    for (const para of cleanTextForPdf(text).split(/\r?\n/)) {
+      if (!para.trim()) {
+        out.push("");
+        continue;
+      }
+      const words = para.split(/\s+/);
+      let line = "";
+      for (const w of words) {
+        if ((line + " " + w).trim().length > maxChars) {
+          if (line) out.push(line);
+          line = w;
+        } else {
+          line = line ? `${line} ${w}` : w;
+        }
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+
+  function buildPdfBlob(title, bodyText) {
+    const safeTitle = cleanTextForPdf(title || "Atlas Document").trim() || "Atlas Document";
+    const allLines = wrapLines(bodyText || "", 84);
+    const linesPerPage = 44;
+    const pages = [];
+    for (let i = 0; i < Math.max(1, allLines.length); i += linesPerPage) {
+      pages.push(allLines.slice(i, i + linesPerPage));
+    }
+
+    const objects = [];
+    const addObj = (body) => {
+      objects.push(body);
+      return objects.length;
+    };
+
+    const catalogId = addObj(""); // placeholder 1
+    const pagesId = addObj(""); // placeholder 2
+    const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+
+    const pageIds = [];
+    pages.forEach((pageLines, pageIdx) => {
+      const cmds = ["BT"];
+      let y = 760;
+      if (pageIdx === 0) {
+        cmds.push(`/F2 16 Tf 50 ${y} Td (${escapePdfStr(safeTitle.slice(0, 72))}) Tj`);
+        y -= 28;
+        cmds.push(`/F1 11 Tf 0 -28 Td`);
+      } else {
+        cmds.push(`/F1 11 Tf 50 ${y} Td`);
+      }
+      for (const line of pageLines) {
+        cmds.push(`(${escapePdfStr(line)}) Tj 0 -15 Td`);
+      }
+      cmds.push("ET");
+      const streamStr = cmds.join("\n");
+      const contentId = addObj(`<< /Length ${streamStr.length} >>\nstream\n${streamStr}\nendstream`);
+      const pageId = addObj(
+        `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`
+      );
+      pageIds.push(pageId);
+    });
+
+    objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+    objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    objects.forEach((objBody, idx) => {
+      offsets.push(pdf.length);
+      pdf += `${idx + 1} 0 obj\n${objBody}\nendobj\n`;
+    });
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objects.length; i += 1) {
+      pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+    return new Blob([pdf], { type: "application/pdf" });
+  }
+
+  function downloadPdfFile(title, bodyText) {
+    const blob = buildPdfBlob(title, bodyText);
+    const filename = `${(title || "atlas-document").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48)}.pdf`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function openDocumentInEditor(title, content) {
+    if (docTitleInput) docTitleInput.value = title || "Atlas Document";
+    if (docEditorInput) docEditorInput.value = content || "";
+    switchView("files");
+  }
+
+  openPdfStudioBtn?.addEventListener("click", () => {
+    const conv = getActiveConversation();
+    const lastAssistant = conv ? [...conv.messages].reverse().find((m) => m.role === "assistant") : null;
+    openDocumentInEditor(conv?.title || "Atlas Document", lastAssistant?.content || docEditorInput?.value || "");
+  });
+
+  docDownloadPdfBtn?.addEventListener("click", () => {
+    downloadPdfFile(docTitleInput?.value || "Atlas Document", docEditorInput?.value || "");
+  });
+
+  docDownloadTxtBtn?.addEventListener("click", () => {
+    const content = docEditorInput?.value || "";
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(docTitleInput?.value || "atlas-document").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48)}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  docSaveWorkspaceBtn?.addEventListener("click", () => {
+    const name = `${(docTitleInput?.value || "Atlas Document").trim()}.txt`;
+    const content = docEditorInput?.value || "";
+    state.files.unshift({ name, size: content.length, preview: content });
+    renderFiles();
+  });
+
+  docAiImproveBtn?.addEventListener("click", async () => {
+    const content = docEditorInput?.value.trim();
+    if (!content) return alert("Enter or paste document content first.");
+    docAiImproveBtn.disabled = true;
+    docAiImproveBtn.textContent = "Improving...";
+    try {
+      const improved = await callModel([
+        { role: "system", content: `${state.settings.systemPrompt}\n\nImprove, structure, and polish the following document clearly.` },
+        { role: "user", content: content.slice(0, 12000) },
+      ]);
+      docEditorInput.value = improved;
+    } catch (err) {
+      alert(`AI improve error: ${err.message}`);
+    } finally {
+      docAiImproveBtn.disabled = false;
+      docAiImproveBtn.textContent = "✨ AI Improve";
+    }
+  });
 
   init();
 
