@@ -739,6 +739,59 @@
     }
   });
 
+  function detectProviderFromKey(key) {
+    const k = String(key || "").trim();
+    if (!k) return null;
+    if (k.startsWith("gsk_")) return "groq";
+    if (k.startsWith("sk-or-")) return "openrouter";
+    if (k.startsWith("sk-")) return "openai";
+    return null;
+  }
+
+  async function refreshModelSuggestions(baseUrl, apiKey) {
+    const datalist = document.getElementById("modelSuggestions");
+    if (!datalist || !baseUrl || !apiKey) return;
+    try {
+      const resp = await fetch(`${baseUrl.replace(/\/+$/, "")}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const ids = (data.data || []).map((m) => m.id).filter(Boolean);
+      if (!ids.length) return;
+      datalist.innerHTML = ids.slice(0, 40).map((id) => `<option value="${id}"></option>`).join("");
+      if (!ids.includes(modelInput.value.trim())) {
+        const preferred = ids.find((id) => !/whisper|guard|orpheus/i.test(id)) || ids[0];
+        modelInput.value = preferred;
+      }
+    } catch {
+      // ignore optional model fetch errors
+    }
+  }
+
+  let keyLookupTimer = null;
+  apiKeyInput.addEventListener("input", () => {
+    const key = apiKeyInput.value.trim();
+    const statusEl = document.getElementById("apiKeyStatus");
+    const detected = detectProviderFromKey(key);
+    if (detected && PROVIDER_PRESETS[detected]) {
+      providerSelect.value = detected;
+      baseUrlInput.value = PROVIDER_PRESETS[detected].baseUrl;
+      modelInput.value = PROVIDER_PRESETS[detected].model;
+      if (statusEl) {
+        statusEl.textContent = `Auto-detected: ${detected} (you can still change Provider, Base URL, or Model below)`;
+      }
+    } else if (statusEl) {
+      statusEl.textContent = key ? "Custom key entered — select or edit Provider, Base URL, and Model below." : "";
+    }
+    clearTimeout(keyLookupTimer);
+    if (key.length > 12) {
+      keyLookupTimer = setTimeout(() => {
+        refreshModelSuggestions(baseUrlInput.value.trim(), key);
+      }, 350);
+    }
+  });
+
   providerSelect.addEventListener("change", () => {
     const preset = PROVIDER_PRESETS[providerSelect.value];
     if (preset) {

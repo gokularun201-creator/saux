@@ -304,6 +304,11 @@
           </div>
           <form id="settingsForm" class="settings-form">
             <label>
+              API Key
+              <input id="apiKeyInput" type="password" placeholder="Paste sk-... / gsk_... / sk-or-... (auto-fills below)" />
+              <small id="apiKeyStatus" style="color:var(--muted);"></small>
+            </label>
+            <label>
               Provider Preset
               <select id="providerSelect">
                 <option value="openai">OpenAI (api.openai.com/v1)</option>
@@ -318,11 +323,8 @@
             </label>
             <label>
               Model Name
-              <input id="modelInput" type="text" required />
-            </label>
-            <label>
-              API Key
-              <input id="apiKeyInput" type="password" placeholder="sk-... / gsk_... / sk-or-..." />
+              <input id="modelInput" type="text" list="modelSuggestions" required />
+              <datalist id="modelSuggestions"></datalist>
             </label>
             <label>
               Persona / System Prompt
