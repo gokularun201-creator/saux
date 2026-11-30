@@ -890,12 +890,60 @@
 
   const mcpTokenInput = document.getElementById("mcpTokenInput");
   const mcpSearchInput = document.getElementById("mcpSearchInput");
-  const mcpCategoryFilter = document.getElementById("mcpCategoryFilter");
+  const mcpCategoryChips = document.getElementById("mcpCategoryChips");
   const mcpCatalogList = document.getElementById("mcpCatalogList");
   const mcpTotalCount = document.getElementById("mcpTotalCount");
   let mcpCatalog = [];
+  let mcpLogos = {};
+  let activeMcpCategory = "all";
   const enabledMcps = new Set(loadJson("atlas_web_enabled_mcps_v1", []));
   const mcpSecrets = loadJson("atlas_web_mcp_secrets_v1", {});
+
+  function createMcpIconElement(preset) {
+    const tile = document.createElement("div");
+    tile.className = "mcp-icon-tile";
+    const logo = mcpLogos[preset.id];
+    if (logo && Array.isArray(logo.paths) && logo.paths.length) {
+      const color = `#${logo.color || "e5e5e5"}`;
+      tile.style.background = logo.tile ? `#${logo.tile}` : "rgba(255,255,255,0.06)";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("width", "22");
+      svg.setAttribute("height", "22");
+      svg.setAttribute("aria-hidden", "true");
+      logo.paths.forEach((d) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", color);
+        svg.appendChild(path);
+      });
+      tile.appendChild(svg);
+    } else {
+      tile.style.background = "rgba(255,255,255,0.06)";
+      tile.textContent = preset.name.slice(0, 2).toUpperCase();
+      tile.style.fontSize = "0.78rem";
+      tile.style.fontWeight = "700";
+    }
+    return tile;
+  }
+
+  function renderMcpCategoryChips() {
+    if (!mcpCategoryChips) return;
+    const cats = ["all", ...Array.from(new Set(mcpCatalog.map((m) => m.category))).sort()];
+    mcpCategoryChips.innerHTML = "";
+    cats.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mcp-chip${activeMcpCategory === cat ? " active" : ""}`;
+      btn.textContent = cat === "all" ? `All (${mcpCatalog.length})` : cat;
+      btn.addEventListener("click", () => {
+        activeMcpCategory = cat;
+        renderMcpCategoryChips();
+        renderMcpCatalog();
+      });
+      mcpCategoryChips.appendChild(btn);
+    });
+  }
 
   async function probeMcpServer(url, token = "", targetEl = mcpProbeResult) {
     targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${url}...</p></div></div>`;
@@ -917,9 +965,8 @@
   function renderMcpCatalog() {
     if (!mcpCatalogList) return;
     const q = (mcpSearchInput?.value || "").trim().toLowerCase();
-    const cat = mcpCategoryFilter?.value || "all";
     const filtered = mcpCatalog.filter((m) => {
-      if (cat !== "all" && m.category !== cat) return false;
+      if (activeMcpCategory !== "all" && m.category !== activeMcpCategory) return false;
       if (!q) return true;
       return `${m.name} ${m.id} ${m.category} ${m.summary} ${m.endpoint}`.toLowerCase().includes(q);
     });
@@ -933,6 +980,7 @@
       const item = document.createElement("div");
       item.className = "list-item";
       const isEnabled = enabledMcps.has(m.id);
+      const iconTile = createMcpIconElement(m);
       const body = document.createElement("div");
       body.className = "list-item-body";
       const subline = m.endpoint || (m.command || []).join(" ") || m.officialSource;
@@ -1016,20 +1064,24 @@
       });
       actions.appendChild(toggleBtn);
 
-      item.append(body, actions);
+      item.append(iconTile, body, actions);
       mcpCatalogList.appendChild(item);
     });
   }
 
   async function loadMcpCatalog() {
     try {
-      const resp = await fetch("/mcp-catalog.json");
-      if (!resp.ok) return;
-      mcpCatalog = await resp.json();
-      if (mcpCategoryFilter) {
-        const cats = Array.from(new Set(mcpCatalog.map((m) => m.category))).sort();
-        mcpCategoryFilter.innerHTML = `<option value="all">All Categories (${mcpCatalog.length})</option>` + cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      const [catResp, logosResp] = await Promise.all([
+        fetch("/mcp-catalog.json"),
+        fetch("/mcp-logos.json").catch(() => null),
+      ]);
+      if (logosResp && logosResp.ok) {
+        const logoJson = await logosResp.json();
+        mcpLogos = logoJson?.logos || {};
       }
+      if (!catResp.ok) return;
+      mcpCatalog = await catResp.json();
+      renderMcpCategoryChips();
       renderMcpCatalog();
     } catch {
       // ignore
@@ -1037,7 +1089,6 @@
   }
 
   mcpSearchInput?.addEventListener("input", renderMcpCatalog);
-  mcpCategoryFilter?.addEventListener("change", renderMcpCatalog);
 
   mcpForm.addEventListener("submit", async (e) => {
     e.preventDefault();
