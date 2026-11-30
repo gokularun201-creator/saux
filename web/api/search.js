@@ -1,3 +1,20 @@
+const TIMEOUT_MS = 8_000;
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQ = 45;
+const rateBuckets = new Map();
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const entry = rateBuckets.get(ip) || { count: 0, resetAt: now + RATE_WINDOW_MS };
+  if (now > entry.resetAt) {
+    entry.count = 0;
+    entry.resetAt = now + RATE_WINDOW_MS;
+  }
+  entry.count += 1;
+  rateBuckets.set(ip, entry);
+  return entry.count <= RATE_MAX_REQ;
+}
+
 function decodeHtml(str) {
   return String(str || "")
     .replace(/<[^>]+>/g, " ")
@@ -17,15 +34,26 @@ function unwrapDdgUrl(rawHref) {
   try {
     const u = new URL(href, "https://duckduckgo.com");
     const uddg = u.searchParams.get("uddg");
-    if (uddg) return uddg;
-    return u.toString();
+    const target = uddg || u.toString();
+    const parsed = new URL(target);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : "";
   } catch {
-    return href;
+    return "";
   }
 }
 
 export default async function handler(req, res) {
-  const query = String(req.query?.q || "").trim();
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed; use GET" });
+  }
+
+  const clientIp = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  if (!checkRateLimit(clientIp)) {
+    return res.status(429).json({ error: "Rate limit exceeded. Try again shortly." });
+  }
+
+  const query = String(req.query?.q || "").trim().slice(0, 200);
   if (!query) {
     return res.status(400).json({ error: "Missing query parameter 'q'" });
   }
@@ -41,9 +69,10 @@ export default async function handler(req, res) {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
           "Accept-Language": "en-US,en;q=0.9",
         },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (htmlResp.ok) {
-        const html = await htmlResp.text();
+        const html = (await htmlResp.text()).slice(0, 250_000);
         const linkRe = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
         const snipRe = /<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/div>/gi;
         const links = [...html.matchAll(linkRe)];
@@ -52,7 +81,7 @@ export default async function handler(req, res) {
           const url = unwrapDdgUrl(links[i][1]);
           const title = decodeHtml(links[i][2]);
           const snippet = decodeHtml(snips[i]?.[1] || snips[i]?.[2] || "");
-          if (title && url.startsWith("http")) {
+          if (title && url) {
             results.push({ source: "Web", title, snippet: snippet || title, url });
           }
         }
@@ -67,11 +96,12 @@ export default async function handler(req, res) {
         const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
         const ddgResp = await fetch(ddgUrl, {
           headers: { "User-Agent": "Mozilla/5.0 (compatible; AtlasWeb/1.0)" },
+          signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         const ddgRaw = await ddgResp.text();
         if (ddgResp.ok && ddgRaw.trim()) {
           const data = JSON.parse(ddgRaw);
-          if (data.AbstractText && data.AbstractURL) {
+          if (data.AbstractText && data.AbstractURL && /^https?:\/\//i.test(data.AbstractURL)) {
             results.push({
               source: data.AbstractSource || "DuckDuckGo",
               title: data.Heading || query,
@@ -81,7 +111,7 @@ export default async function handler(req, res) {
           }
           for (const topic of data.RelatedTopics || []) {
             if (results.length >= 5) break;
-            if (topic.Text && topic.FirstURL) {
+            if (topic.Text && topic.FirstURL && /^https?:\/\//i.test(topic.FirstURL)) {
               results.push({
                 source: "DuckDuckGo",
                 title: topic.Text.split(" - ")[0].slice(0, 80),
@@ -101,23 +131,26 @@ export default async function handler(req, res) {
       const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&format=json`;
       const wikiResp = await fetch(wikiUrl, {
         headers: { "User-Agent": "AtlasWeb/1.0 (https://atlas-si.vercel.app)" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (wikiResp.ok) {
         const data = await wikiResp.json();
         for (const item of data?.query?.search || []) {
-          const title = item.title;
-          results.push({
-            source: "Wikipedia",
-            title,
-            snippet: decodeHtml(item.snippet) || `Wikipedia article for ${title}`,
-            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
-          });
+          const title = String(item.title || "");
+          if (title) {
+            results.push({
+              source: "Wikipedia",
+              title,
+              snippet: decodeHtml(item.snippet) || `Wikipedia article for ${title}`,
+              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+            });
+          }
         }
       }
     }
 
     return res.status(200).json({ query, results });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Search failed" });
+  } catch {
+    return res.status(502).json({ error: "Web search upstream failed" });
   }
 }
