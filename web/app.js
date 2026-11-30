@@ -517,9 +517,11 @@
           const s = await runAtlasWebSearch(rawText);
           if (s.results?.length) {
             searchCtx = "\n\n[Atlas Web Search]\n" + s.results.map((r, i) => `${i + 1}. ${r.title} (${r.url}): ${r.snippet}`).join("\n");
+          } else {
+            searchCtx = `\n\n[Atlas Web Search]\nNo web results found for "${rawText}".`;
           }
         } catch (err) {
-          searchCtx = `\n\n[Search failed: ${err.message}]`;
+          searchCtx = `\n\n[Atlas Web Search]\nSearch failed: ${err.message}`;
         }
       }
 
