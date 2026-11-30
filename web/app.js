@@ -1458,13 +1458,16 @@
   const docSaveWorkspaceBtn = document.getElementById("docSaveWorkspaceBtn");
   const docAiImproveBtn = document.getElementById("docAiImproveBtn");
 
-  function cleanTextForPdf(raw) {
+  function normalizePdfText(raw) {
     return String(raw || "")
-      .replace(/```[a-zA-Z0-9_-]*\n?/g, "")
-      .replace(/```/g, "")
-      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014\u2011]/g, "-")
+      .replace(/\u2022/g, "*")
       .replace(/\*\*\*([^*]+)\*\*\*/g, "$1")
       .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1 ($2)")
       .replace(/[^\x20-\x7E\r\n]/g, " ");
   }
 
@@ -1472,36 +1475,223 @@
     return String(s || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   }
 
-  function wrapLines(text, maxChars = 84) {
+  function wrapSimpleLine(text, maxChars = 84) {
+    const clean = normalizePdfText(text).trim();
+    if (!clean) return [""];
+    const words = clean.split(/\s+/);
     const out = [];
-    for (const para of cleanTextForPdf(text).split(/\r?\n/)) {
-      if (!para.trim()) {
-        out.push("");
-        continue;
+    let line = "";
+    for (const w of words) {
+      if ((line + " " + w).trim().length > maxChars) {
+        if (line) out.push(line);
+        line = w;
+      } else {
+        line = line ? `${line} ${w}` : w;
       }
-      const words = para.split(/\s+/);
-      let line = "";
-      for (const w of words) {
-        if ((line + " " + w).trim().length > maxChars) {
-          if (line) out.push(line);
-          line = w;
-        } else {
-          line = line ? `${line} ${w}` : w;
-        }
-      }
-      if (line) out.push(line);
     }
+    if (line) out.push(line);
     return out;
   }
 
-  function buildPdfBlob(title, bodyText) {
-    const safeTitle = cleanTextForPdf(title || "Atlas Document").trim() || "Atlas Document";
-    const allLines = wrapLines(bodyText || "", 84);
-    const linesPerPage = 44;
-    const pages = [];
-    for (let i = 0; i < Math.max(1, allLines.length); i += linesPerPage) {
-      pages.push(allLines.slice(i, i + linesPerPage));
+  function parseMarkdownForPdf(rawText) {
+    const lines = String(rawText || "").split(/\r?\n/);
+    const blocks = [];
+    let inCode = false;
+    let codeLines = [];
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const raw = lines[i];
+      const trimmed = raw.trim();
+
+      if (trimmed.startsWith("```")) {
+        if (!inCode) {
+          inCode = true;
+          codeLines = [];
+        } else {
+          blocks.push({ type: "code", lines: codeLines });
+          inCode = false;
+          codeLines = [];
+        }
+        continue;
+      }
+      if (inCode) {
+        codeLines.push(normalizePdfText(raw).slice(0, 78));
+        continue;
+      }
+      if (!trimmed) {
+        blocks.push({ type: "spacer", h: 7 });
+        continue;
+      }
+      if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+        blocks.push({ type: "hr" });
+        continue;
+      }
+      if (/^\|.*\|$/.test(trimmed)) {
+        const rows = [];
+        while (i < lines.length && /^\|.*\|$/.test(lines[i].trim())) {
+          const rowLine = lines[i].trim();
+          if (!/^\|[\s:-]+\|$/.test(rowLine.replace(/\|/g, "|"))) {
+            const cells = rowLine.slice(1, -1).split("|").map((c) => normalizePdfText(c).trim());
+            if (!cells.every((c) => /^[:-\s]+$/.test(c))) {
+              rows.push(cells);
+            }
+          }
+          i += 1;
+        }
+        i -= 1;
+        if (rows.length) blocks.push({ type: "table", rows });
+        continue;
+      }
+      if (/^#\s+/.test(trimmed)) {
+        blocks.push({ type: "h1", text: trimmed.replace(/^#\s+/, "") });
+      } else if (/^##\s+/.test(trimmed)) {
+        blocks.push({ type: "h2", text: trimmed.replace(/^##\s+/, "") });
+      } else if (/^###+\s+/.test(trimmed)) {
+        blocks.push({ type: "h3", text: trimmed.replace(/^###+\s+/, "") });
+      } else if (/^>\s*/.test(trimmed)) {
+        blocks.push({ type: "quote", text: trimmed.replace(/^>\s*/, "") });
+      } else if (/^[-*]\s+\[[ xX]\]\s+/.test(trimmed)) {
+        const checked = /^[-*]\s+\[[xX]\]/.test(trimmed);
+        blocks.push({ type: "bullet", prefix: checked ? "[x]" : "[ ]", text: trimmed.replace(/^[-*]\s+\[[ xX]\]\s+/, "") });
+      } else if (/^[-*]\s+/.test(trimmed)) {
+        blocks.push({ type: "bullet", prefix: "-", text: trimmed.replace(/^[-*]\s+/, "") });
+      } else if (/^\d+\.\s+/.test(trimmed)) {
+        const num = trimmed.match(/^(\d+\.)\s+/)[1];
+        blocks.push({ type: "bullet", prefix: num, text: trimmed.replace(/^\d+\.\s+/, "") });
+      } else {
+        blocks.push({ type: "p", text: trimmed });
+      }
     }
+    if (inCode && codeLines.length) {
+      blocks.push({ type: "code", lines: codeLines });
+    }
+    return blocks;
+  }
+
+  function buildPdfBlob(title, bodyText) {
+    const safeTitle = normalizePdfText(title || "Atlas Document").trim() || "Atlas Document";
+    const blocks = parseMarkdownForPdf(bodyText || "");
+
+    const pages = [];
+    let cmds = [];
+    let y = 742;
+
+    const startPage = (isFirst) => {
+      cmds = [];
+      if (isFirst) {
+        // Dark header banner
+        cmds.push("0.06 0.09 0.16 rg 40 726 532 46 re f");
+        cmds.push("0.22 0.74 0.97 rg 40 724 532 2.5 re f");
+        cmds.push("BT /F2 16 Tf 1 1 1 rg 54 745 Td (" + escapePdfStr(safeTitle.slice(0, 62)) + ") Tj ET");
+        cmds.push("BT /F1 8.5 Tf 0.75 0.85 0.96 rg 54 732 Td (Generated by Atlas  |  " + escapePdfStr(new Date().toISOString().slice(0, 10)) + ") Tj ET");
+        y = 702;
+      } else {
+        y = 752;
+      }
+    };
+
+    const ensureSpace = (needed) => {
+      if (y - needed < 56) {
+        pages.push(cmds);
+        startPage(false);
+      }
+    };
+
+    startPage(true);
+
+    for (const blk of blocks) {
+      if (blk.type === "spacer") {
+        y -= blk.h;
+        continue;
+      }
+      if (blk.type === "hr") {
+        ensureSpace(14);
+        cmds.push(`0.82 0.85 0.90 RG 0.8 w 46 ${y} m 566 ${y} l S`);
+        y -= 12;
+        continue;
+      }
+      if (blk.type === "h1" || blk.type === "h2" || blk.type === "h3") {
+        const size = blk.type === "h1" ? 14.5 : blk.type === "h2" ? 12.5 : 11;
+        const wrapped = wrapSimpleLine(blk.text, blk.type === "h1" ? 64 : 74);
+        ensureSpace(wrapped.length * (size + 5) + 12);
+        y -= 4;
+        for (const wl of wrapped) {
+          cmds.push(`BT /F2 ${size} Tf 0.08 0.14 0.28 rg 46 ${y} Td (${escapePdfStr(wl)}) Tj ET`);
+          y -= size + 5;
+        }
+        if (blk.type === "h2") {
+          cmds.push(`0.22 0.74 0.97 RG 0.7 w 46 ${y + 2} m 220 ${y + 2} l S`);
+          y -= 4;
+        }
+        continue;
+      }
+      if (blk.type === "quote") {
+        const wrapped = wrapSimpleLine(blk.text, 76);
+        const boxH = wrapped.length * 14 + 8;
+        ensureSpace(boxH + 6);
+        cmds.push(`0.95 0.97 0.99 rg 46 ${y - boxH + 10} 520 ${boxH} re f`);
+        cmds.push(`0.15 0.39 0.92 rg 46 ${y - boxH + 10} 3 ${boxH} re f`);
+        for (const wl of wrapped) {
+          cmds.push(`BT /F1 10 Tf 0.22 0.27 0.36 rg 58 ${y - 2} Td (${escapePdfStr(wl)}) Tj ET`);
+          y -= 14;
+        }
+        y -= 8;
+        continue;
+      }
+      if (blk.type === "code") {
+        const boxH = blk.lines.length * 12 + 12;
+        ensureSpace(boxH + 6);
+        cmds.push(`0.94 0.95 0.97 rg 46 ${y - boxH + 10} 520 ${boxH} re f`);
+        cmds.push(`0.82 0.85 0.90 RG 0.6 w 46 ${y - boxH + 10} 520 ${boxH} re S`);
+        for (const cl of blk.lines) {
+          cmds.push(`BT /F3 9 Tf 0.12 0.16 0.23 rg 54 ${y - 4} Td (${escapePdfStr(cl)}) Tj ET`);
+          y -= 12;
+        }
+        y -= 10;
+        continue;
+      }
+      if (blk.type === "table") {
+        const colCount = Math.max(1, ...blk.rows.map((r) => r.length));
+        const tableW = 520;
+        const colW = tableW / colCount;
+        blk.rows.forEach((row, rIdx) => {
+          const rowH = 18;
+          ensureSpace(rowH + 4);
+          if (rIdx === 0) {
+            cmds.push(`0.91 0.94 0.98 rg 46 ${y - rowH + 12} ${tableW} ${rowH} re f`);
+          }
+          cmds.push(`0.82 0.85 0.90 RG 0.5 w 46 ${y - rowH + 12} ${tableW} ${rowH} re S`);
+          for (let c = 0; c < colCount; c += 1) {
+            const x = 46 + c * colW;
+            if (c > 0) cmds.push(`0.82 0.85 0.90 RG 0.5 w ${x.toFixed(1)} ${y - rowH + 12} m ${x.toFixed(1)} ${y + 12} l S`);
+            const cellText = (row[c] || "").slice(0, Math.max(10, Math.floor(colW / 5.5)));
+            const font = rIdx === 0 ? "/F2" : "/F1";
+            cmds.push(`BT ${font} 9 Tf 0.12 0.16 0.23 rg ${(x + 5).toFixed(1)} ${y - 1} Td (${escapePdfStr(cellText)}) Tj ET`);
+          }
+          y -= rowH;
+        });
+        y -= 8;
+        continue;
+      }
+      if (blk.type === "bullet") {
+        const wrapped = wrapSimpleLine(blk.text, 78);
+        ensureSpace(wrapped.length * 14 + 2);
+        cmds.push(`BT /F2 10 Tf 0.15 0.39 0.92 rg 52 ${y} Td (${escapePdfStr(blk.prefix)}) Tj ET`);
+        wrapped.forEach((wl) => {
+          cmds.push(`BT /F1 10 Tf 0.12 0.15 0.20 rg 72 ${y} Td (${escapePdfStr(wl)}) Tj ET`);
+          y -= 14;
+        });
+        continue;
+      }
+      const wrapped = wrapSimpleLine(blk.text, 86);
+      ensureSpace(wrapped.length * 14 + 2);
+      for (const wl of wrapped) {
+        cmds.push(`BT /F1 10.5 Tf 0.12 0.15 0.20 rg 46 ${y} Td (${escapePdfStr(wl)}) Tj ET`);
+        y -= 14.5;
+      }
+    }
+
+    pages.push(cmds);
 
     const objects = [];
     const addObj = (body) => {
@@ -1509,30 +1699,22 @@
       return objects.length;
     };
 
-    const catalogId = addObj(""); // placeholder 1
-    const pagesId = addObj(""); // placeholder 2
+    const catalogId = addObj("");
+    const pagesId = addObj("");
     const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
     const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+    const fontMonoId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
 
     const pageIds = [];
-    pages.forEach((pageLines, pageIdx) => {
-      const cmds = ["BT"];
-      let y = 760;
-      if (pageIdx === 0) {
-        cmds.push(`/F2 16 Tf 50 ${y} Td (${escapePdfStr(safeTitle.slice(0, 72))}) Tj`);
-        y -= 28;
-        cmds.push(`/F1 11 Tf 0 -28 Td`);
-      } else {
-        cmds.push(`/F1 11 Tf 50 ${y} Td`);
-      }
-      for (const line of pageLines) {
-        cmds.push(`(${escapePdfStr(line)}) Tj 0 -15 Td`);
-      }
-      cmds.push("ET");
-      const streamStr = cmds.join("\n");
+    const totalPages = pages.length;
+    pages.forEach((pageCmds, idx) => {
+      pageCmds.push(`0.85 0.87 0.91 RG 0.5 w 46 38 m 566 38 l S`);
+      pageCmds.push(`BT /F1 8.5 Tf 0.45 0.50 0.58 rg 46 25 Td (${escapePdfStr(safeTitle.slice(0, 50))}) Tj ET`);
+      pageCmds.push(`BT /F1 8.5 Tf 0.45 0.50 0.58 rg 512 25 Td (Page ${idx + 1} of ${totalPages}) Tj ET`);
+      const streamStr = pageCmds.join("\n");
       const contentId = addObj(`<< /Length ${streamStr.length} >>\nstream\n${streamStr}\nendstream`);
       const pageId = addObj(
-        `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`
+        `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R /F3 ${fontMonoId} 0 R >> >> /Contents ${contentId} 0 R >>`
       );
       pageIds.push(pageId);
     });
