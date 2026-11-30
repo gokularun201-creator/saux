@@ -1,0 +1,930 @@
+[
+  {
+    "id": "filesystem",
+    "name": "Filesystem",
+    "category": "files",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Read, write and search files",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem",
+    "command": [
+      "mcp-server-filesystem",
+      "/workspace"
+    ],
+    "fields": []
+  },
+  {
+    "id": "memory",
+    "name": "Memory",
+    "category": "memory",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Persistent knowledge and memory",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-memory",
+    "command": [
+      "mcp-server-memory"
+    ],
+    "fields": []
+  },
+  {
+    "id": "sequential-thinking",
+    "name": "Sequential Thinking",
+    "category": "llm",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Large language models",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking",
+    "command": [
+      "mcp-server-sequential-thinking"
+    ],
+    "fields": []
+  },
+  {
+    "id": "everything",
+    "name": "Everything",
+    "category": "files",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Read, write and search files",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything",
+    "command": [
+      "mcp-server-everything",
+      "/workspace"
+    ],
+    "fields": []
+  },
+  {
+    "id": "postgres",
+    "name": "PostgreSQL",
+    "category": "database",
+    "transport": "stdio",
+    "auth": "fields",
+    "summary": "Query and manage a database",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-postgres",
+    "command": [
+      "mcp-server-postgres"
+    ],
+    "fields": [
+      {
+        "id": "connection_string",
+        "name": "DATABASE_URL",
+        "label": "Secret",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "redis",
+    "name": "Redis",
+    "category": "database",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Query and manage a database",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-redis",
+    "command": [
+      "mcp-server-redis"
+    ],
+    "fields": []
+  },
+  {
+    "id": "brave-search",
+    "name": "Brave Search",
+    "category": "search",
+    "transport": "stdio",
+    "auth": "fields",
+    "summary": "Search the web",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-brave-search",
+    "command": [
+      "mcp-server-brave-search"
+    ],
+    "fields": [
+      {
+        "id": "api_key",
+        "name": "BRAVE_API_KEY",
+        "label": "API Key",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "google-maps",
+    "name": "Google Maps",
+    "category": "maps",
+    "transport": "stdio",
+    "auth": "fields",
+    "summary": "Maps and geolocation",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-google-maps",
+    "command": [
+      "mcp-server-google-maps"
+    ],
+    "fields": [
+      {
+        "id": "api_key",
+        "name": "GOOGLE_MAPS_API_KEY",
+        "label": "API Key",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "category": "chat",
+    "transport": "stdio",
+    "auth": "fields",
+    "summary": "Send and read messages",
+    "endpoint": "",
+    "officialSource": "https://www.npmjs.com/package/@modelcontextprotocol/server-slack",
+    "command": [
+      "mcp-server-slack"
+    ],
+    "fields": [
+      {
+        "id": "token",
+        "name": "SLACK_BOT_TOKEN",
+        "label": "Token",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "fetch",
+    "name": "Fetch",
+    "category": "web",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Fetch and read web pages",
+    "endpoint": "",
+    "officialSource": "https://pypi.org/project/mcp-server-fetch/",
+    "command": [
+      "mcp-server-fetch"
+    ],
+    "fields": []
+  },
+  {
+    "id": "time",
+    "name": "Time",
+    "category": "time",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Time and scheduling helpers",
+    "endpoint": "",
+    "officialSource": "https://pypi.org/project/mcp-server-time/",
+    "command": [
+      "mcp-server-time"
+    ],
+    "fields": []
+  },
+  {
+    "id": "git",
+    "name": "Git",
+    "category": "git",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Git repositories and version control",
+    "endpoint": "",
+    "officialSource": "https://pypi.org/project/mcp-server-git/",
+    "command": [
+      "mcp-server-git"
+    ],
+    "fields": []
+  },
+  {
+    "id": "sqlite",
+    "name": "SQLite",
+    "category": "database",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Query and manage a database",
+    "endpoint": "",
+    "officialSource": "https://pypi.org/project/mcp-server-sqlite/",
+    "command": [
+      "mcp-server-sqlite"
+    ],
+    "fields": []
+  },
+  {
+    "id": "mysql",
+    "name": "MySQL",
+    "category": "database",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Query and manage a database",
+    "endpoint": "",
+    "officialSource": "https://pypi.org/project/mcp-server-mysql/",
+    "command": [
+      "mcp-server-mysql"
+    ],
+    "fields": []
+  },
+  {
+    "id": "kubernetes",
+    "name": "Kubernetes",
+    "category": "cloud",
+    "transport": "stdio",
+    "auth": "none",
+    "summary": "Manage cloud resources",
+    "endpoint": "",
+    "officialSource": "https://pypi.org/project/mcp-server-kubernetes/",
+    "command": [
+      "mcp-server-kubernetes"
+    ],
+    "fields": []
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face",
+    "category": "llm",
+    "transport": "streamable-http",
+    "auth": "fields",
+    "summary": "Large language models",
+    "endpoint": "https://huggingface.co/mcp",
+    "officialSource": "https://huggingface.co/settings/mcp",
+    "command": [],
+    "fields": [
+      {
+        "id": "token",
+        "name": "",
+        "label": "Token",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "replicate",
+    "name": "Replicate",
+    "category": "llm",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Large language models",
+    "endpoint": "https://mcp.replicate.com/mcp",
+    "officialSource": "https://replicate.com/docs/reference/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "exa",
+    "name": "Exa",
+    "category": "search",
+    "transport": "streamable-http",
+    "auth": "none",
+    "summary": "Search the web",
+    "endpoint": "https://mcp.exa.ai/mcp",
+    "officialSource": "https://exa.ai",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "tavily",
+    "name": "Tavily",
+    "category": "search",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Search the web",
+    "endpoint": "https://mcp.tavily.com/mcp",
+    "officialSource": "https://docs.tavily.com/documentation/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "you",
+    "name": "You.com",
+    "category": "search",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Search the web",
+    "endpoint": "https://api.you.com/mcp",
+    "officialSource": "https://documentation.you.com/developer-resources/mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "serpapi",
+    "name": "SerpAPI",
+    "category": "search",
+    "transport": "streamable-http",
+    "auth": "fields",
+    "summary": "Search the web",
+    "endpoint": "https://mcp.serpapi.com/mcp",
+    "officialSource": "https://github.com/serpapi/serpapi-mcp",
+    "command": [],
+    "fields": [
+      {
+        "id": "api_key",
+        "name": "",
+        "label": "API Key",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "neon",
+    "name": "Neon",
+    "category": "database",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and manage a database",
+    "endpoint": "https://mcp.neon.tech/mcp",
+    "officialSource": "https://neon.com/docs/ai/neon-mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "supabase",
+    "name": "Supabase",
+    "category": "database",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and manage a database",
+    "endpoint": "https://mcp.supabase.com/mcp",
+    "officialSource": "https://supabase.com/docs/guides/getting-started/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "planetscale",
+    "name": "PlanetScale",
+    "category": "database",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and manage a database",
+    "endpoint": "https://mcp.pscale.dev/mcp/planetscale",
+    "officialSource": "https://planetscale.com/docs/connect/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "clickhouse",
+    "name": "ClickHouse",
+    "category": "database",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and manage a database",
+    "endpoint": "https://mcp.clickhouse.cloud/mcp",
+    "officialSource": "https://clickhouse.com/docs/use-cases/AI/MCP/remote_mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "cockroachdb",
+    "name": "CockroachDB",
+    "category": "database",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and manage a database",
+    "endpoint": "https://cockroachlabs.cloud/mcp",
+    "officialSource": "https://www.cockroachlabs.com/docs/cockroachcloud/connect-to-the-cockroachdb-cloud-mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "category": "git",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Git repositories and version control",
+    "endpoint": "https://api.githubcopilot.com/mcp/",
+    "officialSource": "https://github.com/github/github-mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "gitlab",
+    "name": "GitLab",
+    "category": "git",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Git repositories and version control",
+    "endpoint": "https://gitlab.com/api/v4/mcp",
+    "officialSource": "https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "gitee",
+    "name": "Gitee",
+    "category": "git",
+    "transport": "streamable-http",
+    "auth": "fields",
+    "summary": "Git repositories and version control",
+    "endpoint": "https://api.gitee.com/mcp",
+    "officialSource": "https://gitee.com/oschina/mcp-gitee",
+    "command": [],
+    "fields": [
+      {
+        "id": "token",
+        "name": "",
+        "label": "Access token",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "buildkite",
+    "name": "Buildkite",
+    "category": "ci",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Builds, deployments and CI/CD",
+    "endpoint": "https://mcp.buildkite.com/mcp",
+    "officialSource": "https://buildkite.com/docs/apis/mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "datadog",
+    "name": "Datadog",
+    "category": "analytics",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and visualize data",
+    "endpoint": "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp",
+    "officialSource": "https://docs.datadoghq.com/bits_ai/mcp_server/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "grafana",
+    "name": "Grafana",
+    "category": "analytics",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and visualize data",
+    "endpoint": "https://mcp.grafana.com/mcp",
+    "officialSource": "https://grafana.com/docs/grafana-cloud/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "sentry",
+    "name": "Sentry",
+    "category": "analytics",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and visualize data",
+    "endpoint": "https://mcp.sentry.dev/mcp",
+    "officialSource": "https://docs.sentry.io/product/sentry-mcp/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "newrelic",
+    "name": "New Relic",
+    "category": "analytics",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Query and visualize data",
+    "endpoint": "https://mcp.newrelic.com/mcp/",
+    "officialSource": "https://docs.newrelic.com/docs/agentic-ai/mcp/overview/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://mcp.vercel.com",
+    "officialSource": "https://vercel.com/docs/mcp/vercel-mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "netlify",
+    "name": "Netlify",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://netlify-mcp.netlify.app/mcp",
+    "officialSource": "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://mcp.cloudflare.com/mcp",
+    "officialSource": "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "heroku",
+    "name": "Heroku",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://mcp.heroku.com/mcp",
+    "officialSource": "https://devcenter.heroku.com/articles/heroku-mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "render",
+    "name": "Render",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "fields",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://mcp.render.com/mcp",
+    "officialSource": "https://render.com/docs/mcp-server",
+    "command": [],
+    "fields": [
+      {
+        "id": "api_key",
+        "name": "",
+        "label": "API Key",
+        "secret": true
+      }
+    ]
+  },
+  {
+    "id": "railway",
+    "name": "Railway",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://mcp.railway.com/mcp",
+    "officialSource": "https://railway.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "digitalocean",
+    "name": "DigitalOcean",
+    "category": "cloud",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Manage cloud resources",
+    "endpoint": "https://apps.mcp.digitalocean.com/mcp",
+    "officialSource": "https://docs.digitalocean.com/reference/mcp/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "category": "docs",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Notes, documents and wikis",
+    "endpoint": "https://mcp.notion.com/mcp",
+    "officialSource": "https://developers.notion.com/docs/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "confluence",
+    "name": "Confluence",
+    "category": "docs",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Notes, documents and wikis",
+    "endpoint": "https://mcp.atlassian.com/v1/mcp",
+    "officialSource": "https://www.atlassian.com/platform/remote-mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "dropbox",
+    "name": "Dropbox",
+    "category": "docs",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Notes, documents and wikis",
+    "endpoint": "https://mcp.dropbox.com/mcp",
+    "officialSource": "https://www.dropbox.com/developers",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "airtable",
+    "name": "Airtable",
+    "category": "docs",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Notes, documents and wikis",
+    "endpoint": "https://mcp.airtable.com/mcp",
+    "officialSource": "https://support.airtable.com/docs/using-the-airtable-mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "coda",
+    "name": "Coda",
+    "category": "docs",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Notes, documents and wikis",
+    "endpoint": "https://coda.io/apis/mcp",
+    "officialSource": "https://coda.io/developers",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "readwise",
+    "name": "Readwise",
+    "category": "docs",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Notes, documents and wikis",
+    "endpoint": "https://mcp2.readwise.io/mcp",
+    "officialSource": "https://readwise.io/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "todoist",
+    "name": "Todoist",
+    "category": "tasks",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Tasks, projects and issues",
+    "endpoint": "https://ai.todoist.net/mcp",
+    "officialSource": "https://developer.todoist.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "linear",
+    "name": "Linear",
+    "category": "tasks",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Tasks, projects and issues",
+    "endpoint": "https://mcp.linear.app/mcp",
+    "officialSource": "https://linear.app/docs/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "clickup",
+    "name": "ClickUp",
+    "category": "tasks",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Tasks, projects and issues",
+    "endpoint": "https://mcp.clickup.com/mcp",
+    "officialSource": "https://clickup.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "monday",
+    "name": "monday.com",
+    "category": "tasks",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Tasks, projects and issues",
+    "endpoint": "https://mcp.monday.com/mcp",
+    "officialSource": "https://developer.monday.com/apps/docs/mondaycom-mcp-integration",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "shortcut",
+    "name": "Shortcut",
+    "category": "tasks",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Tasks, projects and issues",
+    "endpoint": "https://mcp.shortcut.com/mcp",
+    "officialSource": "https://developer.shortcut.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "basecamp",
+    "name": "Basecamp",
+    "category": "tasks",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Tasks, projects and issues",
+    "endpoint": "https://mcp.basecamp.com/mcp",
+    "officialSource": "https://basecamp.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "intercom",
+    "name": "Intercom",
+    "category": "chat",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Send and read messages",
+    "endpoint": "https://mcp.intercom.com/mcp",
+    "officialSource": "https://developers.intercom.com/docs/guides/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "resend",
+    "name": "Resend",
+    "category": "email",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Send and read email",
+    "endpoint": "https://mcp.resend.com/mcp",
+    "officialSource": "https://resend.com/docs/knowledge-base/mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "mailchimp",
+    "name": "Mailchimp",
+    "category": "email",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Send and read email",
+    "endpoint": "https://mcp.mailchimp.com/mcp",
+    "officialSource": "https://mailchimp.com/developer/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "klaviyo",
+    "name": "Klaviyo",
+    "category": "email",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Send and read email",
+    "endpoint": "https://mcp.klaviyo.com/mcp",
+    "officialSource": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "customerio",
+    "name": "Customer.io",
+    "category": "email",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Send and read email",
+    "endpoint": "https://mcp.customer.io/mcp",
+    "officialSource": "https://docs.customer.io/ai/mcp-server/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "figma",
+    "name": "Figma",
+    "category": "design",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Design and collaborate",
+    "endpoint": "https://mcp.figma.com/mcp",
+    "officialSource": "https://developers.figma.com/docs/figma-mcp-server/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "canva",
+    "name": "Canva",
+    "category": "design",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Design and collaborate",
+    "endpoint": "https://mcp.canva.com/mcp",
+    "officialSource": "https://www.canva.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "miro",
+    "name": "Miro",
+    "category": "design",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Design and collaborate",
+    "endpoint": "https://mcp.miro.com/",
+    "officialSource": "https://developers.miro.com/docs/miro-mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "lucid",
+    "name": "Lucid",
+    "category": "design",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Design and collaborate",
+    "endpoint": "https://mcp.lucid.app/mcp",
+    "officialSource": "https://help.lucid.co",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "salesforce",
+    "name": "Salesforce",
+    "category": "crm",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Customer relationship management",
+    "endpoint": "https://api.salesforce.com/platform/mcp/v1-beta.2/platform/sobject-all",
+    "officialSource": "https://developer.salesforce.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "close",
+    "name": "Close",
+    "category": "crm",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Customer relationship management",
+    "endpoint": "https://mcp.close.com/mcp",
+    "officialSource": "https://www.close.com",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "stripe",
+    "name": "Stripe",
+    "category": "payments",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Payments and billing",
+    "endpoint": "https://mcp.stripe.com",
+    "officialSource": "https://docs.stripe.com/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "square",
+    "name": "Square",
+    "category": "payments",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Payments and billing",
+    "endpoint": "https://mcp.squareup.com/mcp",
+    "officialSource": "https://developer.squareup.com/docs/mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "paypal",
+    "name": "PayPal",
+    "category": "payments",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Payments and billing",
+    "endpoint": "https://mcp.paypal.com/mcp",
+    "officialSource": "https://developer.paypal.com/tools/mcp-server/",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "cloudinary",
+    "name": "Cloudinary",
+    "category": "media",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Generate and edit images",
+    "endpoint": "https://asset-management.mcp.cloudinary.com/mcp",
+    "officialSource": "https://cloudinary.com/documentation/cloudinary_llm_mcp",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "mux",
+    "name": "Mux",
+    "category": "media",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Generate and edit images",
+    "endpoint": "https://mcp.mux.com/mcp",
+    "officialSource": "https://www.mux.com/docs/integrations/mcp-server",
+    "command": [],
+    "fields": []
+  },
+  {
+    "id": "mapbox",
+    "name": "Mapbox",
+    "category": "maps",
+    "transport": "streamable-http",
+    "auth": "oauth",
+    "summary": "Maps and geolocation",
+    "endpoint": "https://mcp.mapbox.com/mcp",
+    "officialSource": "https://docs.mapbox.com/api/guides/mcp-server/",
+    "command": [],
+    "fields": []
+  }
+]

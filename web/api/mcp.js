@@ -18,6 +18,15 @@ export default async function handler(req, res) {
   }
 
   try {
+    const customHeaders = body?.headers && typeof body.headers === "object" ? body.headers : {};
+    const headers = {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    };
+    if (customHeaders.Authorization) {
+      headers.Authorization = String(customHeaders.Authorization);
+    }
+
     const rpcPayload = body?.rpc || {
       jsonrpc: "2.0",
       id: 1,
@@ -31,18 +40,17 @@ export default async function handler(req, res) {
 
     const upstream = await fetch(targetUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json, text/event-stream",
-      },
+      headers,
       body: JSON.stringify(rpcPayload),
     });
 
     const text = await upstream.text();
+    const sessionId = upstream.headers.get("mcp-session-id") || "";
     return res.status(200).json({
       status: upstream.status,
       ok: upstream.ok,
-      body: text.slice(0, 2000),
+      sessionId,
+      body: text.slice(0, 3000),
     });
   } catch (err) {
     return res.status(502).json({ error: err.message || "MCP probe failed" });

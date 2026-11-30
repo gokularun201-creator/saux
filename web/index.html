@@ -284,14 +284,22 @@
       <section id="view-mcp" class="view panel-view">
         <div class="panel-card">
           <div class="panel-head">
-            <h2>MCP Servers</h2>
-            <p>Configure and probe Model Context Protocol JSON-RPC endpoints.</p>
+            <h2>MCP Servers (<span id="mcpTotalCount">70</span> Presets)</h2>
+            <p>Browse all 70 official Model Context Protocol servers or probe any custom HTTP/JSON-RPC endpoint.</p>
           </div>
           <form id="mcpForm" class="inline-form">
             <input id="mcpUrlInput" type="url" placeholder="https://your-mcp-server.example.com/mcp" required />
+            <input id="mcpTokenInput" type="password" placeholder="Optional Bearer token / API key" />
             <button class="btn-primary" type="submit">Probe Initialize</button>
           </form>
           <div id="mcpProbeResult" class="list-stack"></div>
+          <div class="inline-form">
+            <input id="mcpSearchInput" type="search" placeholder="Filter 70 MCP servers (e.g. exa, github, supabase, postgres, stripe)..." />
+            <select id="mcpCategoryFilter">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div id="mcpCatalogList" class="list-stack"></div>
         </div>
       </section>
 

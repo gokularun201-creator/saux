@@ -333,6 +333,20 @@
       const item = document.createElement("div");
       item.className = "list-item";
       item.innerHTML = `<div class="list-item-body"><strong>${t.schedule}</strong><p>${t.title}</p></div>`;
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+
+      const runBtn = document.createElement("button");
+      runBtn.type = "button";
+      runBtn.className = "btn-small";
+      runBtn.textContent = "Run Now";
+      runBtn.addEventListener("click", () => {
+        switchView("chat");
+        promptInput.value = `Run scheduled task (${t.schedule}): ${t.title}`;
+        sendMessage();
+      });
+
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn-small";
@@ -342,7 +356,8 @@
         saveJson(STORAGE_KEYS.tasks, state.tasks);
         renderTasks();
       });
-      item.appendChild(del);
+      actions.append(runBtn, del);
+      item.appendChild(actions);
       tasksList.appendChild(item);
     });
   }
@@ -356,14 +371,47 @@
   }
 
   function renderFiles() {
-    workspaceFilesList.innerHTML = state.files.length
-      ? state.files
-          .map(
-            (f) =>
-              `<div class="list-item"><div class="list-item-body"><strong>${f.size} bytes</strong><p>${f.name}</p><p style="color:var(--muted);">${f.preview.slice(0, 220)}</p></div></div>`
-          )
-          .join("")
-      : `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
+    workspaceFilesList.innerHTML = "";
+    if (!state.files.length) {
+      workspaceFilesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
+      return;
+    }
+    state.files.forEach((f) => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      item.innerHTML = `<div class="list-item-body"><strong>${f.size} bytes</strong><p>${f.name}</p><p style="color:var(--muted);">${f.preview.slice(0, 220)}</p></div>`;
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+
+      const chatBtn = document.createElement("button");
+      chatBtn.type = "button";
+      chatBtn.className = "btn-small";
+      chatBtn.textContent = "Ask in Chat";
+      chatBtn.addEventListener("click", () => {
+        state.pendingAttachment = { name: f.name, preview: f.preview };
+        switchView("chat");
+        promptInput.value = `Analyze the attached file "${f.name}".`;
+        promptInput.focus();
+      });
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.className = "btn-small";
+      dlBtn.textContent = "Download";
+      dlBtn.addEventListener("click", () => {
+        const blob = new Blob([f.preview], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = f.name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      actions.append(chatBtn, dlBtn);
+      item.appendChild(actions);
+      workspaceFilesList.appendChild(item);
+    });
   }
 
   function extractTurnText(contentJson) {
@@ -840,24 +888,113 @@
     }
   });
 
-  mcpForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const url = mcpUrlInput.value.trim();
-    mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${url}...</p></div></div>`;
+  const mcpTokenInput = document.getElementById("mcpTokenInput");
+  const mcpSearchInput = document.getElementById("mcpSearchInput");
+  const mcpCategoryFilter = document.getElementById("mcpCategoryFilter");
+  const mcpCatalogList = document.getElementById("mcpCatalogList");
+  const mcpTotalCount = document.getElementById("mcpTotalCount");
+  let mcpCatalog = [];
+  const enabledMcps = new Set(loadJson("atlas_web_enabled_mcps_v1", []));
+
+  async function probeMcpServer(url, token = "", targetEl = mcpProbeResult) {
+    targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${url}...</p></div></div>`;
     try {
+      const headers = token ? { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` } : {};
       const resp = await fetch("/api/mcp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, headers }),
       });
       const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || `HTTP ${resp.status}`);
-      }
-      mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${data.status}</strong><p>${(data.body || "").slice(0, 400)}</p></div></div>`;
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${data.status}${data.ok ? " (Connected)" : ""}</strong><p>${(data.body || "(Empty response)").slice(0, 400)}</p></div></div>`;
     } catch (err) {
-      mcpProbeResult.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>Probe Error</strong><p>${err.message}</p></div></div>`;
+      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>Probe Error</strong><p>${err.message}</p></div></div>`;
     }
+  }
+
+  function renderMcpCatalog() {
+    if (!mcpCatalogList) return;
+    const q = (mcpSearchInput?.value || "").trim().toLowerCase();
+    const cat = mcpCategoryFilter?.value || "all";
+    const filtered = mcpCatalog.filter((m) => {
+      if (cat !== "all" && m.category !== cat) return false;
+      if (!q) return true;
+      return `${m.name} ${m.id} ${m.category} ${m.summary} ${m.endpoint}`.toLowerCase().includes(q);
+    });
+    if (mcpTotalCount) mcpTotalCount.textContent = String(mcpCatalog.length);
+    mcpCatalogList.innerHTML = "";
+    if (!filtered.length) {
+      mcpCatalogList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No MCP servers match your filter.</p></div></div>`;
+      return;
+    }
+    filtered.forEach((m) => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      const isEnabled = enabledMcps.has(m.id);
+      const body = document.createElement("div");
+      body.className = "list-item-body";
+      body.innerHTML = `
+        <strong>${m.category} • ${m.transport} • auth:${m.auth}</strong>
+        <p><b>${m.name}</b> — ${m.summary}</p>
+        <p style="color:var(--muted);font-size:0.8rem;">${m.endpoint || (m.command || []).join(" ") || m.officialSource}</p>
+      `;
+
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+      actions.style.flexWrap = "wrap";
+
+      if (m.endpoint) {
+        const probeBtn = document.createElement("button");
+        probeBtn.type = "button";
+        probeBtn.className = "btn-small";
+        probeBtn.textContent = "Probe";
+        probeBtn.addEventListener("click", () => {
+          mcpUrlInput.value = m.endpoint;
+          probeMcpServer(m.endpoint, mcpTokenInput?.value.trim() || "");
+        });
+        actions.appendChild(probeBtn);
+      }
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "btn-small";
+      toggleBtn.textContent = isEnabled ? "Enabled ✓" : "Enable";
+      toggleBtn.addEventListener("click", () => {
+        if (enabledMcps.has(m.id)) enabledMcps.delete(m.id);
+        else enabledMcps.add(m.id);
+        saveJson("atlas_web_enabled_mcps_v1", Array.from(enabledMcps));
+        renderMcpCatalog();
+      });
+      actions.appendChild(toggleBtn);
+
+      item.append(body, actions);
+      mcpCatalogList.appendChild(item);
+    });
+  }
+
+  async function loadMcpCatalog() {
+    try {
+      const resp = await fetch("/mcp-catalog.json");
+      if (!resp.ok) return;
+      mcpCatalog = await resp.json();
+      if (mcpCategoryFilter) {
+        const cats = Array.from(new Set(mcpCatalog.map((m) => m.category))).sort();
+        mcpCategoryFilter.innerHTML = `<option value="all">All Categories (${mcpCatalog.length})</option>` + cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      }
+      renderMcpCatalog();
+    } catch {
+      // ignore
+    }
+  }
+
+  mcpSearchInput?.addEventListener("input", renderMcpCatalog);
+  mcpCategoryFilter?.addEventListener("change", renderMcpCatalog);
+
+  mcpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await probeMcpServer(mcpUrlInput.value.trim(), mcpTokenInput?.value.trim() || "");
   });
 
   function detectProviderFromKey(key) {
@@ -959,6 +1096,7 @@
     renderCalls();
     renderFiles();
     renderAuthUI();
+    loadMcpCatalog();
 
     if (loadJson(STORAGE_KEYS.entered, false)) {
       enterApp();
