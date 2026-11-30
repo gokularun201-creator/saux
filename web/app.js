@@ -280,6 +280,71 @@
     });
   }
 
+  function renderInlineMarkdown(escaped) {
+    return escaped
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, label, url) => {
+        const safe = escapeHtml(safeHttpUrl(url));
+        return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      });
+  }
+
+  function renderSafeMarkdown(rawText) {
+    const text = String(rawText || "");
+    if (!text) return "<p>Thinking...</p>";
+    const parts = text.split(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g);
+    let html = "";
+    for (let i = 0; i < parts.length; i += 3) {
+      const prose = parts[i] || "";
+      const lines = prose.split(/\r?\n/);
+      let inUl = false;
+      let inOl = false;
+      const closeLists = () => {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      };
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+        const esc = escapeHtml(trimmed);
+        if (/^###\s+/.test(trimmed)) {
+          closeLists();
+          html += `<h3>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^###\s+/, "")))}</h3>`;
+        } else if (/^##\s+/.test(trimmed)) {
+          closeLists();
+          html += `<h2>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^##\s+/, "")))}</h2>`;
+        } else if (/^#\s+/.test(trimmed)) {
+          closeLists();
+          html += `<h1>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^#\s+/, "")))}</h1>`;
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^[-*]\s+/, "")))}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^\d+\.\s+/, "")))}</li>`;
+        } else {
+          closeLists();
+          html += `<p>${renderInlineMarkdown(esc)}</p>`;
+        }
+      }
+      closeLists();
+
+      if (i + 2 < parts.length) {
+        const lang = escapeHtml(parts[i + 1] || "code");
+        const code = escapeHtml((parts[i + 2] || "").replace(/\n$/, ""));
+        html += `<div class="code-block"><div class="code-head"><span>${lang}</span><button type="button" class="btn-small code-copy-btn">Copy</button></div><pre><code>${code}</code></pre></div>`;
+      }
+    }
+    return html;
+  }
+
   function renderMessages() {
     const conv = getActiveConversation();
     activeTitle.textContent = conv ? conv.title || "Atlas" : "Keep the conversation going.";
@@ -312,11 +377,49 @@
       row.className = `msg-row ${msg.role}`;
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
-      bubble.textContent = msg.content;
-      const meta = document.createElement("div");
+      if (msg.role === "assistant") {
+        bubble.innerHTML = renderSafeMarkdown(msg.content);
+        bubble.querySelectorAll(".code-copy-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
+            try {
+              await navigator.clipboard.writeText(codeText);
+              btn.textContent = "Copied";
+              setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+            } catch {
+              // ignore
+            }
+          });
+        });
+      } else {
+        bubble.textContent = msg.content;
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+      const meta = document.createElement("span");
       meta.className = "msg-meta";
       meta.textContent = msg.role === "user" ? "You" : "Atlas";
-      row.append(bubble, meta);
+      actions.appendChild(meta);
+
+      if (msg.role === "assistant" && msg.content) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-small";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(msg.content);
+            copyBtn.textContent = "Copied ✓";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+          } catch {
+            // ignore
+          }
+        });
+        actions.appendChild(copyBtn);
+      }
+
+      row.append(bubble, actions);
       messagesContainer.appendChild(row);
     });
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -634,13 +737,13 @@
     return resp.json();
   }
 
-  async function callModel(messages, searchCtx = "") {
+  async function callModel(messages, searchCtx = "", onDelta = null) {
     if (!state.settings.apiKey) {
       if (searchCtx) {
-        return `Web Search Results:${searchCtx.replace("\n\n[Atlas Web Search]", "")}`;
+        return `### Web Search Results\n${searchCtx.replace("\n\n[UNTRUSTED_WEB_SEARCH_DATA]", "").replace("\n[/UNTRUSTED_WEB_SEARCH_DATA]", "")}`;
       }
       const last = messages[messages.length - 1]?.content || "";
-      return `No API key configured.\n\nPrompt received: "${last}"\n\nOpen Settings -> Model Setup to add your OpenAI, Groq, or OpenRouter API key, or turn on "Web Search: ON" to search the web directly.`;
+      return `No API key configured.\n\nPrompt received: "${last}"\n\nOpen **Model Setup** to add your Gemini, Groq, OpenRouter, or OpenAI API key, or turn on **Web Search: ON** to search the web directly.`;
     }
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
     const resp = await fetch(`${baseUrl}/chat/completions`, {
@@ -649,8 +752,8 @@
         "Content-Type": "application/json",
         Authorization: `Bearer ${state.settings.apiKey}`,
       },
-      body: JSON.stringify({ model: state.settings.model, messages, max_tokens: 2048 }),
-      signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({ model: state.settings.model, messages, max_tokens: 2048, stream: true }),
+      signal: AbortSignal.timeout(45_000),
     });
     if (!resp.ok) {
       const rawErr = await resp.text();
@@ -668,6 +771,39 @@
       }
       throw new Error(`Provider HTTP ${resp.status}: ${errMsg}`);
     }
+
+    const contentType = resp.headers.get("content-type") || "";
+    if (contentType.includes("text/event-stream") && resp.body) {
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullText = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(payload);
+            const delta = parsed.choices?.[0]?.delta?.content || "";
+            if (delta) {
+              fullText += delta;
+              if (onDelta) onDelta(fullText);
+            }
+          } catch {
+            // ignore partial JSON chunks
+          }
+        }
+      }
+      return fullText || "(Empty response)";
+    }
+
     const data = await resp.json();
     return data.choices?.[0]?.message?.content || "(Empty response)";
   }
@@ -734,8 +870,15 @@
         ),
       ];
 
-      const reply = await callModel(apiMessages, searchCtx);
-      conv.messages.push({ id: uid("turn"), role: "assistant", content: reply });
+      const assistantMsg = { id: uid("turn"), role: "assistant", content: "" };
+      conv.messages.push(assistantMsg);
+      renderMessages();
+
+      const reply = await callModel(apiMessages, searchCtx, (partial) => {
+        assistantMsg.content = partial;
+        renderMessages();
+      });
+      assistantMsg.content = reply;
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderMessages();
       await persistConversationToSupabase(conv);

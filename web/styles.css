@@ -585,20 +585,79 @@ code {
   padding: 0.82rem 1rem;
   border-radius: 14px;
   max-width: 88%;
-  line-height: 1.55;
-  white-space: pre-wrap;
+  line-height: 1.65;
   word-break: break-word;
-  font-size: 0.94rem;
+  font-size: 0.95rem;
 }
 
 .msg-row.user .msg-bubble {
-  background: linear-gradient(135deg, var(--primary), #0284c7);
-  color: #ffffff;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 18px;
+  white-space: pre-wrap;
 }
 
 .msg-row.assistant .msg-bubble {
-  background: var(--surface);
+  background: transparent;
+  border: none;
+  padding: 0.25rem 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.msg-bubble h1,
+.msg-bubble h2,
+.msg-bubble h3 {
+  margin: 0.75rem 0 0.35rem;
+  line-height: 1.3;
+}
+
+.msg-bubble p {
+  margin: 0.4rem 0;
+}
+
+.msg-bubble ul,
+.msg-bubble ol {
+  margin: 0.4rem 0;
+  padding-left: 1.35rem;
+}
+
+.msg-bubble li {
+  margin: 0.2rem 0;
+}
+
+.code-block {
+  margin: 0.65rem 0;
+  background: #09090b;
   border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  background: #141417;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.msg-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.15rem;
 }
 
 .msg-meta {
