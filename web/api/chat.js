@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     content: String(m?.content || "").slice(0, 18_000),
   }));
 
-  const maxTokens = Math.min(4096, Math.max(64, Number(body?.max_tokens) || 2048));
+  const maxTokens = Math.min(8192, Math.max(64, Number(body?.max_tokens) || 4096));
   const stream = body?.stream !== false;
 
   try {

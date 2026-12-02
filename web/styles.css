@@ -1011,3 +1011,41 @@ code {
   border-color: rgba(239, 68, 68, 0.5) !important;
   color: #fca5a5 !important;
 }
+
+.conv-search-input {
+  width: 100%;
+  margin: 0.4rem 0 0.55rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f4f5;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.conv-search-input:focus {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Topbar & Action Row Polish */
+.topbar-left {
+  min-width: 0;
+}
+
+.active-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-right {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.msg-actions {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}

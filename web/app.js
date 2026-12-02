@@ -86,6 +86,7 @@
   const providerBadge = document.getElementById("providerBadge");
   const openSettingsQuickBtn = document.getElementById("openSettingsQuickBtn");
   const exportChatMdBtn = document.getElementById("exportChatMdBtn");
+  const convSearchInput = document.getElementById("convSearchInput");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -254,9 +255,17 @@
   }
 
   function renderConversations() {
-    convCount.textContent = String(state.conversations.length);
+    const query = (convSearchInput?.value || "").trim().toLowerCase();
+    const list = query
+      ? state.conversations.filter((c) => {
+          const inTitle = String(c.title || "").toLowerCase().includes(query);
+          const inMsgs = Array.isArray(c.messages) && c.messages.some((m) => String(m.content || "").toLowerCase().includes(query));
+          return inTitle || inMsgs;
+        })
+      : state.conversations;
+    convCount.textContent = String(list.length);
     conversationList.innerHTML = "";
-    state.conversations.forEach((conv) => {
+    list.forEach((conv) => {
       const row = document.createElement("div");
       row.className = `conv-item${conv.id === state.activeConvId ? " active" : ""}`;
       const title = document.createElement("span");
@@ -896,7 +905,7 @@
         provider: state.settings.provider,
         model: state.settings.model,
         messages,
-        max_tokens: 2048,
+        max_tokens: 4096,
         stream: true,
       }),
       signal: reqSignal,
@@ -1283,6 +1292,7 @@
       sendBtn.disabled = false;
       sendBtn.textContent = "Send";
       sendBtn.classList.remove("stop-mode");
+      renderMessages();
     }
     return "";
   }
@@ -1305,6 +1315,9 @@
   });
   sidebarBackdrop.addEventListener("click", closeSidebarMobile);
   navItems.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+  if (convSearchInput) {
+    convSearchInput.addEventListener("input", () => renderConversations());
+  }
   openSettingsQuickBtn.addEventListener("click", () => switchView("settings"));
   if (exportChatMdBtn) {
     exportChatMdBtn.addEventListener("click", () => {
