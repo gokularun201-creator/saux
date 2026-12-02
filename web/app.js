@@ -550,6 +550,23 @@
           });
           actions.appendChild(htmlBtn);
         }
+      } else if (msg.role === "user" && !state.isSending) {
+        const editUserBtn = document.createElement("button");
+        editUserBtn.type = "button";
+        editUserBtn.className = "btn-small";
+        editUserBtn.textContent = "✎ Edit";
+        editUserBtn.title = "Edit and resend from this message";
+        editUserBtn.addEventListener("click", () => {
+          if (state.isSending) return;
+          const cleanPrompt = String(msg.content || "").split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
+          conv.messages.splice(msgIdx);
+          saveJson(STORAGE_KEYS.conversations, state.conversations);
+          renderMessages();
+          promptInput.value = cleanPrompt;
+          if (typeof autoResizePrompt === "function") autoResizePrompt();
+          promptInput.focus();
+        });
+        actions.appendChild(editUserBtn);
       }
 
       row.append(bubble, actions);
