@@ -85,6 +85,7 @@
   const activeTitle = document.getElementById("activeTitle");
   const providerBadge = document.getElementById("providerBadge");
   const openSettingsQuickBtn = document.getElementById("openSettingsQuickBtn");
+  const exportChatMdBtn = document.getElementById("exportChatMdBtn");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -1305,6 +1306,38 @@
   sidebarBackdrop.addEventListener("click", closeSidebarMobile);
   navItems.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   openSettingsQuickBtn.addEventListener("click", () => switchView("settings"));
+  if (exportChatMdBtn) {
+    exportChatMdBtn.addEventListener("click", () => {
+      const conv = state.conversations.find((c) => c.id === state.activeConvId);
+      if (!conv || !conv.messages?.length) {
+        exportChatMdBtn.textContent = "Empty chat";
+        setTimeout(() => { exportChatMdBtn.textContent = "⬇ Export .md"; }, 1200);
+        return;
+      }
+      const title = conv.title || "Atlas Conversation";
+      const lines = [`# ${title}`, "", `_Exported from Atlas AI on ${new Date().toLocaleString()}_`, ""];
+      conv.messages.forEach((m) => {
+        const speaker = m.role === "user" ? "You" : (m.providerLabel || "Atlas");
+        lines.push(`## ${speaker}`, "");
+        if (Array.isArray(m.agentSteps) && m.agentSteps.length) {
+          lines.push(`> Agent steps: ${m.agentSteps.map((s) => s.label).join(" • ")}`, "");
+        }
+        lines.push(String(m.content || ""), "");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "atlas-chat";
+      a.href = url;
+      a.download = `${slug}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      exportChatMdBtn.textContent = "Exported ✓";
+      setTimeout(() => { exportChatMdBtn.textContent = "⬇ Export .md"; }, 1200);
+    });
+  }
   newChatBtn.addEventListener("click", () => {
     state.activeConvId = null;
     switchView("chat");
