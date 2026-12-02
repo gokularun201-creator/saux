@@ -958,23 +958,34 @@
     const reqSignal = externalSignal && typeof AbortSignal.any === "function"
       ? AbortSignal.any([externalSignal, timeoutSignal])
       : (externalSignal || timeoutSignal);
-    const resp = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${state.settings.apiKey}`,
-      },
-      body: JSON.stringify({
-        baseUrl,
-        provider: state.settings.provider,
-        model: state.settings.model,
-        messages,
-        max_tokens: 4096,
-        stream: allowStream,
-      }),
-      signal: reqSignal,
-    });
-    if (!resp.ok) {
+    let resp;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${state.settings.apiKey}`,
+          },
+          body: JSON.stringify({
+            baseUrl,
+            provider: state.settings.provider,
+            model: state.settings.model,
+            messages,
+            max_tokens: 4096,
+            stream: allowStream,
+          }),
+          signal: reqSignal,
+        });
+      } catch (fetchErr) {
+        if (attempt === 0 && !externalSignal?.aborted && fetchErr?.name !== "AbortError") {
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+        throw fetchErr;
+      }
+
+      if (resp.ok) break;
       const rawErr = await resp.text();
       let errMsg = rawErr;
       let errCode = "";
@@ -985,8 +996,14 @@
       } catch {
         // keep plain text error
       }
-      if (resp.status === 429 && /insufficient_quota|credit/i.test(`${errCode} ${errMsg}`)) {
+      const isQuotaErr = resp.status === 429 && /insufficient_quota|credit/i.test(`${errCode} ${errMsg}`);
+      if (isQuotaErr) {
         throw new Error(`No API credits remaining (HTTP 429). Add billing credits to this provider or switch to a free Groq / OpenRouter key in Model Setup. (${errMsg})`);
+      }
+      const isTransient = [429, 502, 503, 504].includes(resp.status);
+      if (attempt === 0 && isTransient && !externalSignal?.aborted) {
+        await new Promise((r) => setTimeout(r, 1200));
+        continue;
       }
       throw new Error(`Provider HTTP ${resp.status}: ${errMsg}`);
     }
