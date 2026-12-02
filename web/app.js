@@ -958,6 +958,7 @@
         "Autonomous Agent Mode: You can execute multi-step tasks autonomously using tools. To invoke a tool, output ONLY a single line in the exact format [[TOOL:tool_name {\"key\":\"value\"}]] and wait for the tool result before giving your final answer.\n" +
         "Available tools:\n" +
         "- web_search: {\"query\": \"search terms\"} — search the live web\n" +
+        "- fetch_url: {\"url\": \"https://...\"} — fetch and read the text content of a webpage or API URL\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
@@ -1003,6 +1004,14 @@
           const q = String(args.query || rawText).slice(0, 200);
           const data = await runAtlasWebSearch(q);
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
+        if (name === "fetch_url") {
+          const targetUrl = String(args.url || "").trim();
+          if (!targetUrl) return "Error: url is required for fetch_url.";
+          const resp = await fetch(`/api/fetch?url=${encodeURIComponent(targetUrl)}`);
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) return `Fetch error: ${data.error || `HTTP ${resp.status}`}`;
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
         if (name === "save_memory") {
           const kind = String(args.kind || "Fact").slice(0, 40);
@@ -1066,7 +1075,9 @@
         const stepLabel =
           toolCall.name === "web_search"
             ? `Searching web: ${toolCall.args.query || "..."}`
-            : toolCall.name === "save_memory"
+            : toolCall.name === "fetch_url"
+              ? `Reading URL: ${toolCall.args.url || "..."}`
+              : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "create_task"
                 ? `Creating task: ${toolCall.args.title || "..."}`

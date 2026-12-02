@@ -8,6 +8,7 @@ import mcpHandler, { isPrivateOrReservedIp, validateSafeExternalUrl } from "../a
 import searchHandler from "../api/search.js";
 import chatHandler from "../api/chat.js";
 import healthHandler from "../api/health.js";
+import fetchHandler from "../api/fetch.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, "..");
@@ -152,4 +153,18 @@ test("Static scan: no leaked provider secrets and no raw innerHTML interpolation
   assert.ok(appJs.includes("function safeHttpUrl("));
   assert.ok(appJs.includes("[UNTRUSTED_WEB_SEARCH_DATA]"));
   assert.ok(appJs.includes("[UNTRUSTED_FILE_DATA"));
+});
+
+test("API /api/fetch enforces GET, url validation, and SSRF protection", async () => {
+  const resPost = makeRes();
+  await fetchHandler({ method: "POST", headers: {}, query: {} }, resPost);
+  assert.equal(resPost.statusCode, 405);
+
+  const resMissing = makeRes();
+  await fetchHandler({ method: "GET", headers: {}, query: {} }, resMissing);
+  assert.equal(resMissing.statusCode, 400);
+
+  const resSsrf = makeRes();
+  await fetchHandler({ method: "GET", headers: {}, query: { url: "http://169.254.169.254/latest/meta-data/" } }, resSsrf);
+  assert.equal(resSsrf.statusCode, 400);
 });
