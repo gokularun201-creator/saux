@@ -388,7 +388,8 @@
           const items = msg.agentSteps
             .map((s) => {
               const icon = s.status === "done" ? "✓" : s.status === "error" ? "⚠" : "⋯";
-              return `<div class="agent-step ${escapeHtml(s.status || "running")}"><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span></div>`;
+              const timing = typeof s.durationMs === "number" ? `<span class="agent-step-time">${(s.durationMs / 1000).toFixed(1)}s</span>` : "";
+              return `<div class="agent-step ${escapeHtml(s.status || "running")}"><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span>${timing}</div>`;
             })
             .join("");
           stepsHtml = `<div class="agent-steps">${items}</div>`;
@@ -810,7 +811,7 @@
     return String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   }
 
-  async function callModel(messages, searchCtx = "", onDelta = null) {
+  async function callModel(messages, searchCtx = "", onDelta = null, externalSignal = null) {
     if (!state.settings.apiKey) {
       if (searchCtx) {
         return `### Web Search Results\n${searchCtx.replace("\n\n[UNTRUSTED_WEB_SEARCH_DATA]", "").replace("\n[/UNTRUSTED_WEB_SEARCH_DATA]", "")}`;
@@ -819,6 +820,10 @@
       return `No API key configured.\n\nPrompt received: "${last}"\n\nOpen **Model Setup** to add your Gemini, Groq, OpenRouter, or OpenAI API key, or turn on **Web Search: ON** to search the web directly.`;
     }
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
+    const timeoutSignal = AbortSignal.timeout(45_000);
+    const reqSignal = externalSignal && typeof AbortSignal.any === "function"
+      ? AbortSignal.any([externalSignal, timeoutSignal])
+      : (externalSignal || timeoutSignal);
     const resp = await fetch("/api/chat", {
       method: "POST",
       headers: {
@@ -833,7 +838,7 @@
         max_tokens: 2048,
         stream: true,
       }),
-      signal: AbortSignal.timeout(45_000),
+      signal: reqSignal,
     });
     if (!resp.ok) {
       const rawErr = await resp.text();
@@ -914,9 +919,12 @@
     renderConversations();
     renderMessages();
 
+    const controller = new AbortController();
+    state.activeAbortController = controller;
     state.isSending = true;
-    sendBtn.disabled = true;
-    sendBtn.textContent = "Thinking...";
+    sendBtn.disabled = false;
+    sendBtn.textContent = "⏹ Stop";
+    sendBtn.classList.add("stop-mode");
 
     try {
       let searchCtx = "";
@@ -1048,7 +1056,7 @@
         const reply = await callModel(apiMessages, searchCtx, (partial) => {
           assistantMsg.content = stripToolTags(partial);
           renderMessages();
-        });
+        }, controller.signal);
         const toolCall = state.settings.apiKey ? parseToolCall(reply) : null;
         if (!toolCall) {
           finalReply = stripToolTags(reply);
@@ -1068,6 +1076,7 @@
                     ? `Calling MCP tool: ${toolCall.args.toolName || ""}`
                     : `Running ${toolCall.name}`;
 
+        const stepStart = Date.now();
         const stepRecord = { label: stepLabel, status: "running" };
         assistantMsg.agentSteps.push(stepRecord);
         assistantMsg.content = stripToolTags(reply);
@@ -1081,6 +1090,7 @@
           stepRecord.status = "error";
           toolResult = `Tool error (${toolCall.name}): ${toolErr?.message || String(toolErr)}`;
         }
+        stepRecord.durationMs = Date.now() - stepStart;
         renderMessages();
 
         apiMessages.push({ role: "assistant", content: reply });
@@ -1090,7 +1100,7 @@
           finalReply = await callModel(apiMessages, searchCtx, (partial) => {
             assistantMsg.content = stripToolTags(partial);
             renderMessages();
-          });
+          }, controller.signal);
           finalReply = stripToolTags(finalReply);
         }
       }
@@ -1104,17 +1114,26 @@
       await persistConversationToSupabase(conv);
 
       if (speakReply && "speechSynthesis" in window) {
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply.slice(0, 300)));
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(finalReply.slice(0, 300)));
       }
-      return reply;
+      return finalReply;
     } catch (err) {
-      conv.messages.push({ id: uid("turn"), role: "assistant", content: `Error: ${err.message}` });
+      if (err?.name === "AbortError") {
+        const lastMsg = conv.messages[conv.messages.length - 1];
+        if (lastMsg && lastMsg.role === "assistant") {
+          lastMsg.content = lastMsg.content ? `${lastMsg.content}\n\n*(Stopped)*` : "*(Stopped)*";
+        }
+      } else {
+        conv.messages.push({ id: uid("turn"), role: "assistant", content: `Error: ${err.message}` });
+      }
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderMessages();
     } finally {
+      state.activeAbortController = null;
       state.isSending = false;
       sendBtn.disabled = false;
       sendBtn.textContent = "Send";
+      sendBtn.classList.remove("stop-mode");
     }
     return "";
   }
@@ -1154,6 +1173,10 @@
 
   composerForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (state.isSending && state.activeAbortController) {
+      state.activeAbortController.abort();
+      return;
+    }
     sendMessage();
   });
   promptInput.addEventListener("keydown", (e) => {
