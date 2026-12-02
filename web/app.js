@@ -1495,11 +1495,11 @@
     }
   });
 
-  fileInput.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
+  async function attachChatFile(file) {
     if (!file) return;
-    const preview = file.type.startsWith("text/") || /\.(md|json|csv|py|js|java|txt)$/i.test(file.name)
-      ? (await file.text()).slice(0, 1500)
+    const isText = file.type.startsWith("text/") || /\.(md|json|csv|py|js|ts|tsx|jsx|html|css|java|txt|xml|yaml|yml|sql|sh)$/i.test(file.name);
+    const preview = isText
+      ? (await file.text()).slice(0, 4000)
       : `[Binary file, ${file.size} bytes]`;
     state.pendingAttachment = { name: file.name, preview };
     attachmentPreview.innerHTML = `<span>Attached: <strong>${escapeHtml(file.name)}</strong></span><button type="button" class="btn-small" id="rmAttachBtn">Remove</button>`;
@@ -1509,7 +1509,30 @@
       attachmentPreview.classList.add("hidden");
       fileInput.value = "";
     });
+  }
+
+  fileInput.addEventListener("change", async (e) => {
+    await attachChatFile(e.target.files?.[0]);
   });
+
+  if (composerForm) {
+    composerForm.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      composerForm.classList.add("drag-over");
+    });
+    composerForm.addEventListener("dragleave", () => {
+      composerForm.classList.remove("drag-over");
+    });
+    composerForm.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      composerForm.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        await attachChatFile(file);
+        promptInput.focus();
+      }
+    });
+  }
 
   workspaceFileInput.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
