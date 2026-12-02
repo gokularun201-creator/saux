@@ -435,6 +435,47 @@
 
         actions.appendChild(copyBtn);
 
+        if ("speechSynthesis" in window) {
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "btn-small";
+          speakBtn.textContent = state.speakingMsgId === msg.id ? "⏹ Stop Audio" : "🔊 Listen";
+          speakBtn.addEventListener("click", () => {
+            const wasThis = state.speakingMsgId === msg.id && window.speechSynthesis.speaking;
+            window.speechSynthesis.cancel();
+            state.speakingMsgId = null;
+            if (wasThis) {
+              renderMessages();
+              return;
+            }
+            const cleanSpeech = String(msg.content || "")
+              .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+              .replace(/[#*_`>~]/g, "")
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 3500);
+            if (!cleanSpeech) return;
+            const utter = new SpeechSynthesisUtterance(cleanSpeech);
+            state.speakingMsgId = msg.id;
+            speakBtn.textContent = "⏹ Stop Audio";
+            utter.onend = () => {
+              if (state.speakingMsgId === msg.id) {
+                state.speakingMsgId = null;
+                renderMessages();
+              }
+            };
+            utter.onerror = () => {
+              if (state.speakingMsgId === msg.id) {
+                state.speakingMsgId = null;
+                renderMessages();
+              }
+            };
+            window.speechSynthesis.speak(utter);
+          });
+          actions.appendChild(speakBtn);
+        }
+
         if (msgIdx === conv.messages.length - 1 && !state.isSending) {
           const regenBtn = document.createElement("button");
           regenBtn.type = "button";
