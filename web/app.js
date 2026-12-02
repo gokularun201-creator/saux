@@ -1919,7 +1919,14 @@
   }
 
   function escapePdfStr(s) {
-    return String(s || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    return String(s || "")
+      .replace(/[\u2013\u2014]/g, "-")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[^\x20-\x7E]/g, " ")
+      .replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(")
+      .replace(/\)/g, "\\)");
   }
 
   function wrapSimpleLine(text, maxChars = 84) {
@@ -2187,11 +2194,14 @@
   function downloadPdfFile(title, bodyText) {
     const blob = buildPdfBlob(title, bodyText);
     const filename = `${(title || "atlas-document").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48)}.pdf`;
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = filename;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   function openDocumentInEditor(title, content) {
