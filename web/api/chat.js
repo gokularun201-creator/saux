@@ -1,5 +1,6 @@
 import { validateSafeExternalUrl } from "./mcp.js";
 
+export const maxDuration = 60;
 const TIMEOUT_MS = 45_000;
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQ = 40;
@@ -77,10 +78,15 @@ export default async function handler(req, res) {
       upstreamHeaders["X-Title"] = "Atlas";
     }
 
+    const payload = { model, messages: sanitizedMessages, max_tokens: maxTokens, stream };
+    if (body?.provider === "groq" && /gpt-oss/i.test(model)) {
+      payload.reasoning_effort = "low";
+    }
+
     const upstream = await fetch(safeEndpoint, {
       method: "POST",
       headers: upstreamHeaders,
-      body: JSON.stringify({ model, messages: sanitizedMessages, max_tokens: maxTokens, stream }),
+      body: JSON.stringify(payload),
       redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

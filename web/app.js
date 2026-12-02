@@ -881,7 +881,7 @@
     return String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   }
 
-  async function callModel(messages, searchCtx = "", onDelta = null, externalSignal = null) {
+  async function callModel(messages, searchCtx = "", onDelta = null, externalSignal = null, allowStream = true) {
     if (!state.settings.apiKey) {
       if (searchCtx) {
         return `### Web Search Results\n${searchCtx.replace("\n\n[UNTRUSTED_WEB_SEARCH_DATA]", "").replace("\n[/UNTRUSTED_WEB_SEARCH_DATA]", "")}`;
@@ -906,7 +906,7 @@
         model: state.settings.model,
         messages,
         max_tokens: 4096,
-        stream: true,
+        stream: allowStream,
       }),
       signal: reqSignal,
     });
@@ -933,30 +933,39 @@
       const decoder = new TextDecoder();
       let buffer = "";
       let fullText = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split(/\r?\n/);
-        buffer = lines.pop() || "";
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed.startsWith("data:")) continue;
-          const payload = trimmed.slice(5).trim();
-          if (payload === "[DONE]") continue;
-          try {
-            const parsed = JSON.parse(payload);
-            const delta = parsed.choices?.[0]?.delta?.content || "";
-            if (delta) {
-              fullText += delta;
-              if (onDelta) onDelta(cleanModelOutput(fullText));
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (payload === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(payload);
+              const delta = parsed.choices?.[0]?.delta?.content || "";
+              if (delta) {
+                fullText += delta;
+                if (onDelta) onDelta(cleanModelOutput(fullText));
+              }
+            } catch {
+              // ignore partial JSON chunks
             }
-          } catch {
-            // ignore partial JSON chunks
           }
         }
+      } catch (streamErr) {
+        if (externalSignal?.aborted || streamErr?.name === "AbortError") throw streamErr;
       }
-      return cleanModelOutput(fullText) || "(Empty response)";
+      const cleaned = cleanModelOutput(fullText);
+      if (cleaned) return cleaned;
+      if (allowStream && !externalSignal?.aborted) {
+        return callModel(messages, searchCtx, onDelta, externalSignal, false);
+      }
+      return "(Empty response)";
     }
 
     const data = await resp.json();
@@ -1035,8 +1044,7 @@
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
         "- mcp_call_tool: {\"url\": \"https://...\", \"toolName\": \"...\", \"arguments\": {}} — run an MCP server tool\n" +
-        "- generate_pdf: {} — enable PDF download & editor buttons when the user asks for a PDF/document\n" +
-        "- generate_html: {} — enable HTML website preview & download buttons when the user asks for a webpage/HTML\n" +
+        "Note: If the user asks for a PDF, document, or HTML website, write the full rich content directly (export buttons are enabled automatically).\n" +
         (activeMcpList.length ? `Enabled MCP servers: ${activeMcpList.join(", ")}\n` : "") +
         "If no tool is needed, respond directly without any [[TOOL:...]] tag.";
 
