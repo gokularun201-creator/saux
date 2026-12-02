@@ -767,6 +767,12 @@
       .limit(40);
 
     if (!convErr && Array.isArray(convs)) {
+      const localMsgMeta = new Map();
+      state.conversations.forEach((lc) => {
+        (lc.messages || []).forEach((lm) => {
+          localMsgMeta.set(lm.id, lm);
+        });
+      });
       const cloudMap = new Map();
       for (const c of convs) {
         const { data: turns } = await supabaseClient
@@ -779,17 +785,26 @@
           title: c.title || "Atlas Chat",
           pinned_at: c.pinned_at ?? null,
           archived_at: c.archived_at ?? null,
-          messages: (turns || []).map((t) => ({
-            id: t.id,
-            role: t.role,
-            content: extractTurnText(t.content_json),
-          })),
+          messages: (turns || []).map((t) => {
+            const cj = t.content_json && typeof t.content_json === "object" ? t.content_json : {};
+            const prev = localMsgMeta.get(t.id);
+            return {
+              id: t.id,
+              role: t.role,
+              content: extractTurnText(t.content_json),
+              providerLabel: cj.providerLabel || prev?.providerLabel || undefined,
+              offerPdf: Boolean(cj.offerPdf ?? prev?.offerPdf),
+              offerHtml: Boolean(cj.offerHtml ?? prev?.offerHtml),
+              agentSteps: Array.isArray(cj.agentSteps) ? cj.agentSteps : prev?.agentSteps,
+            };
+          }),
         });
       }
 
-      // Preserve & push any local-only conversations created before sign-in
+      // Preserve & push any local-only or newer conversations
       for (const localConv of state.conversations) {
-        if (!cloudMap.has(localConv.id)) {
+        const cloudConv = cloudMap.get(localConv.id);
+        if (!cloudConv || (localConv.messages?.length || 0) > (cloudConv.messages?.length || 0)) {
           cloudMap.set(localConv.id, localConv);
           await persistConversationToSupabase(localConv);
         }
@@ -850,7 +865,13 @@
         user_id: state.user.id,
         turn_index: idx,
         role: m.role,
-        content_json: { text: m.content },
+        content_json: {
+          text: m.content,
+          providerLabel: m.providerLabel || undefined,
+          offerPdf: Boolean(m.offerPdf),
+          offerHtml: Boolean(m.offerHtml),
+          agentSteps: Array.isArray(m.agentSteps) && m.agentSteps.length ? m.agentSteps : undefined,
+        },
       }));
       const { error: turnErr } = await supabaseClient.from("conversation_turns").upsert(turnRows);
       if (turnErr) {
