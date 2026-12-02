@@ -978,6 +978,8 @@
         "Available tools:\n" +
         "- web_search: {\"query\": \"search terms\"} — search the live web\n" +
         "- fetch_url: {\"url\": \"https://...\"} — fetch and read the text content of a webpage or API URL\n" +
+        "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
+        "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
@@ -1018,11 +1020,82 @@
         return { name: m[1], args };
       };
 
+      const safeEvaluateMath = (rawExpr) => {
+        const expr = String(rawExpr || "").replace(/\s+/g, "");
+        if (!expr || expr.length > 200 || !/^[0-9+\-*/%^().]+$/.test(expr)) {
+          throw new Error("Invalid arithmetic expression");
+        }
+        let pos = 0;
+        const peek = () => expr[pos] || "";
+        const parseExpr = () => {
+          let val = parseTerm();
+          while (peek() === "+" || peek() === "-") {
+            const op = expr[pos++];
+            const rhs = parseTerm();
+            val = op === "+" ? val + rhs : val - rhs;
+          }
+          return val;
+        };
+        const parseTerm = () => {
+          let val = parsePower();
+          while (peek() === "*" || peek() === "/" || peek() === "%") {
+            const op = expr[pos++];
+            const rhs = parsePower();
+            if ((op === "/" || op === "%") && rhs === 0) throw new Error("Division by zero");
+            val = op === "*" ? val * rhs : op === "/" ? val / rhs : val % rhs;
+          }
+          return val;
+        };
+        const parsePower = () => {
+          const base = parseUnary();
+          if (peek() === "^") {
+            pos++;
+            return Math.pow(base, parsePower());
+          }
+          return base;
+        };
+        const parseUnary = () => {
+          if (peek() === "-") { pos++; return -parseUnary(); }
+          if (peek() === "+") { pos++; return parseUnary(); }
+          return parsePrimary();
+        };
+        const parsePrimary = () => {
+          if (peek() === "(") {
+            pos++;
+            const val = parseExpr();
+            if (expr[pos++] !== ")") throw new Error("Mismatched parentheses");
+            return val;
+          }
+          const start = pos;
+          while (/[0-9.]/.test(peek())) pos++;
+          if (start === pos) throw new Error("Expected number");
+          const num = Number(expr.slice(start, pos));
+          if (!Number.isFinite(num)) throw new Error("Invalid number");
+          return num;
+        };
+        const result = parseExpr();
+        if (pos !== expr.length || !Number.isFinite(result)) throw new Error("Unexpected trailing characters");
+        return result;
+      };
+
       const executeTool = async (name, args) => {
         if (name === "web_search") {
           const q = String(args.query || rawText).slice(0, 200);
           const data = await runAtlasWebSearch(q);
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
+        if (name === "calculate") {
+          const expr = String(args.expression || "").trim();
+          const result = safeEvaluateMath(expr);
+          return `${expr} = ${result}`;
+        }
+        if (name === "get_datetime") {
+          const now = new Date();
+          return JSON.stringify({
+            iso: now.toISOString(),
+            local: now.toLocaleString(),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          });
         }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
@@ -1096,7 +1169,11 @@
             ? `Searching web: ${toolCall.args.query || "..."}`
             : toolCall.name === "fetch_url"
               ? `Reading URL: ${toolCall.args.url || "..."}`
-              : toolCall.name === "save_memory"
+              : toolCall.name === "calculate"
+                ? `Calculating: ${toolCall.args.expression || "..."}`
+                : toolCall.name === "get_datetime"
+                  ? "Checking current date & time"
+                  : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "create_task"
                 ? `Creating task: ${toolCall.args.title || "..."}`
