@@ -1005,6 +1005,7 @@
     if (conv.messages.length === 1) conv.title = (rawText || "Attachment").slice(0, 50);
 
     promptInput.value = "";
+    promptInput.style.height = "auto";
     state.pendingAttachment = null;
     attachmentPreview.classList.add("hidden");
     saveJson(STORAGE_KEYS.conversations, state.conversations);
@@ -1404,6 +1405,11 @@
     }
     sendMessage();
   });
+  function autoResizePrompt() {
+    promptInput.style.height = "auto";
+    promptInput.style.height = `${Math.min(180, promptInput.scrollHeight)}px`;
+  }
+  promptInput.addEventListener("input", autoResizePrompt);
   promptInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
