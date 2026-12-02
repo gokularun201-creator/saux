@@ -422,31 +422,40 @@
           }
         });
 
-        const editDocBtn = document.createElement("button");
-        editDocBtn.type = "button";
-        editDocBtn.className = "btn-small";
-        editDocBtn.textContent = "✏️ Edit Document";
-        editDocBtn.addEventListener("click", () => {
-          openDocumentInEditor(conv.title || "Atlas Document", msg.content);
-        });
+        actions.appendChild(copyBtn);
 
-        const pdfBtn = document.createElement("button");
-        pdfBtn.type = "button";
-        pdfBtn.className = "btn-small";
-        pdfBtn.textContent = "📄 Download PDF";
-        pdfBtn.addEventListener("click", () => {
-          downloadPdfFile(conv.title || "Atlas Document", msg.content);
-        });
+        if (msg.offerPdf || msg.offerHtml) {
+          const editDocBtn = document.createElement("button");
+          editDocBtn.type = "button";
+          editDocBtn.className = "btn-small";
+          editDocBtn.textContent = "✏️ Edit Document";
+          editDocBtn.addEventListener("click", () => {
+            openDocumentInEditor(conv.title || "Atlas Document", msg.content);
+          });
+          actions.appendChild(editDocBtn);
+        }
 
-        const htmlBtn = document.createElement("button");
-        htmlBtn.type = "button";
-        htmlBtn.className = "btn-small";
-        htmlBtn.textContent = "🌐 Download HTML";
-        htmlBtn.addEventListener("click", () => {
-          downloadHtmlFile(conv.title || "Atlas Website", msg.content);
-        });
+        if (msg.offerPdf) {
+          const pdfBtn = document.createElement("button");
+          pdfBtn.type = "button";
+          pdfBtn.className = "btn-small";
+          pdfBtn.textContent = "📄 Download PDF";
+          pdfBtn.addEventListener("click", () => {
+            downloadPdfFile(conv.title || "Atlas Document", msg.content);
+          });
+          actions.appendChild(pdfBtn);
+        }
 
-        actions.append(copyBtn, editDocBtn, pdfBtn, htmlBtn);
+        if (msg.offerHtml) {
+          const htmlBtn = document.createElement("button");
+          htmlBtn.type = "button";
+          htmlBtn.className = "btn-small";
+          htmlBtn.textContent = "🌐 Download HTML";
+          htmlBtn.addEventListener("click", () => {
+            downloadHtmlFile(conv.title || "Atlas Website", msg.content);
+          });
+          actions.appendChild(htmlBtn);
+        }
       }
 
       row.append(bubble, actions);
@@ -932,8 +941,11 @@
         ),
       ];
 
+      const wantsPdf = /\bpdf\b/i.test(rawText) || (/\b(document|resume|report)\b/i.test(rawText) && /\b(create|generate|make|build|write|export|download|give)\b/i.test(rawText));
+      const wantsHtml = /\bhtml\b/i.test(rawText) || (/\b(website|webpage|web\s*page|landing\s*page|portfolio)\b/i.test(rawText) && /\b(create|generate|make|build|write|export|download|design)\b/i.test(rawText));
+
       const providerLabel = state.settings.apiKey ? getProviderLabel(state.settings.provider, state.settings.model) : "Atlas";
-      const assistantMsg = { id: uid("turn"), role: "assistant", content: "", providerLabel };
+      const assistantMsg = { id: uid("turn"), role: "assistant", content: "", providerLabel, offerPdf: wantsPdf, offerHtml: wantsHtml };
       conv.messages.push(assistantMsg);
       renderMessages();
 
@@ -942,6 +954,9 @@
         renderMessages();
       });
       assistantMsg.content = reply;
+      if (/```html\s*\n/i.test(reply)) {
+        assistantMsg.offerHtml = true;
+      }
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderMessages();
       await persistConversationToSupabase(conv);
