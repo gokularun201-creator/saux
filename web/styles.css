@@ -966,3 +966,35 @@ code {
     transform: translateX(0);
   }
 }
+
+/* Autonomous Agent Steps */
+.agent-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.82rem;
+}
+
+.agent-step {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.agent-step.done .agent-step-icon {
+  color: #4ade80;
+}
+
+.agent-step.running .agent-step-icon {
+  color: #60a5fa;
+}
+
+.agent-step.error .agent-step-icon {
+  color: #f87171;
+}
