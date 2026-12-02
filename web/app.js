@@ -528,6 +528,19 @@
         }
 
         if (msg.offerHtml) {
+          const previewHtmlBtn = document.createElement("button");
+          previewHtmlBtn.type = "button";
+          previewHtmlBtn.className = "btn-small";
+          previewHtmlBtn.textContent = "👁 Preview HTML";
+          previewHtmlBtn.addEventListener("click", () => {
+            openDocumentInEditor(conv.title || "Atlas Website", msg.content);
+            if (htmlPreviewFrame) {
+              htmlPreviewFrame.srcdoc = buildHtmlWebsiteFile(conv.title || "Atlas Website", msg.content);
+              htmlPreviewFrame.classList.remove("hidden");
+            }
+          });
+          actions.appendChild(previewHtmlBtn);
+
           const htmlBtn = document.createElement("button");
           htmlBtn.type = "button";
           htmlBtn.className = "btn-small";
