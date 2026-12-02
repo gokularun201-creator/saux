@@ -263,11 +263,12 @@
           return inTitle || inMsgs;
         })
       : state.conversations;
-    convCount.textContent = String(list.length);
+    const sorted = [...list].sort((a, b) => (b.pinned_at || 0) - (a.pinned_at || 0));
+    convCount.textContent = String(sorted.length);
     conversationList.innerHTML = "";
-    list.forEach((conv) => {
+    sorted.forEach((conv) => {
       const row = document.createElement("div");
-      row.className = `conv-item${conv.id === state.activeConvId ? " active" : ""}`;
+      row.className = `conv-item${conv.id === state.activeConvId ? " active" : ""}${conv.pinned_at ? " pinned" : ""}`;
       const title = document.createElement("span");
       title.className = "conv-title";
       title.textContent = conv.title || "New Chat";
@@ -277,6 +278,18 @@
         renderConversations();
         renderMessages();
       });
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = `conv-pin${conv.pinned_at ? " active" : ""}`;
+      pinBtn.title = conv.pinned_at ? "Unpin conversation" : "Pin conversation";
+      pinBtn.textContent = "📌";
+      pinBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        conv.pinned_at = conv.pinned_at ? null : Date.now();
+        saveJson(STORAGE_KEYS.conversations, state.conversations);
+        renderConversations();
+        persistConversationToSupabase(conv);
+      });
       const del = document.createElement("button");
       del.type = "button";
       del.className = "conv-del";
@@ -285,7 +298,7 @@
         e.stopPropagation();
         deleteConversation(conv.id);
       });
-      row.append(title, del);
+      row.append(title, pinBtn, del);
       conversationList.appendChild(row);
     });
   }

@@ -1055,3 +1055,23 @@ code {
   overflow-y: auto;
   resize: none;
 }
+
+.conv-pin {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  font-size: 0.78rem;
+  padding: 0 0.25rem;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.conv-item:hover .conv-pin,
+.conv-pin.active {
+  opacity: 1;
+}
+
+.conv-pin.active {
+  color: #facc15;
+}
