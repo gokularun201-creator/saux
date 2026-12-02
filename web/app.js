@@ -377,7 +377,7 @@
       return;
     }
 
-    conv.messages.forEach((msg) => {
+    conv.messages.forEach((msg, msgIdx) => {
       const row = document.createElement("div");
       row.className = `msg-row ${msg.role}`;
       const bubble = document.createElement("div");
@@ -434,6 +434,25 @@
         });
 
         actions.appendChild(copyBtn);
+
+        if (msgIdx === conv.messages.length - 1 && !state.isSending) {
+          const regenBtn = document.createElement("button");
+          regenBtn.type = "button";
+          regenBtn.className = "btn-small";
+          regenBtn.textContent = "↻ Regenerate";
+          regenBtn.addEventListener("click", () => {
+            if (state.isSending) return;
+            const prevUserIdx = conv.messages.slice(0, msgIdx).findLastIndex((m) => m.role === "user");
+            if (prevUserIdx === -1) return;
+            const prevUserText = String(conv.messages[prevUserIdx].content || "").split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
+            if (!prevUserText) return;
+            conv.messages.splice(prevUserIdx);
+            saveJson(STORAGE_KEYS.conversations, state.conversations);
+            promptInput.value = prevUserText;
+            sendMessage();
+          });
+          actions.appendChild(regenBtn);
+        }
 
         if (msg.offerPdf || msg.offerHtml) {
           const editDocBtn = document.createElement("button");
@@ -1173,6 +1192,16 @@
     switchView("chat");
     renderConversations();
     renderMessages();
+    promptInput.focus();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      newChatBtn.click();
+    } else if (e.key === "Escape" && state.isSending && state.activeAbortController) {
+      state.activeAbortController.abort();
+    }
   });
 
   subtabs.forEach((tab) => {
