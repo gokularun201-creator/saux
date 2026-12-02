@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 
 import mcpHandler, { isPrivateOrReservedIp, validateSafeExternalUrl } from "../api/mcp.js";
 import searchHandler from "../api/search.js";
+import chatHandler from "../api/chat.js";
+import healthHandler from "../api/health.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, "..");
@@ -89,6 +91,39 @@ test("API /api/mcp enforces POST, size limits, and SSRF protection", async () =>
   const resSsrf = makeRes();
   await mcpHandler({ method: "POST", headers: {}, body: { url: "https://169.254.169.254/latest/meta-data/" } }, resSsrf);
   assert.equal(resSsrf.statusCode, 400);
+
+  const resCallToolMissing = makeRes();
+  await mcpHandler({ method: "POST", headers: {}, body: { url: "https://mcp.exa.ai/mcp", action: "call_tool" } }, resCallToolMissing);
+  assert.equal(resCallToolMissing.statusCode, 400);
+});
+
+test("API /api/chat enforces auth, SSRF protection on baseUrl, and payload limits", async () => {
+  const resGet = makeRes();
+  await chatHandler({ method: "GET", headers: {} }, resGet);
+  assert.equal(resGet.statusCode, 405);
+
+  const resNoAuth = makeRes();
+  await chatHandler({ method: "POST", headers: {}, body: {} }, resNoAuth);
+  assert.equal(resNoAuth.statusCode, 401);
+
+  const resSsrf = makeRes();
+  await chatHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer test_key_123456" },
+      body: { baseUrl: "http://169.254.169.254/latest", model: "gpt-4o-mini", messages: [{ role: "user", content: "hi" }] },
+    },
+    resSsrf
+  );
+  assert.equal(resSsrf.statusCode, 400);
+});
+
+test("API /api/health returns backend online status", () => {
+  const resHealth = makeRes();
+  healthHandler({ method: "GET", headers: {} }, resHealth);
+  assert.equal(resHealth.statusCode, 200);
+  assert.equal(resHealth.body.ok, true);
+  assert.ok(resHealth.body.endpoints.includes("/api/chat"));
 });
 
 test("API /api/search enforces GET and query validation", async () => {

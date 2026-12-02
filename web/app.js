@@ -800,18 +800,20 @@
       return `No API key configured.\n\nPrompt received: "${last}"\n\nOpen **Model Setup** to add your Gemini, Groq, OpenRouter, or OpenAI API key, or turn on **Web Search: ON** to search the web directly.`;
     }
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
-    const reqHeaders = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${state.settings.apiKey}`,
-    };
-    if (state.settings.provider === "openrouter") {
-      reqHeaders["HTTP-Referer"] = window.location.origin;
-      reqHeaders["X-Title"] = "Atlas";
-    }
-    const resp = await fetch(`${baseUrl}/chat/completions`, {
+    const resp = await fetch("/api/chat", {
       method: "POST",
-      headers: reqHeaders,
-      body: JSON.stringify({ model: state.settings.model, messages, max_tokens: 2048, stream: true }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${state.settings.apiKey}`,
+      },
+      body: JSON.stringify({
+        baseUrl,
+        provider: state.settings.provider,
+        model: state.settings.model,
+        messages,
+        max_tokens: 2048,
+        stream: true,
+      }),
       signal: AbortSignal.timeout(45_000),
     });
     if (!resp.ok) {
@@ -820,7 +822,7 @@
       let errCode = "";
       try {
         const parsed = JSON.parse(rawErr);
-        errMsg = parsed?.error?.message || rawErr;
+        errMsg = parsed?.error?.message || parsed?.error || rawErr;
         errCode = parsed?.error?.code || parsed?.error?.type || "";
       } catch {
         // keep plain text error
@@ -1181,18 +1183,24 @@
     });
   }
 
-  async function probeMcpServer(url, token = "", targetEl = mcpProbeResult) {
-    targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${escapeHtml(url)}...</p></div></div>`;
+  async function probeMcpServer(url, token = "", targetEl = mcpProbeResult, action = "initialize", sessionId = "") {
+    targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Probing ${escapeHtml(url)} (${escapeHtml(action)})...</p></div></div>`;
     try {
       const headers = token ? { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` } : {};
       const resp = await fetch("/api/mcp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, headers }),
+        body: JSON.stringify({ url, headers, action, sessionId }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
-      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${escapeHtml(data.status)}${data.ok ? " (Connected)" : ""}</strong><p>${escapeHtml((data.body || "(Empty response)").slice(0, 400))}</p></div></div>`;
+      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${escapeHtml(data.status)}${data.ok ? " (Connected)" : ""}</strong><p>${escapeHtml((data.body || "(Empty response)").slice(0, 800))}</p></div><button type="button" class="btn-small" id="mcpListToolsBtn">List Tools</button></div>`;
+      const listBtn = document.getElementById("mcpListToolsBtn");
+      if (listBtn) {
+        listBtn.addEventListener("click", () => {
+          probeMcpServer(url, token, targetEl, "list_tools", data.sessionId || "");
+        });
+      }
     } catch (err) {
       targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>Probe Error</strong><p>${escapeHtml(err.message)}</p></div></div>`;
     }

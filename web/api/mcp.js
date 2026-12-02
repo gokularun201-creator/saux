@@ -39,7 +39,6 @@ export function isPrivateOrReservedIp(ip) {
     return false;
   }
 
-  // IPv6 loopback, unspecified, link-local, unique-local
   if (clean === "::1" || clean === "::") return true;
   if (clean.startsWith("fe80:") || clean.startsWith("fc") || clean.startsWith("fd")) return true;
   return false;
@@ -54,7 +53,7 @@ export async function validateSafeExternalUrl(rawUrl, lookupFn = dns.lookup) {
   }
 
   if (parsed.protocol !== "https:") {
-    throw new Error("Only https:// MCP endpoints are allowed");
+    throw new Error("Only https:// endpoints are allowed");
   }
   if (parsed.username || parsed.password) {
     throw new Error("URL credentials are not allowed");
@@ -84,6 +83,30 @@ export async function validateSafeExternalUrl(rawUrl, lookupFn = dns.lookup) {
   return parsed.toString();
 }
 
+function buildRpcPayload(action, body) {
+  if (action === "list_tools") {
+    return { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} };
+  }
+  if (action === "call_tool") {
+    const toolName = String(body?.toolName || "").trim().slice(0, 120);
+    if (!toolName) {
+      throw new Error("toolName is required for call_tool");
+    }
+    const args = body?.arguments && typeof body.arguments === "object" && !Array.isArray(body.arguments) ? body.arguments : {};
+    return { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: toolName, arguments: args } };
+  }
+  return {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2024-11-05",
+      capabilities: {},
+      clientInfo: { name: "AtlasWeb", version: "1.0" },
+    },
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -108,10 +131,13 @@ export default async function handler(req, res) {
   }
 
   let safeUrl;
+  let rpcPayload;
   try {
     safeUrl = await validateSafeExternalUrl(body?.url);
+    const action = ["initialize", "list_tools", "call_tool"].includes(body?.action) ? body.action : "initialize";
+    rpcPayload = buildRpcPayload(action, body);
   } catch (err) {
-    return res.status(400).json({ error: err.message || "Invalid MCP URL" });
+    return res.status(400).json({ error: err.message || "Invalid MCP request" });
   }
 
   try {
@@ -123,17 +149,9 @@ export default async function handler(req, res) {
     if (typeof customHeaders.Authorization === "string" && customHeaders.Authorization.trim()) {
       headers.Authorization = customHeaders.Authorization.trim().slice(0, 2048);
     }
-
-    const rpcPayload = {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "initialize",
-      params: {
-        protocolVersion: "2024-11-05",
-        capabilities: {},
-        clientInfo: { name: "AtlasWeb", version: "1.0" },
-      },
-    };
+    if (typeof body?.sessionId === "string" && body.sessionId.trim()) {
+      headers["mcp-session-id"] = body.sessionId.trim().slice(0, 256);
+    }
 
     const upstream = await fetch(safeUrl, {
       method: "POST",
@@ -149,9 +167,11 @@ export default async function handler(req, res) {
 
     const rawText = await upstream.text();
     const bounded = rawText.slice(0, MAX_RESPONSE_BYTES);
+    const sessionId = upstream.headers.get("mcp-session-id") || "";
     return res.status(200).json({
       status: upstream.status,
       ok: upstream.ok,
+      sessionId,
       body: bounded.slice(0, 3000),
     });
   } catch {
