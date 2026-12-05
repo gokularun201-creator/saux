@@ -1129,6 +1129,7 @@
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
+        "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- list_tasks: {} — list all saved automation tasks\n" +
         "- delete_task: {\"id\": \"task_id\"} — remove a saved task by ID\n" +
@@ -1264,6 +1265,15 @@
           }
           return text ? `Saved memory (${kind}): ${text}` : "Skipped empty memory.";
         }
+        if (name === "delete_memory") {
+          const q = String(args.query || args.id || "").trim().toLowerCase();
+          if (!q) return "Error: query is required for delete_memory.";
+          const matches = state.memories.filter((m) => m.id.toLowerCase() === q || String(m.text || "").toLowerCase().includes(q));
+          for (const m of matches) {
+            await deleteMemory(m.id);
+          }
+          return matches.length ? `Deleted ${matches.length} matching memor${matches.length === 1 ? "y" : "ies"}.` : `No matching memory found for "${q}".`;
+        }
         if (name === "create_task") {
           const title = String(args.title || "").trim().slice(0, 140);
           const schedule = String(args.schedule || "daily").slice(0, 60);
@@ -1338,7 +1348,9 @@
                   ? "Checking current date & time"
                   : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
-              : toolCall.name === "create_task"
+              : toolCall.name === "delete_memory"
+                ? `Forgetting memory: ${toolCall.args.query || toolCall.args.id || "..."}`
+                : toolCall.name === "create_task"
                 ? `Creating task: ${toolCall.args.title || "..."}`
                 : toolCall.name === "list_tasks"
                   ? "Listing scheduled tasks"
