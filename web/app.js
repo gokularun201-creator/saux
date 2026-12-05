@@ -438,7 +438,13 @@
       actions.className = "msg-actions";
       const meta = document.createElement("span");
       meta.className = "msg-meta";
-      meta.textContent = msg.role === "user" ? "You" : (msg.providerLabel || "Atlas");
+      if (msg.role === "user") {
+        meta.textContent = "You";
+      } else {
+        const baseLabel = msg.providerLabel || "Atlas";
+        const wordCount = msg.content ? msg.content.trim().split(/\s+/).filter(Boolean).length : 0;
+        meta.textContent = wordCount >= 10 ? `${baseLabel} • ${wordCount}w` : baseLabel;
+      }
       actions.appendChild(meta);
 
       if (msg.role === "assistant" && msg.content) {
@@ -1450,7 +1456,14 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "c") {
+      const conv = getActiveConversation();
+      const lastAssistant = conv ? [...conv.messages].reverse().find((m) => m.role === "assistant" && m.content) : null;
+      if (lastAssistant) {
+        e.preventDefault();
+        navigator.clipboard?.writeText(lastAssistant.content).catch(() => {});
+      }
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       newChatBtn.click();
     } else if (e.key === "Escape" && state.isSending && state.activeAbortController) {
