@@ -1130,6 +1130,8 @@
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
+        "- list_tasks: {} — list all saved automation tasks\n" +
+        "- delete_task: {\"id\": \"task_id\"} — remove a saved task by ID\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
         "- mcp_call_tool: {\"url\": \"https://...\", \"toolName\": \"...\", \"arguments\": {}} — run an MCP server tool\n" +
         "Note: If the user asks for a PDF, document, or HTML website, write the full rich content directly (export buttons are enabled automatically).\n" +
@@ -1272,6 +1274,20 @@
           }
           return title ? `Created task (${schedule}): ${title}` : "Skipped empty task.";
         }
+        if (name === "list_tasks") {
+          return JSON.stringify(state.tasks.map((t) => ({ id: t.id, title: t.title, schedule: t.schedule })));
+        }
+        if (name === "delete_task") {
+          const id = String(args.id || "").trim();
+          const before = state.tasks.length;
+          state.tasks = state.tasks.filter((t) => t.id !== id);
+          if (state.tasks.length < before) {
+            saveJson(STORAGE_KEYS.tasks, state.tasks);
+            renderTasks();
+            return `Deleted task ${id}.`;
+          }
+          return `Task not found: ${id}`;
+        }
         if (name === "mcp_list_tools" || name === "mcp_call_tool") {
           const mcpUrl = String(args.url || "").trim();
           if (!mcpUrl) return "Error: url is required for MCP tool.";
@@ -1324,7 +1340,11 @@
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "create_task"
                 ? `Creating task: ${toolCall.args.title || "..."}`
-                : toolCall.name === "mcp_list_tools"
+                : toolCall.name === "list_tasks"
+                  ? "Listing scheduled tasks"
+                  : toolCall.name === "delete_task"
+                    ? `Deleting task: ${toolCall.args.id || "..."}`
+                    : toolCall.name === "mcp_list_tools"
                   ? `Inspecting MCP tools: ${toolCall.args.url || ""}`
                   : toolCall.name === "mcp_call_tool"
                     ? `Calling MCP tool: ${toolCall.args.toolName || ""}`
