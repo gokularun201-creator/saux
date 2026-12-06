@@ -1591,8 +1591,9 @@
       renderMessages();
       await persistConversationToSupabase(conv);
 
-      if (speakReply && "speechSynthesis" in window) {
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(finalReply.slice(0, 300)));
+      if ((speakReply || state.settings.autoSpeak) && "speechSynthesis" in window) {
+        const cleanSpeech = String(finalReply || "").replace(/```[\s\S]*?```/g, " Code block omitted. ").replace(/[#*_`>~]/g, "").replace(/\s+/g, " ").trim();
+        if (cleanSpeech) window.speechSynthesis.speak(new SpeechSynthesisUtterance(cleanSpeech.slice(0, 600)));
       }
       return finalReply;
     } catch (err) {
@@ -2363,6 +2364,7 @@
       model: modelInput.value.trim(),
       apiKey: apiKeyInput.value.trim(),
       systemPrompt: systemPromptInput.value.trim() || DEFAULT_SETTINGS.systemPrompt,
+      autoSpeak: Boolean(document.getElementById("autoSpeakInput")?.checked),
     };
     saveJson(STORAGE_KEYS.settings, state.settings);
     updateProviderBadge();
@@ -2434,6 +2436,8 @@
       statusEl.textContent = `Saved key: ${maskKey(state.settings.apiKey)} (${state.settings.provider})`;
     }
     systemPromptInput.value = state.settings.systemPrompt || DEFAULT_SETTINGS.systemPrompt;
+    const autoSpeakEl = document.getElementById("autoSpeakInput");
+    if (autoSpeakEl) autoSpeakEl.checked = Boolean(state.settings.autoSpeak);
     updateProviderBadge();
 
     renderConversations();
