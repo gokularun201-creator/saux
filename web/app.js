@@ -94,6 +94,7 @@
   const importBackupInput = document.getElementById("importBackupInput");
   const backendHealthBadge = document.getElementById("backendHealthBadge");
   const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+  const clearDoneTasksBtn = document.getElementById("clearDoneTasksBtn");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -731,6 +732,8 @@
   }
 
   function renderTasks() {
+    const tasksTabBtn = document.querySelector('.subtab[data-subtab="tasks"]');
+    if (tasksTabBtn) tasksTabBtn.textContent = state.tasks.length ? `Tasks (${state.tasks.length})` : "Tasks";
     tasksList.innerHTML = "";
     if (!state.tasks.length) {
       tasksList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No scheduled tasks yet.</p></div></div>`;
@@ -1683,6 +1686,16 @@
       if (!window.confirm(`Clear ${unpinned.length} unpinned conversation${unpinned.length === 1 ? "" : "s"}? Pinned chats will be kept.`)) return;
       for (const c of unpinned) {
         await deleteConversation(c.id);
+      }
+    });
+  }
+  if (clearDoneTasksBtn) {
+    clearDoneTasksBtn.addEventListener("click", () => {
+      const before = state.tasks.length;
+      state.tasks = state.tasks.filter((t) => !t.done);
+      if (state.tasks.length < before) {
+        saveJson(STORAGE_KEYS.tasks, state.tasks);
+        renderTasks();
       }
     });
   }
