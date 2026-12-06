@@ -706,6 +706,8 @@
   }
 
   function renderMemories() {
+    const memTabBtn = document.querySelector('.subtab[data-subtab="memory"]');
+    if (memTabBtn) memTabBtn.textContent = state.memories.length ? `Memory (${state.memories.length})` : "Memory";
     memoriesList.innerHTML = "";
     if (!state.memories.length) {
       memoriesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No memories saved yet.</p></div></div>`;
@@ -793,6 +795,8 @@
 
   function renderFiles() {
     saveJson(STORAGE_KEYS.files, state.files);
+    const filesNavBtn = document.querySelector('.nav-item[data-view="files"]');
+    if (filesNavBtn) filesNavBtn.textContent = state.files.length ? `📁 Files (${state.files.length})` : "📁 Files";
     workspaceFilesList.innerHTML = "";
     if (!state.files.length) {
       workspaceFilesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
@@ -2212,6 +2216,8 @@
   }
 
   function renderMcpCatalog() {
+    const mcpNavBtn = document.querySelector('.nav-item[data-view="mcp"]');
+    if (mcpNavBtn) mcpNavBtn.textContent = enabledMcps.size ? `🔌 MCP (${enabledMcps.size})` : "🔌 MCP";
     if (!mcpCatalogList) return;
     const q = (mcpSearchInput?.value || "").trim().toLowerCase();
     const filtered = mcpCatalog.filter((m) => {
