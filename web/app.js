@@ -408,6 +408,9 @@
       if (msg.role === "assistant") {
         let stepsHtml = "";
         if (Array.isArray(msg.agentSteps) && msg.agentSteps.length > 0) {
+          const isRunning = msg.agentSteps.some((s) => s.status === "running");
+          const totalMs = msg.agentSteps.reduce((acc, s) => acc + (typeof s.durationMs === "number" ? s.durationMs : 0), 0);
+          const totalLabel = totalMs > 0 ? ` • ${(totalMs / 1000).toFixed(1)}s` : "";
           const items = msg.agentSteps
             .map((s) => {
               const icon = s.status === "done" ? "✓" : s.status === "error" ? "⚠" : "⋯";
@@ -415,7 +418,7 @@
               return `<div class="agent-step ${escapeHtml(s.status || "running")}"><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span>${timing}</div>`;
             })
             .join("");
-          stepsHtml = `<div class="agent-steps">${items}</div>`;
+          stepsHtml = `<details class="agent-steps"${isRunning ? " open" : ""}><summary class="agent-steps-summary">⚡ ${isRunning ? "Running agent steps" : `Agent used ${msg.agentSteps.length} step${msg.agentSteps.length === 1 ? "" : "s"}`}${escapeHtml(totalLabel)}</summary><div class="agent-steps-list">${items}</div></details>`;
         }
         bubble.innerHTML = stepsHtml + renderSafeMarkdown(msg.content);
         bubble.querySelectorAll(".code-copy-btn").forEach((btn) => {
