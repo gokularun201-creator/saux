@@ -168,3 +168,34 @@ test("API /api/fetch enforces GET, url validation, and SSRF protection", async (
   await fetchHandler({ method: "GET", headers: {}, query: { url: "http://169.254.169.254/latest/meta-data/" } }, resSsrf);
   assert.equal(resSsrf.statusCode, 400);
 });
+
+test("PWA manifest.json is valid standalone config", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(webDir, "manifest.json"), "utf8"));
+  assert.ok(manifest.name);
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.display, "standalone");
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
+});
+
+test("Conditional PDF/HTML/Edit chat buttons and [UNTRUSTED_TOOL_OUTPUT] boundary are preserved", () => {
+  const appJs = fs.readFileSync(path.join(webDir, "app.js"), "utf8");
+  assert.ok(appJs.includes("if (msg.offerPdf || msg.offerHtml)"));
+  assert.ok(appJs.includes("if (msg.offerPdf)"));
+  assert.ok(appJs.includes("if (msg.offerHtml)"));
+  assert.ok(appJs.includes("[UNTRUSTED_TOOL_OUTPUT]"));
+});
+
+test("API /api/chat validates model & messages and exports maxDuration", async () => {
+  const chatSrc = fs.readFileSync(path.join(webDir, "api", "chat.js"), "utf8");
+  assert.ok(chatSrc.includes("export const maxDuration = 60"));
+  const resBad = makeRes();
+  await chatHandler(
+    {
+      method: "POST",
+      headers: { authorization: "Bearer test-key-123" },
+      body: { baseUrl: "https://api.openai.com/v1", model: "", messages: [] },
+    },
+    resBad
+  );
+  assert.equal(resBad.statusCode, 400);
+});
