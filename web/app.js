@@ -1281,6 +1281,7 @@
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
+        "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1444,6 +1445,12 @@
           let bin = "";
           bytes.forEach((b) => { bin += String.fromCharCode(b); });
           return btoa(bin);
+        }
+        if (name === "sha256") {
+          const txt = String(args.text || "").slice(0, 20_000);
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+          const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          return JSON.stringify({ sha256: hex });
         }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
@@ -1613,7 +1620,9 @@
                     ? "Generating UUID v4 identifiers"
                     : toolCall.name === "base64"
                       ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
-                      : toolCall.name === "save_memory"
+                      : toolCall.name === "sha256"
+                        ? "Computing SHA-256 digest"
+                        : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
