@@ -326,28 +326,78 @@
       const lines = prose.split(/\r?\n/);
       let inUl = false;
       let inOl = false;
+      let inTable = false;
+      let tableHeadDone = false;
       const closeLists = () => {
         if (inUl) { html += "</ul>"; inUl = false; }
         if (inOl) { html += "</ol>"; inOl = false; }
       };
-      for (const line of lines) {
-        const trimmed = line.trim();
+      const closeTable = () => {
+        if (inTable) {
+          html += tableHeadDone ? "</tbody></table></div>" : "</thead></table></div>";
+          inTable = false;
+          tableHeadDone = false;
+        }
+      };
+      const splitTableRow = (row) => row.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      for (let li = 0; li < lines.length; li++) {
+        const trimmed = lines[li].trim();
         if (!trimmed) {
           closeLists();
+      closeTable();
+          closeTable();
           continue;
         }
+        if (/^\|.*\|$/.test(trimmed)) {
+          closeLists();
+      closeTable();
+          if (/^\|[\s:-]+(\|[\s:-]+)*\|$/.test(trimmed)) {
+            if (inTable && !tableHeadDone) {
+              html += "</thead><tbody>";
+              tableHeadDone = true;
+            }
+            continue;
+          }
+          const cells = splitTableRow(trimmed);
+          if (!inTable) {
+            const nextTrimmed = (lines[li + 1] || "").trim();
+            const hasSep = /^\|[\s:-]+(\|[\s:-]+)*\|$/.test(nextTrimmed);
+            html += `<div class="md-table-wrap"><table class="md-table">`;
+            if (hasSep) {
+              html += `<thead><tr>${cells.map((c) => `<th>${renderInlineMarkdown(escapeHtml(c))}</th>`).join("")}</tr>`;
+              inTable = true;
+              tableHeadDone = false;
+            } else {
+              html += `<tbody><tr>${cells.map((c) => `<td>${renderInlineMarkdown(escapeHtml(c))}</td>`).join("")}</tr>`;
+              inTable = true;
+              tableHeadDone = true;
+            }
+          } else {
+            html += `<tr>${cells.map((c) => `<td>${renderInlineMarkdown(escapeHtml(c))}</td>`).join("")}</tr>`;
+          }
+          continue;
+        }
+        closeTable();
         const esc = escapeHtml(trimmed);
         if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
           closeLists();
+      closeTable();
           html += `<hr style="border:none;border-top:1px solid var(--border);margin:0.75rem 0;" />`;
+        } else if (/^>\s+/.test(trimmed)) {
+          closeLists();
+      closeTable();
+          html += `<blockquote class="md-quote">${renderInlineMarkdown(escapeHtml(trimmed.replace(/^>\s+/, "")))}</blockquote>`;
         } else if (/^###\s+/.test(trimmed)) {
           closeLists();
+      closeTable();
           html += `<h3>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^###\s+/, "")))}</h3>`;
         } else if (/^##\s+/.test(trimmed)) {
           closeLists();
+      closeTable();
           html += `<h2>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^##\s+/, "")))}</h2>`;
         } else if (/^#\s+/.test(trimmed)) {
           closeLists();
+      closeTable();
           html += `<h1>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^#\s+/, "")))}</h1>`;
         } else if (/^[-*]\s+/.test(trimmed)) {
           if (inOl) { html += "</ol>"; inOl = false; }
@@ -359,10 +409,12 @@
           html += `<li>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^\d+\.\s+/, "")))}</li>`;
         } else {
           closeLists();
+      closeTable();
           html += `<p>${renderInlineMarkdown(esc)}</p>`;
         }
       }
       closeLists();
+      closeTable();
 
       if (i + 2 < parts.length) {
         const lang = escapeHtml(parts[i + 1] || "code");
