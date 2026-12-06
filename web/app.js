@@ -87,6 +87,7 @@
   const openSettingsQuickBtn = document.getElementById("openSettingsQuickBtn");
   const exportChatMdBtn = document.getElementById("exportChatMdBtn");
   const convSearchInput = document.getElementById("convSearchInput");
+  const promptCharCount = document.getElementById("promptCharCount");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -1134,7 +1135,7 @@
     if (conv.messages.length === 1) conv.title = (rawText || "Attachment").slice(0, 50);
 
     promptInput.value = "";
-    promptInput.style.height = "auto";
+    if (typeof autoResizePrompt === "function") autoResizePrompt();
     state.pendingAttachment = null;
     attachmentPreview.classList.add("hidden");
     saveJson(STORAGE_KEYS.conversations, state.conversations);
@@ -1596,6 +1597,11 @@
   function autoResizePrompt() {
     promptInput.style.height = "auto";
     promptInput.style.height = `${Math.min(180, promptInput.scrollHeight)}px`;
+    if (promptCharCount) {
+      const len = promptInput.value.length;
+      promptCharCount.textContent = `${len.toLocaleString()} / 16,000`;
+      promptCharCount.classList.toggle("warn", len > 14_000);
+    }
   }
   promptInput.addEventListener("input", autoResizePrompt);
   promptInput.addEventListener("keydown", (e) => {

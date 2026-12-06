@@ -1133,3 +1133,16 @@ code {
   border-radius: 0 6px 6px 0;
   color: rgba(255, 255, 255, 0.86);
 }
+
+.composer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0.35rem 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+#promptCharCount.warn {
+  color: #fbbf24;
+}
