@@ -89,6 +89,8 @@
   const convSearchInput = document.getElementById("convSearchInput");
   const promptCharCount = document.getElementById("promptCharCount");
   const scrollBottomBtn = document.getElementById("scrollBottomBtn");
+  const exportBackupBtn = document.getElementById("exportBackupBtn");
+  const importBackupInput = document.getElementById("importBackupInput");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -1547,6 +1549,82 @@
     });
     scrollBottomBtn.addEventListener("click", () => {
       messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: "smooth" });
+    });
+  }
+  if (exportBackupBtn) {
+    exportBackupBtn.addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        version: 1,
+        conversations: state.conversations,
+        memories: state.memories,
+        tasks: state.tasks,
+        enabledMcps: Array.from(enabledMcps),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `atlas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      exportBackupBtn.textContent = "Exported ✓";
+      setTimeout(() => { exportBackupBtn.textContent = "⬇ Export Backup (.json)"; }, 1400);
+    });
+  }
+  if (importBackupInput) {
+    importBackupInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed.conversations)) {
+          const existingIds = new Set(state.conversations.map((c) => c.id));
+          parsed.conversations.forEach((c) => {
+            if (c?.id && Array.isArray(c.messages) && !existingIds.has(c.id)) {
+              state.conversations.push(c);
+              existingIds.add(c.id);
+            }
+          });
+          saveJson(STORAGE_KEYS.conversations, state.conversations);
+          renderConversations();
+          renderMessages();
+        }
+        if (Array.isArray(parsed.memories)) {
+          const memIds = new Set(state.memories.map((m) => m.id));
+          parsed.memories.forEach((m) => {
+            if (m?.id && m?.text && !memIds.has(m.id)) {
+              state.memories.push(m);
+              memIds.add(m.id);
+            }
+          });
+          saveJson(STORAGE_KEYS.memories, state.memories);
+          renderMemories();
+        }
+        if (Array.isArray(parsed.tasks)) {
+          const taskIds = new Set(state.tasks.map((t) => t.id));
+          parsed.tasks.forEach((t) => {
+            if (t?.id && t?.title && !taskIds.has(t.id)) {
+              state.tasks.push(t);
+              taskIds.add(t.id);
+            }
+          });
+          saveJson(STORAGE_KEYS.tasks, state.tasks);
+          renderTasks();
+        }
+        if (Array.isArray(parsed.enabledMcps)) {
+          parsed.enabledMcps.forEach((id) => enabledMcps.add(id));
+          saveJson("atlas_web_enabled_mcps_v1", Array.from(enabledMcps));
+          renderMcpCatalog();
+        }
+        alert("Backup imported successfully!");
+      } catch {
+        alert("Invalid backup JSON file.");
+      } finally {
+        importBackupInput.value = "";
+      }
     });
   }
   openSettingsQuickBtn.addEventListener("click", () => switchView("settings"));
