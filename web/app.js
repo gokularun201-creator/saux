@@ -739,10 +739,21 @@
     state.tasks.forEach((t) => {
       const item = document.createElement("div");
       item.className = "list-item";
-      item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(t.schedule)}</strong><p>${escapeHtml(t.title)}</p></div>`;
+      const doneStyle = t.done ? "text-decoration:line-through;opacity:0.55;" : "";
+      item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(t.schedule)}${t.done ? " • Done" : ""}</strong><p style="${doneStyle}">${escapeHtml(t.title)}</p></div>`;
       const actions = document.createElement("div");
       actions.style.display = "flex";
       actions.style.gap = "0.4rem";
+
+      const doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.className = "btn-small";
+      doneBtn.textContent = t.done ? "↩ Reopen" : "✓ Done";
+      doneBtn.addEventListener("click", () => {
+        t.done = !t.done;
+        saveJson(STORAGE_KEYS.tasks, state.tasks);
+        renderTasks();
+      });
 
       const runBtn = document.createElement("button");
       runBtn.type = "button";
@@ -763,7 +774,7 @@
         saveJson(STORAGE_KEYS.tasks, state.tasks);
         renderTasks();
       });
-      actions.append(runBtn, del);
+      actions.append(doneBtn, runBtn, del);
       item.appendChild(actions);
       tasksList.appendChild(item);
     });
