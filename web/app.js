@@ -542,14 +542,18 @@
       actions.className = "msg-actions";
       const meta = document.createElement("span");
       meta.className = "msg-meta";
+      const timeStr = typeof msg.createdAt === "number"
+        ? new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "";
       if (msg.role === "user") {
-        meta.textContent = "You";
+        meta.textContent = timeStr ? `You • ${timeStr}` : "You";
       } else {
         const baseLabel = msg.providerLabel || "Atlas";
         const wordCount = msg.content ? msg.content.trim().split(/\s+/).filter(Boolean).length : 0;
         const parts = [baseLabel];
         if (wordCount >= 10) parts.push(`${wordCount}w`);
         if (typeof msg.responseMs === "number" && msg.responseMs > 0) parts.push(`${(msg.responseMs / 1000).toFixed(1)}s`);
+        if (timeStr) parts.push(timeStr);
         meta.textContent = parts.join(" • ");
       }
       actions.appendChild(meta);
@@ -965,6 +969,7 @@
               offerPdf: Boolean(cj.offerPdf ?? prev?.offerPdf),
               offerHtml: Boolean(cj.offerHtml ?? prev?.offerHtml),
               agentSteps: Array.isArray(cj.agentSteps) ? cj.agentSteps : prev?.agentSteps,
+              createdAt: typeof cj.createdAt === "number" ? cj.createdAt : prev?.createdAt,
             };
           }),
         });
@@ -1040,6 +1045,7 @@
           offerPdf: Boolean(m.offerPdf),
           offerHtml: Boolean(m.offerHtml),
           agentSteps: Array.isArray(m.agentSteps) && m.agentSteps.length ? m.agentSteps : undefined,
+          createdAt: typeof m.createdAt === "number" ? m.createdAt : undefined,
         },
       }));
       const { error: turnErr } = await supabaseClient.from("conversation_turns").upsert(turnRows);
@@ -1225,7 +1231,7 @@
       ? `${rawText}\n\n[UNTRUSTED_FILE_DATA name="${state.pendingAttachment.name}"]\n${state.pendingAttachment.preview.slice(0, 4_000)}\n[/UNTRUSTED_FILE_DATA]`
       : rawText;
 
-    conv.messages.push({ id: uid("turn"), role: "user", content: userContent });
+    conv.messages.push({ id: uid("turn"), role: "user", content: userContent, createdAt: Date.now() });
     if (conv.messages.length === 1) conv.title = (rawText || "Attachment").slice(0, 50);
 
     promptInput.value = "";
@@ -1313,7 +1319,7 @@
 
       const providerLabel = state.settings.apiKey ? getProviderLabel(state.settings.provider, state.settings.model) : "Atlas";
       const turnStart = Date.now();
-      const assistantMsg = { id: uid("turn"), role: "assistant", content: "", providerLabel, offerPdf: wantsPdf, offerHtml: wantsHtml, agentSteps: [] };
+      const assistantMsg = { id: uid("turn"), role: "assistant", content: "", providerLabel, offerPdf: wantsPdf, offerHtml: wantsHtml, agentSteps: [], createdAt: Date.now() };
       conv.messages.push(assistantMsg);
       renderMessages();
 
