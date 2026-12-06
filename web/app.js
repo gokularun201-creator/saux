@@ -92,6 +92,7 @@
   const exportBackupBtn = document.getElementById("exportBackupBtn");
   const importBackupInput = document.getElementById("importBackupInput");
   const backendHealthBadge = document.getElementById("backendHealthBadge");
+  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -1547,6 +1548,16 @@
   navItems.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   if (convSearchInput) {
     convSearchInput.addEventListener("input", () => renderConversations());
+  }
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener("click", async () => {
+      const unpinned = state.conversations.filter((c) => !c.pinned_at);
+      if (!unpinned.length) return;
+      if (!window.confirm(`Clear ${unpinned.length} unpinned conversation${unpinned.length === 1 ? "" : "s"}? Pinned chats will be kept.`)) return;
+      for (const c of unpinned) {
+        await deleteConversation(c.id);
+      }
+    });
   }
   if (messagesContainer && scrollBottomBtn) {
     messagesContainer.addEventListener("scroll", () => {
