@@ -1802,6 +1802,11 @@
         e.preventDefault();
         navigator.clipboard?.writeText(lastAssistant.content).catch(() => {});
       }
+    } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+      if (convSearchInput) {
+        e.preventDefault();
+        convSearchInput.focus();
+      }
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       newChatBtn.click();
@@ -1907,10 +1912,18 @@
     const rec = new SR();
     rec.lang = "en-US";
     voiceInputBtn.classList.add("active");
+    voiceInputBtn.textContent = "🎙️ Listening...";
     rec.onresult = (ev) => {
       promptInput.value = `${promptInput.value} ${ev.results?.[0]?.[0]?.transcript || ""}`.trim();
+      if (typeof autoResizePrompt === "function") autoResizePrompt();
+      promptInput.focus();
     };
-    rec.onend = () => voiceInputBtn.classList.remove("active");
+    const resetVoiceBtn = () => {
+      voiceInputBtn.classList.remove("active");
+      voiceInputBtn.textContent = "🎙️ Voice";
+    };
+    rec.onend = resetVoiceBtn;
+    rec.onerror = resetVoiceBtn;
     rec.start();
   });
 
