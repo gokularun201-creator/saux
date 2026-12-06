@@ -1280,6 +1280,7 @@
         "- count_text_stats: {\"text\": \"...\", \"char\": \"optional letter\"} — count exact words, characters, lines, and optional letter occurrences\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
+        "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1430,6 +1431,19 @@
             ids.push(typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : uid("uuid"));
           }
           return JSON.stringify({ uuids: ids });
+        }
+        if (name === "base64") {
+          const mode = String(args.mode || "encode").toLowerCase();
+          const txt = String(args.text || "").slice(0, 12_000);
+          if (mode === "decode") {
+            const bin = atob(txt.trim());
+            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+          }
+          const bytes = new TextEncoder().encode(txt);
+          let bin = "";
+          bytes.forEach((b) => { bin += String.fromCharCode(b); });
+          return btoa(bin);
         }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
@@ -1597,7 +1611,9 @@
                   ? "Checking current date & time"
                   : toolCall.name === "generate_uuid"
                     ? "Generating UUID v4 identifiers"
-                    : toolCall.name === "save_memory"
+                    : toolCall.name === "base64"
+                      ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
+                      : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
