@@ -2617,11 +2617,30 @@
     downloadHtmlFile(docTitleInput?.value || "Atlas Website", docEditorInput?.value || "");
   });
 
+  const refreshHtmlPreview = () => {
+    if (!htmlPreviewFrame || htmlPreviewFrame.classList.contains("hidden")) return;
+    htmlPreviewFrame.srcdoc = buildHtmlWebsiteFile(docTitleInput?.value || "Atlas Website", docEditorInput?.value || "");
+  };
+
+  let previewDebounce = null;
+  const schedulePreviewRefresh = () => {
+    clearTimeout(previewDebounce);
+    previewDebounce = setTimeout(refreshHtmlPreview, 350);
+  };
+  docEditorInput?.addEventListener("input", schedulePreviewRefresh);
+  docTitleInput?.addEventListener("input", schedulePreviewRefresh);
+
   docPreviewHtmlBtn?.addEventListener("click", () => {
     if (!htmlPreviewFrame) return;
-    const html = buildHtmlWebsiteFile(docTitleInput?.value || "Atlas Website", docEditorInput?.value || "");
-    htmlPreviewFrame.srcdoc = html;
-    htmlPreviewFrame.classList.remove("hidden");
+    const isHidden = htmlPreviewFrame.classList.contains("hidden");
+    if (isHidden) {
+      htmlPreviewFrame.classList.remove("hidden");
+      refreshHtmlPreview();
+      docPreviewHtmlBtn.textContent = "🙈 Hide Preview";
+    } else {
+      htmlPreviewFrame.classList.add("hidden");
+      docPreviewHtmlBtn.textContent = "👁️ Preview Website";
+    }
   });
 
   docDownloadTxtBtn?.addEventListener("click", () => {
