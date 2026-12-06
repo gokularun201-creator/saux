@@ -1146,3 +1146,22 @@ code {
 #promptCharCount.warn {
   color: #fbbf24;
 }
+
+.conv-rename {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  font-size: 0.78rem;
+  padding: 0 0.2rem;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.conv-item:hover .conv-rename {
+  opacity: 1;
+}
+
+.conv-rename:hover {
+  color: #f4f4f5;
+}

@@ -291,6 +291,23 @@
         renderConversations();
         persistConversationToSupabase(conv);
       });
+      const renameBtn = document.createElement("button");
+      renameBtn.type = "button";
+      renameBtn.className = "conv-rename";
+      renameBtn.title = "Rename conversation";
+      renameBtn.textContent = "✎";
+      renameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextTitle = window.prompt("Rename conversation:", conv.title || "New Chat");
+        if (nextTitle === null) return;
+        const cleaned = nextTitle.trim().slice(0, 50);
+        if (!cleaned) return;
+        conv.title = cleaned;
+        saveJson(STORAGE_KEYS.conversations, state.conversations);
+        renderConversations();
+        if (conv.id === state.activeConvId) activeTitle.textContent = cleaned;
+        persistConversationToSupabase(conv);
+      });
       const del = document.createElement("button");
       del.type = "button";
       del.className = "conv-del";
@@ -299,7 +316,7 @@
         e.stopPropagation();
         deleteConversation(conv.id);
       });
-      row.append(title, pinBtn, del);
+      row.append(title, pinBtn, renameBtn, del);
       conversationList.appendChild(row);
     });
   }
