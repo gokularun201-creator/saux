@@ -3046,6 +3046,21 @@
     URL.revokeObjectURL(a.href);
   });
 
+  document.getElementById("docCopyBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("docCopyBtn");
+    const text = docEditorInput?.value || "";
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (btn) {
+        btn.textContent = "Copied ✓";
+        setTimeout(() => { btn.textContent = "📋 Copy"; }, 1200);
+      }
+    } catch {
+      // ignore clipboard denial
+    }
+  });
+
   document.getElementById("docFormatJsonBtn")?.addEventListener("click", () => {
     const btn = document.getElementById("docFormatJsonBtn");
     if (!docEditorInput) return;
