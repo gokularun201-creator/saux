@@ -2995,6 +2995,25 @@
   };
   docEditorInput?.addEventListener("input", schedulePreviewRefresh);
   docTitleInput?.addEventListener("input", schedulePreviewRefresh);
+  if (docEditorInput) {
+    docEditorInput.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      docEditorInput.classList.add("drag-over");
+    });
+    docEditorInput.addEventListener("dragleave", () => {
+      docEditorInput.classList.remove("drag-over");
+    });
+    docEditorInput.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      docEditorInput.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const text = (await file.text()).slice(0, 60_000);
+      if (docTitleInput && file.name) docTitleInput.value = file.name.replace(/\.[^.]+$/, "");
+      docEditorInput.value = text;
+      schedulePreviewRefresh();
+    });
+  }
 
   docPreviewHtmlBtn?.addEventListener("click", () => {
     if (!htmlPreviewFrame) return;
