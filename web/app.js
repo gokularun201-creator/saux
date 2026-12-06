@@ -1218,6 +1218,7 @@
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
+        "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
         "- search_conversations: {\"query\": \"keyword\"} — search past chat conversations for context\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
@@ -1356,6 +1357,13 @@
           }
           return text ? `Saved memory (${kind}): ${text}` : "Skipped empty memory.";
         }
+        if (name === "list_memories") {
+          const q = String(args.query || "").trim().toLowerCase();
+          const filtered = q
+            ? state.memories.filter((m) => String(m.kind || "").toLowerCase().includes(q) || String(m.text || "").toLowerCase().includes(q))
+            : state.memories;
+          return JSON.stringify(filtered.slice(0, 30).map((m) => ({ id: m.id, kind: m.kind, text: m.text })));
+        }
         if (name === "delete_memory") {
           const q = String(args.query || args.id || "").trim().toLowerCase();
           if (!q) return "Error: query is required for delete_memory.";
@@ -1456,7 +1464,9 @@
                   ? "Checking current date & time"
                   : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
-              : toolCall.name === "delete_memory"
+              : toolCall.name === "list_memories"
+                ? "Checking saved memories"
+                : toolCall.name === "delete_memory"
                 ? `Forgetting memory: ${toolCall.args.query || toolCall.args.id || "..."}`
                 : toolCall.name === "search_conversations"
                   ? `Searching history: ${toolCall.args.query || "..."}`
