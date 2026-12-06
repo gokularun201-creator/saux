@@ -24,6 +24,7 @@
     memories: "atlas_web_memories_v1",
     tasks: "atlas_web_tasks_v1",
     calls: "atlas_web_calls_v1",
+    files: "atlas_web_files_v1",
     entered: "atlas_web_entered_v1",
   };
 
@@ -47,7 +48,7 @@
     memories: loadJson(STORAGE_KEYS.memories, []),
     tasks: loadJson(STORAGE_KEYS.tasks, []),
     calls: loadJson(STORAGE_KEYS.calls, []),
-    files: [],
+    files: loadJson(STORAGE_KEYS.files, []),
     settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, {}) },
     webSearchEnabled: false,
     pendingAttachment: null,
@@ -758,18 +759,20 @@
   }
 
   function renderFiles() {
+    saveJson(STORAGE_KEYS.files, state.files);
     workspaceFilesList.innerHTML = "";
     if (!state.files.length) {
       workspaceFilesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
       return;
     }
-    state.files.forEach((f) => {
+    state.files.forEach((f, idx) => {
       const item = document.createElement("div");
       item.className = "list-item";
       item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(f.size)} bytes</strong><p>${escapeHtml(f.name)}</p><p style="color:var(--muted);">${escapeHtml(f.preview.slice(0, 220))}</p></div>`;
       const actions = document.createElement("div");
       actions.style.display = "flex";
       actions.style.gap = "0.4rem";
+      actions.style.flexWrap = "wrap";
 
       const chatBtn = document.createElement("button");
       chatBtn.type = "button";
@@ -782,20 +785,40 @@
         promptInput.focus();
       });
 
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-small";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => {
+        openDocumentInEditor(f.name, f.preview);
+      });
+
       const dlBtn = document.createElement("button");
       dlBtn.type = "button";
       dlBtn.className = "btn-small";
       dlBtn.textContent = "Download";
       dlBtn.addEventListener("click", () => {
         const blob = new Blob([f.preview], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = f.name;
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(a.href);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
       });
 
-      actions.append(chatBtn, dlBtn);
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-small";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => {
+        state.files.splice(idx, 1);
+        renderFiles();
+      });
+
+      actions.append(chatBtn, editBtn, dlBtn, delBtn);
       item.appendChild(actions);
       workspaceFilesList.appendChild(item);
     });
