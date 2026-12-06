@@ -1277,6 +1277,7 @@
         "- web_search: {\"query\": \"search terms\"} — search the live web\n" +
         "- fetch_url: {\"url\": \"https://...\"} — fetch and read the text content of a webpage or API URL\n" +
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
+        "- count_text_stats: {\"text\": \"...\", \"char\": \"optional letter\"} — count exact words, characters, lines, and optional letter occurrences\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
@@ -1396,6 +1397,22 @@
           const expr = String(args.expression || "").trim();
           const result = safeEvaluateMath(expr);
           return `${expr} = ${result}`;
+        }
+        if (name === "count_text_stats") {
+          const txt = String(args.text || "");
+          const targetChar = String(args.char || "").slice(0, 1).toLowerCase();
+          const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+          const lines = txt ? txt.split(/\r?\n/).length : 0;
+          const stats = {
+            characters: txt.length,
+            charactersNoSpaces: txt.replace(/\s+/g, "").length,
+            words,
+            lines,
+          };
+          if (targetChar) {
+            stats[`occurrencesOf_${targetChar}`] = [...txt.toLowerCase()].filter((c) => c === targetChar).length;
+          }
+          return JSON.stringify(stats);
         }
         if (name === "get_datetime") {
           const now = new Date();
@@ -1565,7 +1582,9 @@
               ? `Reading URL: ${toolCall.args.url || "..."}`
               : toolCall.name === "calculate"
                 ? `Calculating: ${toolCall.args.expression || "..."}`
-                : toolCall.name === "get_datetime"
+                : toolCall.name === "count_text_stats"
+                  ? "Counting text statistics"
+                  : toolCall.name === "get_datetime"
                   ? "Checking current date & time"
                   : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
