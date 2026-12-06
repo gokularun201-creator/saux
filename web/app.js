@@ -1750,6 +1750,22 @@
     }
   }
   checkBackendHealth();
+  window.addEventListener("online", () => {
+    checkBackendHealth();
+    if (state.user) flushSyncQueue();
+  });
+  window.addEventListener("offline", () => {
+    if (backendHealthBadge) backendHealthBadge.textContent = "🔴 Offline";
+  });
+  if (providerBadge) {
+    providerBadge.style.cursor = "pointer";
+    providerBadge.title = "Click to switch provider or model";
+    providerBadge.addEventListener("click", () => {
+      switchView("settings");
+      checkBackendHealth();
+      modelInput?.focus();
+    });
+  }
   openSettingsQuickBtn.addEventListener("click", () => {
     switchView("settings");
     checkBackendHealth();
