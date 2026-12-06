@@ -520,7 +520,10 @@
       } else {
         const baseLabel = msg.providerLabel || "Atlas";
         const wordCount = msg.content ? msg.content.trim().split(/\s+/).filter(Boolean).length : 0;
-        meta.textContent = wordCount >= 10 ? `${baseLabel} • ${wordCount}w` : baseLabel;
+        const parts = [baseLabel];
+        if (wordCount >= 10) parts.push(`${wordCount}w`);
+        if (typeof msg.responseMs === "number" && msg.responseMs > 0) parts.push(`${(msg.responseMs / 1000).toFixed(1)}s`);
+        meta.textContent = parts.join(" • ");
       }
       actions.appendChild(meta);
 
@@ -1229,6 +1232,7 @@
       const wantsHtml = /\bhtml\b/i.test(rawText) || (/\b(website|webpage|web\s*page|landing\s*page|portfolio)\b/i.test(rawText) && /\b(create|generate|make|build|write|export|download|design)\b/i.test(rawText));
 
       const providerLabel = state.settings.apiKey ? getProviderLabel(state.settings.provider, state.settings.model) : "Atlas";
+      const turnStart = Date.now();
       const assistantMsg = { id: uid("turn"), role: "assistant", content: "", providerLabel, offerPdf: wantsPdf, offerHtml: wantsHtml, agentSteps: [] };
       conv.messages.push(assistantMsg);
       renderMessages();
@@ -1489,6 +1493,7 @@
       }
 
       assistantMsg.content = finalReply;
+      assistantMsg.responseMs = Date.now() - turnStart;
       if (/```html\s*\n/i.test(finalReply)) {
         assistantMsg.offerHtml = true;
       }
