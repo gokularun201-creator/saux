@@ -450,6 +450,10 @@
 
   function renderMessages() {
     const conv = getActiveConversation();
+    const prevScrollTop = messagesContainer.scrollTop;
+    const wasNearBottom = (messagesContainer.scrollHeight - prevScrollTop - messagesContainer.clientHeight) < 120;
+    const convChanged = state.lastRenderedConvId !== (conv?.id || null);
+    state.lastRenderedConvId = conv?.id || null;
     activeTitle.textContent = conv ? conv.title || "Atlas" : "Keep the conversation going.";
     messagesContainer.innerHTML = "";
 
@@ -672,7 +676,11 @@
       row.append(bubble, actions);
       messagesContainer.appendChild(row);
     });
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    if (wasNearBottom || convChanged) {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    } else {
+      messagesContainer.scrollTop = prevScrollTop;
+    }
   }
 
   function renderMemories() {
