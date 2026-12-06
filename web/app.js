@@ -1282,6 +1282,7 @@
         "- list_workspace_files: {} — list files in the Atlas Files workspace\n" +
         "- read_workspace_file: {\"name\": \"filename\"} — read a file from the Files workspace\n" +
         "- write_workspace_file: {\"name\": \"filename.md\", \"content\": \"...\"} — create or update a file in the Files workspace\n" +
+        "- delete_workspace_file: {\"name\": \"filename.md\"} — remove a file from the Files workspace\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
         "- mcp_call_tool: {\"url\": \"https://...\", \"toolName\": \"...\", \"arguments\": {}} — run an MCP server tool\n" +
         "Note: If the user asks for a PDF, document, or HTML website, write the full rich content directly (export buttons are enabled automatically).\n" +
@@ -1500,6 +1501,17 @@
           renderFiles();
           return `Saved workspace file "${fname}" (${content.length} bytes).`;
         }
+        if (name === "delete_workspace_file") {
+          const fname = String(args.name || "").trim().toLowerCase();
+          if (!fname) return "Error: name is required for delete_workspace_file.";
+          const before = state.files.length;
+          state.files = state.files.filter((x) => String(x.name || "").toLowerCase() !== fname);
+          if (state.files.length < before) {
+            renderFiles();
+            return `Deleted workspace file "${args.name}".`;
+          }
+          return `File not found in workspace: ${args.name}`;
+        }
         if (name === "mcp_list_tools" || name === "mcp_call_tool") {
           const mcpUrl = String(args.url || "").trim();
           if (!mcpUrl) return "Error: url is required for MCP tool.";
@@ -1570,7 +1582,9 @@
                         ? `Reading file: ${toolCall.args.name || "..."}`
                         : toolCall.name === "write_workspace_file"
                           ? `Writing file: ${toolCall.args.name || "..."}`
-                          : toolCall.name === "mcp_list_tools"
+                          : toolCall.name === "delete_workspace_file"
+                            ? `Deleting file: ${toolCall.args.name || "..."}`
+                            : toolCall.name === "mcp_list_tools"
                   ? `Inspecting MCP tools: ${toolCall.args.url || ""}`
                   : toolCall.name === "mcp_call_tool"
                     ? `Calling MCP tool: ${toolCall.args.toolName || ""}`
