@@ -95,6 +95,7 @@
   const backendHealthBadge = document.getElementById("backendHealthBadge");
   const clearHistoryBtn = document.getElementById("clearHistoryBtn");
   const clearDoneTasksBtn = document.getElementById("clearDoneTasksBtn");
+  const memorySearchInput = document.getElementById("memorySearchInput");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -712,12 +713,16 @@
   function renderMemories() {
     const memTabBtn = document.querySelector('.subtab[data-subtab="memory"]');
     if (memTabBtn) memTabBtn.textContent = state.memories.length ? `Memory (${state.memories.length})` : "Memory";
+    const q = (memorySearchInput?.value || "").trim().toLowerCase();
+    const list = q
+      ? state.memories.filter((m) => String(m.kind || "").toLowerCase().includes(q) || String(m.text || "").toLowerCase().includes(q))
+      : state.memories;
     memoriesList.innerHTML = "";
-    if (!state.memories.length) {
-      memoriesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No memories saved yet.</p></div></div>`;
+    if (!list.length) {
+      memoriesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>${q ? "No matching memories." : "No memories saved yet."}</p></div></div>`;
       return;
     }
-    state.memories.forEach((m) => {
+    list.forEach((m) => {
       const item = document.createElement("div");
       item.className = "list-item";
       item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(m.kind)}</strong><p>${escapeHtml(m.text)}</p></div>`;
@@ -1753,6 +1758,9 @@
         await deleteConversation(c.id);
       }
     });
+  }
+  if (memorySearchInput) {
+    memorySearchInput.addEventListener("input", () => renderMemories());
   }
   if (clearDoneTasksBtn) {
     clearDoneTasksBtn.addEventListener("click", () => {
