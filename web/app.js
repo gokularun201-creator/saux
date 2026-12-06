@@ -1185,6 +1185,7 @@
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
+        "- search_conversations: {\"query\": \"keyword\"} — search past chat conversations for context\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- list_tasks: {} — list all saved automation tasks\n" +
         "- delete_task: {\"id\": \"task_id\"} — remove a saved task by ID\n" +
@@ -1329,6 +1330,23 @@
           }
           return matches.length ? `Deleted ${matches.length} matching memor${matches.length === 1 ? "y" : "ies"}.` : `No matching memory found for "${q}".`;
         }
+        if (name === "search_conversations") {
+          const q = String(args.query || "").trim().toLowerCase();
+          if (!q) return "Error: query is required for search_conversations.";
+          const hits = [];
+          for (const c of state.conversations) {
+            const titleMatch = String(c.title || "").toLowerCase().includes(q);
+            const msgMatches = (c.messages || [])
+              .filter((m) => String(m.content || "").toLowerCase().includes(q))
+              .slice(-3)
+              .map((m) => `${m.role}: ${String(m.content || "").slice(0, 240)}`);
+            if (titleMatch || msgMatches.length) {
+              hits.push({ title: c.title || "Chat", matches: msgMatches });
+            }
+            if (hits.length >= 6) break;
+          }
+          return hits.length ? JSON.stringify(hits) : `No past conversations matched "${q}".`;
+        }
         if (name === "create_task") {
           const title = String(args.title || "").trim().slice(0, 140);
           const schedule = String(args.schedule || "daily").slice(0, 60);
@@ -1405,7 +1423,9 @@
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "delete_memory"
                 ? `Forgetting memory: ${toolCall.args.query || toolCall.args.id || "..."}`
-                : toolCall.name === "create_task"
+                : toolCall.name === "search_conversations"
+                  ? `Searching history: ${toolCall.args.query || "..."}`
+                  : toolCall.name === "create_task"
                 ? `Creating task: ${toolCall.args.title || "..."}`
                 : toolCall.name === "list_tasks"
                   ? "Listing scheduled tasks"
