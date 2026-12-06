@@ -1279,6 +1279,7 @@
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
         "- count_text_stats: {\"text\": \"...\", \"char\": \"optional letter\"} — count exact words, characters, lines, and optional letter occurrences\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
+        "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1421,6 +1422,14 @@
             local: now.toLocaleString(),
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
           });
+        }
+        if (name === "generate_uuid") {
+          const count = Math.min(20, Math.max(1, Number(args.count) || 1));
+          const ids = [];
+          for (let i = 0; i < count; i++) {
+            ids.push(typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : uid("uuid"));
+          }
+          return JSON.stringify({ uuids: ids });
         }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
@@ -1586,7 +1595,9 @@
                   ? "Counting text statistics"
                   : toolCall.name === "get_datetime"
                   ? "Checking current date & time"
-                  : toolCall.name === "save_memory"
+                  : toolCall.name === "generate_uuid"
+                    ? "Generating UUID v4 identifiers"
+                    : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
