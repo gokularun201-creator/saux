@@ -2583,6 +2583,22 @@
     renderFiles();
     renderAuthUI();
     loadMcpCatalog();
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const viewParam = (params.get("view") || "").trim().toLowerCase();
+      if (["chat", "personal", "calls", "web", "files", "mcp", "settings", "about"].includes(viewParam)) {
+        switchView(viewParam);
+      }
+      const qParam = (params.get("q") || "").trim().slice(0, 2000);
+      if (qParam && promptInput) {
+        switchView("chat");
+        promptInput.value = qParam;
+        if (typeof autoResizePrompt === "function") autoResizePrompt();
+        promptInput.focus();
+      }
+    } catch {
+      // ignore URL parsing errors
+    }
 
     if (loadJson(STORAGE_KEYS.entered, false)) {
       enterApp();
