@@ -1277,6 +1277,7 @@
         "- search_conversations: {\"query\": \"keyword\"} — search past chat conversations for context\n" +
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- list_tasks: {} — list all saved automation tasks\n" +
+        "- toggle_task: {\"id\": \"task_id\", \"done\": true} — mark a task done or reopen it\n" +
         "- delete_task: {\"id\": \"task_id\"} — remove a saved task by ID\n" +
         "- list_workspace_files: {} — list files in the Atlas Files workspace\n" +
         "- read_workspace_file: {\"name\": \"filename\"} — read a file from the Files workspace\n" +
@@ -1458,7 +1459,16 @@
           return title ? `Created task (${schedule}): ${title}` : "Skipped empty task.";
         }
         if (name === "list_tasks") {
-          return JSON.stringify(state.tasks.map((t) => ({ id: t.id, title: t.title, schedule: t.schedule })));
+          return JSON.stringify(state.tasks.map((t) => ({ id: t.id, title: t.title, schedule: t.schedule, done: Boolean(t.done) })));
+        }
+        if (name === "toggle_task") {
+          const id = String(args.id || "").trim();
+          const task = state.tasks.find((t) => t.id === id);
+          if (!task) return `Task not found: ${id}`;
+          task.done = typeof args.done === "boolean" ? args.done : !task.done;
+          saveJson(STORAGE_KEYS.tasks, state.tasks);
+          renderTasks();
+          return `Task "${task.title}" marked ${task.done ? "done" : "open"}.`;
         }
         if (name === "delete_task") {
           const id = String(args.id || "").trim();
@@ -1550,7 +1560,9 @@
                 ? `Creating task: ${toolCall.args.title || "..."}`
                 : toolCall.name === "list_tasks"
                   ? "Listing scheduled tasks"
-                  : toolCall.name === "delete_task"
+                  : toolCall.name === "toggle_task"
+                    ? `Updating task: ${toolCall.args.id || "..."}`
+                    : toolCall.name === "delete_task"
                     ? `Deleting task: ${toolCall.args.id || "..."}`
                     : toolCall.name === "list_workspace_files"
                       ? "Listing workspace files"
