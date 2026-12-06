@@ -135,6 +135,7 @@
   const apiKeyInput = document.getElementById("apiKeyInput");
   const systemPromptInput = document.getElementById("systemPromptInput");
   const clearKeyBtn = document.getElementById("clearKeyBtn");
+  const testKeyBtn = document.getElementById("testKeyBtn");
 
   function loadJson(key, fallback) {
     try {
@@ -2238,6 +2239,52 @@
     if (statusEl) statusEl.textContent = "API key cleared.";
     updateProviderBadge();
   });
+
+  if (testKeyBtn) {
+    testKeyBtn.addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      const baseUrl = baseUrlInput.value.trim().replace(/\/+$/, "");
+      const model = modelInput.value.trim();
+      const provider = providerSelect.value;
+      const statusEl = document.getElementById("apiKeyStatus");
+      if (!key || !baseUrl || !model) {
+        if (statusEl) statusEl.textContent = "Enter API key, Base URL, and Model first.";
+        return;
+      }
+      testKeyBtn.disabled = true;
+      testKeyBtn.textContent = "Testing...";
+      const started = Date.now();
+      try {
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify({
+            baseUrl,
+            provider,
+            model,
+            messages: [{ role: "user", content: "Reply with OK" }],
+            max_tokens: 16,
+            stream: false,
+          }),
+          signal: AbortSignal.timeout(15_000),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || data?.error || `HTTP ${resp.status}`);
+        }
+        const ms = Date.now() - started;
+        if (statusEl) statusEl.textContent = `✓ Connected to ${provider} (${model}) in ${ms}ms`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `✗ Connection failed: ${err?.message || String(err)}`;
+      } finally {
+        testKeyBtn.disabled = false;
+        testKeyBtn.textContent = "⚡ Test Key";
+      }
+    });
+  }
 
   async function init() {
     providerSelect.value = state.settings.provider || "openai";
