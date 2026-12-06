@@ -2463,6 +2463,7 @@
   const docDownloadPdfBtn = document.getElementById("docDownloadPdfBtn");
   const docDownloadHtmlBtn = document.getElementById("docDownloadHtmlBtn");
   const docPreviewHtmlBtn = document.getElementById("docPreviewHtmlBtn");
+  const docOpenTabHtmlBtn = document.getElementById("docOpenTabHtmlBtn");
   const htmlPreviewFrame = document.getElementById("htmlPreviewFrame");
   const docDownloadTxtBtn = document.getElementById("docDownloadTxtBtn");
   const docSaveWorkspaceBtn = document.getElementById("docSaveWorkspaceBtn");
@@ -2873,6 +2874,14 @@
       htmlPreviewFrame.classList.add("hidden");
       docPreviewHtmlBtn.textContent = "👁️ Preview Website";
     }
+  });
+
+  docOpenTabHtmlBtn?.addEventListener("click", () => {
+    const html = buildHtmlWebsiteFile(docTitleInput?.value || "Atlas Website", docEditorInput?.value || "");
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   });
 
   docDownloadTxtBtn?.addEventListener("click", () => {
