@@ -450,7 +450,7 @@
       if (i + 2 < parts.length) {
         const lang = escapeHtml(parts[i + 1] || "code");
         const code = escapeHtml((parts[i + 2] || "").replace(/\n$/, ""));
-        html += `<div class="code-block"><div class="code-head"><span>${lang}</span><button type="button" class="btn-small code-copy-btn">Copy</button></div><pre><code>${code}</code></pre></div>`;
+        html += `<div class="code-block"><div class="code-head"><span>${lang}</span><div style="display:flex;gap:0.35rem;"><button type="button" class="btn-small code-save-btn" data-lang="${lang}">Save</button><button type="button" class="btn-small code-copy-btn">Copy</button></div></div><pre><code>${code}</code></pre></div>`;
       }
     }
     return html;
@@ -508,6 +508,19 @@
           stepsHtml = `<details class="agent-steps"${isRunning ? " open" : ""}><summary class="agent-steps-summary">⚡ ${isRunning ? "Running agent steps" : `Agent used ${msg.agentSteps.length} step${msg.agentSteps.length === 1 ? "" : "s"}`}${escapeHtml(totalLabel)}</summary><div class="agent-steps-list">${items}</div></details>`;
         }
         bubble.innerHTML = stepsHtml + renderSafeMarkdown(msg.content);
+        bubble.querySelectorAll(".code-save-btn").forEach((btn, idx) => {
+          btn.addEventListener("click", () => {
+            const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
+            const rawLang = (btn.dataset.lang || "txt").toLowerCase();
+            const extMap = { javascript: "js", typescript: "ts", python: "py", markdown: "md", bash: "sh", shell: "sh", code: "txt" };
+            const ext = extMap[rawLang] || rawLang.replace(/[^a-z0-9]/g, "") || "txt";
+            const fname = `snippet-${Date.now().toString(36).slice(-4)}-${idx + 1}.${ext}`;
+            state.files.unshift({ name: fname, size: codeText.length, preview: codeText });
+            renderFiles();
+            btn.textContent = "Saved ✓";
+            setTimeout(() => { btn.textContent = "Save"; }, 1200);
+          });
+        });
         bubble.querySelectorAll(".code-copy-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
