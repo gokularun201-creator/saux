@@ -1982,7 +1982,34 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
-      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${escapeHtml(data.status)}${data.ok ? " (Connected)" : ""}</strong><p>${escapeHtml((data.body || "(Empty response)").slice(0, 800))}</p></div><button type="button" class="btn-small" id="mcpListToolsBtn">List Tools</button></div>`;
+      let toolsHtml = "";
+      if (action === "list_tools" && data.body) {
+        try {
+          const parsedBody = JSON.parse(data.body);
+          const tools = parsedBody?.result?.tools || parsedBody?.tools || [];
+          if (Array.isArray(tools) && tools.length) {
+            toolsHtml = `<div class="mcp-tools-list" style="margin-top:0.5rem;display:flex;flex-direction:column;gap:0.35rem;">${tools
+              .slice(0, 20)
+              .map(
+                (t) =>
+                  `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.35rem 0.5rem;background:rgba(255,255,255,0.04);border-radius:6px;"><div><strong>${escapeHtml(t.name || "tool")}</strong><div style="font-size:0.78rem;opacity:0.75;">${escapeHtml(String(t.description || "").slice(0, 120))}</div></div><button type="button" class="btn-small mcp-run-tool-btn" data-tool="${escapeHtml(t.name || "")}">Use</button></div>`
+              )
+              .join("")}</div>`;
+          }
+        } catch {
+          // fallback to raw body
+        }
+      }
+      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${escapeHtml(data.status)}${data.ok ? " (Connected)" : ""}</strong>${toolsHtml || `<p>${escapeHtml((data.body || "(Empty response)").slice(0, 800))}</p>`}</div><button type="button" class="btn-small" id="mcpListToolsBtn">List Tools</button></div>`;
+      targetEl.querySelectorAll(".mcp-run-tool-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const toolName = btn.dataset.tool || "";
+          switchView("chat");
+          promptInput.value = `Use MCP server ${url} tool "${toolName}" to `;
+          if (typeof autoResizePrompt === "function") autoResizePrompt();
+          promptInput.focus();
+        });
+      });
       const listBtn = document.getElementById("mcpListToolsBtn");
       if (listBtn) {
         listBtn.addEventListener("click", () => {
