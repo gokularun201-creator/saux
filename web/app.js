@@ -2738,9 +2738,19 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
+  function updateDocStats() {
+    const el = document.getElementById("docStats");
+    if (!el || !docEditorInput) return;
+    const text = docEditorInput.value || "";
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const lines = text ? text.split(/\r?\n/).length : 0;
+    el.textContent = `${words.toLocaleString()} words • ${text.length.toLocaleString()} chars • ${lines.toLocaleString()} lines`;
+  }
+
   function openDocumentInEditor(title, content) {
     if (docTitleInput) docTitleInput.value = title || "Atlas Document";
     if (docEditorInput) docEditorInput.value = content || "";
+    updateDocStats();
     switchView("files");
   }
 
@@ -2816,6 +2826,7 @@
 
   let previewDebounce = null;
   const schedulePreviewRefresh = () => {
+    updateDocStats();
     clearTimeout(previewDebounce);
     previewDebounce = setTimeout(refreshHtmlPreview, 350);
   };
