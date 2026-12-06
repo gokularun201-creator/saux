@@ -50,7 +50,7 @@
     calls: loadJson(STORAGE_KEYS.calls, []),
     files: loadJson(STORAGE_KEYS.files, []),
     settings: { ...DEFAULT_SETTINGS, ...loadJson(STORAGE_KEYS.settings, {}) },
-    webSearchEnabled: false,
+    webSearchEnabled: Boolean(loadJson("atlas_web_search_enabled_v1", false)),
     pendingAttachment: null,
     isSending: false,
     voiceRec: null,
@@ -1818,6 +1818,9 @@
         e.preventDefault();
         navigator.clipboard?.writeText(lastAssistant.content).catch(() => {});
       }
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      webSearchToggle?.click();
     } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
       if (convSearchInput) {
         e.preventDefault();
@@ -1862,10 +1865,16 @@
       sendMessage();
     }
   });
-  webSearchToggle.addEventListener("click", () => {
-    state.webSearchEnabled = !state.webSearchEnabled;
+  function syncWebSearchToggleUi() {
+    if (!webSearchToggle) return;
     webSearchToggle.setAttribute("aria-pressed", String(state.webSearchEnabled));
     webSearchToggle.textContent = state.webSearchEnabled ? "🌐 Web Search: ON" : "🌐 Web Search";
+  }
+  syncWebSearchToggleUi();
+  webSearchToggle.addEventListener("click", () => {
+    state.webSearchEnabled = !state.webSearchEnabled;
+    saveJson("atlas_web_search_enabled_v1", state.webSearchEnabled);
+    syncWebSearchToggleUi();
     if (state.webSearchEnabled && promptInput.value.trim()) {
       sendMessage();
     } else {
