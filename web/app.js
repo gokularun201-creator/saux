@@ -1902,14 +1902,44 @@
     e.preventDefault();
     const q = searchTestInput.value.trim();
     if (!q) return;
+    if (/^https?:\/\//i.test(q)) {
+      searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Reading ${escapeHtml(q)}...</p></div></div>`;
+      try {
+        const resp = await fetch(`/api/fetch?url=${encodeURIComponent(q)}`);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(data.title || data.url || q)}</strong><p>${escapeHtml((data.text || "").slice(0, 1200))}</p></div><button type="button" class="btn-small web-ask-btn" data-url="${escapeHtml(safeHttpUrl(q))}">🤖 Summarize</button></div>`;
+        searchTestResults.querySelector(".web-ask-btn")?.addEventListener("click", () => {
+          switchView("chat");
+          promptInput.value = `Fetch and summarize ${q}`;
+          sendMessage();
+        });
+      } catch (err) {
+        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Fetch error: ${escapeHtml(err.message)}</p></div></div>`;
+      }
+      return;
+    }
     searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Searching...</p></div></div>`;
     try {
       const data = await runAtlasWebSearch(q);
       searchTestResults.innerHTML = data.results?.length
         ? data.results
-            .map((r) => `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(r.source)}</strong><p><a href="${escapeHtml(safeHttpUrl(r.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a></p><p>${escapeHtml(r.snippet)}</p></div></div>`)
+            .map((r) => `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(r.source)}</strong><p><a href="${escapeHtml(safeHttpUrl(r.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a></p><p>${escapeHtml(r.snippet)}</p></div><div style="display:flex;gap:0.35rem;flex-shrink:0;"><button type="button" class="btn-small web-read-btn" data-url="${escapeHtml(safeHttpUrl(r.url))}">📖 Read</button><button type="button" class="btn-small web-ask-btn" data-url="${escapeHtml(safeHttpUrl(r.url))}" data-title="${escapeHtml(r.title || "")}">🤖 Ask</button></div></div>`)
             .join("")
         : `<div class="list-item"><div class="list-item-body"><p>No results found.</p></div></div>`;
+      searchTestResults.querySelectorAll(".web-read-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          searchTestInput.value = btn.dataset.url || "";
+          searchTestForm.requestSubmit();
+        });
+      });
+      searchTestResults.querySelectorAll(".web-ask-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchView("chat");
+          promptInput.value = `Read ${btn.dataset.url || ""} and summarize "${btn.dataset.title || "this page"}"`;
+          sendMessage();
+        });
+      });
     } catch (err) {
       searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><p>Search error: ${escapeHtml(err.message)}</p></div></div>`;
     }
