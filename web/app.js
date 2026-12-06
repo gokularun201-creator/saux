@@ -1225,6 +1225,9 @@
         "- create_task: {\"title\": \"task description\", \"schedule\": \"daily|weekly|hourly\"} — create an automation task\n" +
         "- list_tasks: {} — list all saved automation tasks\n" +
         "- delete_task: {\"id\": \"task_id\"} — remove a saved task by ID\n" +
+        "- list_workspace_files: {} — list files in the Atlas Files workspace\n" +
+        "- read_workspace_file: {\"name\": \"filename\"} — read a file from the Files workspace\n" +
+        "- write_workspace_file: {\"name\": \"filename.md\", \"content\": \"...\"} — create or update a file in the Files workspace\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
         "- mcp_call_tool: {\"url\": \"https://...\", \"toolName\": \"...\", \"arguments\": {}} — run an MCP server tool\n" +
         "Note: If the user asks for a PDF, document, or HTML website, write the full rich content directly (export buttons are enabled automatically).\n" +
@@ -1415,6 +1418,25 @@
           }
           return `Task not found: ${id}`;
         }
+        if (name === "list_workspace_files") {
+          return JSON.stringify(state.files.map((f) => ({ name: f.name, size: f.size })));
+        }
+        if (name === "read_workspace_file") {
+          const fname = String(args.name || "").trim().toLowerCase();
+          const f = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+          if (!f) return `File not found in workspace: ${args.name || ""}`;
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${String(f.preview || "").slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
+        if (name === "write_workspace_file") {
+          const fname = String(args.name || "untitled.txt").trim().slice(0, 80) || "untitled.txt";
+          const content = String(args.content || "").slice(0, 20_000);
+          const idx = state.files.findIndex((x) => String(x.name || "").toLowerCase() === fname.toLowerCase());
+          const entry = { name: fname, size: content.length, preview: content };
+          if (idx >= 0) state.files[idx] = entry;
+          else state.files.unshift(entry);
+          renderFiles();
+          return `Saved workspace file "${fname}" (${content.length} bytes).`;
+        }
         if (name === "mcp_list_tools" || name === "mcp_call_tool") {
           const mcpUrl = String(args.url || "").trim();
           if (!mcpUrl) return "Error: url is required for MCP tool.";
@@ -1477,7 +1499,13 @@
                   ? "Listing scheduled tasks"
                   : toolCall.name === "delete_task"
                     ? `Deleting task: ${toolCall.args.id || "..."}`
-                    : toolCall.name === "mcp_list_tools"
+                    : toolCall.name === "list_workspace_files"
+                      ? "Listing workspace files"
+                      : toolCall.name === "read_workspace_file"
+                        ? `Reading file: ${toolCall.args.name || "..."}`
+                        : toolCall.name === "write_workspace_file"
+                          ? `Writing file: ${toolCall.args.name || "..."}`
+                          : toolCall.name === "mcp_list_tools"
                   ? `Inspecting MCP tools: ${toolCall.args.url || ""}`
                   : toolCall.name === "mcp_call_tool"
                     ? `Calling MCP tool: ${toolCall.args.toolName || ""}`
