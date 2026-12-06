@@ -2371,6 +2371,15 @@
     switchView("chat");
   });
 
+  document.querySelectorAll(".persona-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (systemPromptInput && btn.dataset.persona) {
+        systemPromptInput.value = btn.dataset.persona;
+        systemPromptInput.focus();
+      }
+    });
+  });
+
   clearKeyBtn.addEventListener("click", () => {
     apiKeyInput.value = "";
     state.settings.apiKey = "";
