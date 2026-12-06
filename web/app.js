@@ -335,6 +335,12 @@
         const safe = escapeHtml(safeHttpUrl(url));
         return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${label}</a>`;
       })
+      .replace(/(^|[\s(])(https?:\/\/[^\s<>"')]+)/g, (_m, lead, url) => {
+        const clean = url.replace(/[.,;:!?]+$/, "");
+        const trail = url.slice(clean.length);
+        const safe = escapeHtml(safeHttpUrl(clean));
+        return safe === "#" ? `${lead}${url}` : `${lead}<a href="${safe}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`;
+      })
       .replace(/\*\*\*([\s\S]+?)\*\*\*/g, "<strong><em>$1</em></strong>")
       .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[\s(>])\*([^*\n]+?)\*(?=[\s).,!?:;<]|$)/g, "$1<em>$2</em>")
