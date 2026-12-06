@@ -91,6 +91,7 @@
   const scrollBottomBtn = document.getElementById("scrollBottomBtn");
   const exportBackupBtn = document.getElementById("exportBackupBtn");
   const importBackupInput = document.getElementById("importBackupInput");
+  const backendHealthBadge = document.getElementById("backendHealthBadge");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -1627,7 +1628,27 @@
       }
     });
   }
-  openSettingsQuickBtn.addEventListener("click", () => switchView("settings"));
+  async function checkBackendHealth() {
+    if (!backendHealthBadge) return;
+    const start = Date.now();
+    try {
+      const resp = await fetch("/api/health", { signal: AbortSignal.timeout(5000) });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data?.ok) {
+        const ms = Date.now() - start;
+        backendHealthBadge.textContent = `🟢 API Online • ${ms}ms`;
+      } else {
+        backendHealthBadge.textContent = `🟡 API HTTP ${resp.status}`;
+      }
+    } catch {
+      backendHealthBadge.textContent = "🔴 API Offline";
+    }
+  }
+  checkBackendHealth();
+  openSettingsQuickBtn.addEventListener("click", () => {
+    switchView("settings");
+    checkBackendHealth();
+  });
   if (exportChatMdBtn) {
     exportChatMdBtn.addEventListener("click", () => {
       const conv = state.conversations.find((c) => c.id === state.activeConvId);
