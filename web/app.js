@@ -2991,6 +2991,23 @@
     URL.revokeObjectURL(a.href);
   });
 
+  document.getElementById("docFormatJsonBtn")?.addEventListener("click", () => {
+    const btn = document.getElementById("docFormatJsonBtn");
+    if (!docEditorInput) return;
+    const raw = docEditorInput.value.trim();
+    if (!raw) return;
+    try {
+      docEditorInput.value = JSON.stringify(JSON.parse(raw), null, 2);
+      updateDocStats();
+      if (btn) {
+        btn.textContent = "Formatted ✓";
+        setTimeout(() => { btn.textContent = "{ } Format JSON"; }, 1200);
+      }
+    } catch (err) {
+      alert(`Invalid JSON: ${err?.message || String(err)}`);
+    }
+  });
+
   docSaveWorkspaceBtn?.addEventListener("click", () => {
     const name = `${(docTitleInput?.value || "Atlas Document").trim()}.txt`;
     const content = docEditorInput?.value || "";
