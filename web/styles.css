@@ -1165,3 +1165,29 @@ code {
 .conv-rename:hover {
   color: #f4f4f5;
 }
+
+.chat-view {
+  position: relative;
+}
+
+.scroll-bottom-btn {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 7.25rem;
+  z-index: 15;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 18, 22, 0.9);
+  color: #f4f4f5;
+  font-size: 0.78rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.scroll-bottom-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.35);
+}

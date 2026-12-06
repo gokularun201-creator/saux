@@ -88,6 +88,7 @@
   const exportChatMdBtn = document.getElementById("exportChatMdBtn");
   const convSearchInput = document.getElementById("convSearchInput");
   const promptCharCount = document.getElementById("promptCharCount");
+  const scrollBottomBtn = document.getElementById("scrollBottomBtn");
 
   // Chat DOM
   const messagesContainer = document.getElementById("messagesContainer");
@@ -1538,6 +1539,15 @@
   navItems.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   if (convSearchInput) {
     convSearchInput.addEventListener("input", () => renderConversations());
+  }
+  if (messagesContainer && scrollBottomBtn) {
+    messagesContainer.addEventListener("scroll", () => {
+      const distFromBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight;
+      scrollBottomBtn.classList.toggle("hidden", distFromBottom < 120);
+    });
+    scrollBottomBtn.addEventListener("click", () => {
+      messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: "smooth" });
+    });
   }
   openSettingsQuickBtn.addEventListener("click", () => switchView("settings"));
   if (exportChatMdBtn) {
