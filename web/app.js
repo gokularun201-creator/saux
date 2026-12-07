@@ -477,6 +477,7 @@
           <button class="starter-btn" type="button" data-prompt="Search the web for the latest Android release notes.">🌐 Search latest Android news</button>
           <button class="starter-btn" type="button" data-prompt="Help me organize a daily schedule and task checklist.">⏱️ Plan a daily schedule</button>
           <button class="starter-btn" type="button" data-prompt="Summarize Atlas features for voice, files, and MCP.">📱 What can Atlas do?</button>
+          <button class="starter-btn" type="button" data-prompt="Check the current date and time, then create a PDF summary of today's top AI news.">📄 Research &amp; create PDF</button>
         </div>
       `;
       empty.querySelectorAll(".starter-btn").forEach((b) => {
