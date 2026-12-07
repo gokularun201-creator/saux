@@ -2218,13 +2218,13 @@
 
   function renderMcpCategoryChips() {
     if (!mcpCategoryChips) return;
-    const cats = ["all", ...Array.from(new Set(mcpCatalog.map((m) => m.category))).sort()];
+    const cats = ["all", "enabled", ...Array.from(new Set(mcpCatalog.map((m) => m.category))).sort()];
     mcpCategoryChips.innerHTML = "";
     cats.forEach((cat) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `mcp-chip${activeMcpCategory === cat ? " active" : ""}`;
-      btn.textContent = cat === "all" ? `All (${mcpCatalog.length})` : cat;
+      btn.textContent = cat === "all" ? `All (${mcpCatalog.length})` : cat === "enabled" ? `Enabled (${enabledMcps.size})` : cat;
       btn.addEventListener("click", () => {
         activeMcpCategory = cat;
         renderMcpCategoryChips();
@@ -2290,7 +2290,11 @@
     if (!mcpCatalogList) return;
     const q = (mcpSearchInput?.value || "").trim().toLowerCase();
     const filtered = mcpCatalog.filter((m) => {
-      if (activeMcpCategory !== "all" && m.category !== activeMcpCategory) return false;
+      if (activeMcpCategory === "enabled") {
+        if (!enabledMcps.has(m.id)) return false;
+      } else if (activeMcpCategory !== "all" && m.category !== activeMcpCategory) {
+        return false;
+      }
       if (!q) return true;
       return `${m.name} ${m.id} ${m.category} ${m.summary} ${m.endpoint}`.toLowerCase().includes(q);
     });
