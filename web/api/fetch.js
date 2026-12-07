@@ -19,7 +19,7 @@ function checkRateLimit(ip) {
   return entry.count <= RATE_MAX_REQ;
 }
 
-function htmlToReadableText(html) {
+function htmlToReadableText(html, baseUrl = "") {
   const source = String(html || "");
   const titleMatch = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
@@ -27,6 +27,22 @@ function htmlToReadableText(html) {
     source.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["'][^>]*>/i) ||
     source.match(/<meta[^>]+content=["']([^"']*)["'][^>]*name=["']description["'][^>]*>/i);
   const description = descMatch ? descMatch[1].replace(/\s+/g, " ").trim() : "";
+  const links = [];
+  const seenLinks = new Set();
+  for (const m of source.matchAll(/<a[^>]+href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    if (links.length >= 15) break;
+    try {
+      const resolved = new URL(m[1].trim(), baseUrl || undefined);
+      if (resolved.protocol !== "http:" && resolved.protocol !== "https:") continue;
+      const href = resolved.toString().slice(0, 200);
+      if (seenLinks.has(href)) continue;
+      seenLinks.add(href);
+      const label = m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+      links.push({ text: label || href, url: href });
+    } catch {
+      // ignore invalid hrefs
+    }
+  }
   const cleaned = source
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -40,7 +56,7 @@ function htmlToReadableText(html) {
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return { title, description, text: cleaned.slice(0, MAX_TEXT_CHARS) };
+  return { title, description, links, text: cleaned.slice(0, MAX_TEXT_CHARS) };
 }
 
 export default async function handler(req, res) {
@@ -85,8 +101,8 @@ export default async function handler(req, res) {
     const rawText = (await upstream.text()).slice(0, MAX_BYTES);
 
     if (contentType.includes("text/html")) {
-      const { title, description, text } = htmlToReadableText(rawText);
-      return res.status(200).json({ url: safeUrl, contentType, title, description, text });
+      const { title, description, links, text } = htmlToReadableText(rawText, safeUrl);
+      return res.status(200).json({ url: safeUrl, contentType, title, description, links, text });
     }
 
     let text = rawText;
