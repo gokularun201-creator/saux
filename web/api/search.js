@@ -18,6 +18,9 @@ function checkRateLimit(ip) {
 function decodeHtml(str) {
   return String(str || "")
     .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
@@ -57,9 +60,18 @@ export default async function handler(req, res) {
   if (!query) {
     return res.status(400).json({ error: "Missing query parameter 'q'" });
   }
+  const limit = Math.min(8, Math.max(1, Number.parseInt(String(req.query?.limit || "5"), 10) || 5));
 
   try {
     const results = [];
+    const seenUrls = new Set();
+    const pushResult = (item) => {
+      if (results.length >= limit || !item?.url || !item?.title) return;
+      const normUrl = item.url.replace(/\/+$/, "");
+      if (seenUrls.has(normUrl)) return;
+      seenUrls.add(normUrl);
+      results.push(item);
+    };
 
     // 1. DuckDuckGo HTML web search
     try {
@@ -77,12 +89,12 @@ export default async function handler(req, res) {
         const snipRe = /<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/div>/gi;
         const links = [...html.matchAll(linkRe)];
         const snips = [...html.matchAll(snipRe)];
-        for (let i = 0; i < links.length && results.length < 5; i += 1) {
+        for (let i = 0; i < links.length && results.length < limit; i += 1) {
           const url = unwrapDdgUrl(links[i][1]);
           const title = decodeHtml(links[i][2]);
           const snippet = decodeHtml(snips[i]?.[1] || snips[i]?.[2] || "");
           if (title && url) {
-            results.push({ source: "Web", title, snippet: snippet || title, url });
+            pushResult({ source: "Web", title, snippet: snippet || title, url });
           }
         }
       }
@@ -102,7 +114,7 @@ export default async function handler(req, res) {
         if (ddgResp.ok && ddgRaw.trim()) {
           const data = JSON.parse(ddgRaw);
           if (data.AbstractText && data.AbstractURL && /^https?:\/\//i.test(data.AbstractURL)) {
-            results.push({
+            pushResult({
               source: data.AbstractSource || "DuckDuckGo",
               title: data.Heading || query,
               snippet: data.AbstractText.slice(0, 280),
@@ -110,9 +122,9 @@ export default async function handler(req, res) {
             });
           }
           for (const topic of data.RelatedTopics || []) {
-            if (results.length >= 5) break;
+            if (results.length >= limit) break;
             if (topic.Text && topic.FirstURL && /^https?:\/\//i.test(topic.FirstURL)) {
-              results.push({
+              pushResult({
                 source: "DuckDuckGo",
                 title: topic.Text.split(" - ")[0].slice(0, 80),
                 snippet: topic.Text.slice(0, 240),
@@ -128,7 +140,7 @@ export default async function handler(req, res) {
 
     // 3. Wikipedia full-text search fallback
     if (!results.length) {
-      const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&format=json`;
+      const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=${limit}&format=json`;
       const wikiResp = await fetch(wikiUrl, {
         headers: { "User-Agent": "AtlasWeb/1.0 (https://atlas-si.vercel.app)" },
         signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -138,7 +150,7 @@ export default async function handler(req, res) {
         for (const item of data?.query?.search || []) {
           const title = String(item.title || "");
           if (title) {
-            results.push({
+            pushResult({
               source: "Wikipedia",
               title,
               snippet: decodeHtml(item.snippet) || `Wikipedia article for ${title}`,
