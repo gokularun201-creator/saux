@@ -2134,6 +2134,13 @@
     voiceCallStatus.textContent = "Voice session ended.";
   });
 
+  document.getElementById("clearCallHistoryBtn")?.addEventListener("click", () => {
+    if (!state.calls.length) return;
+    state.calls = [];
+    saveJson(STORAGE_KEYS.calls, state.calls);
+    renderCalls();
+  });
+
   memoryForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = memoryText.value.trim();
