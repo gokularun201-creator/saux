@@ -1304,7 +1304,9 @@
         "- delete_task: {\"id\": \"task_id\"} — remove a saved task by ID\n" +
         "- list_workspace_files: {} — list files in the Atlas Files workspace\n" +
         "- read_workspace_file: {\"name\": \"filename\"} — read a file from the Files workspace\n" +
-        "- write_workspace_file: {\"name\": \"filename.md\", \"content\": \"...\"} — create or update a file in the Files workspace\n" +
+        "- write_workspace_file: {\"name\": \"filename.md\", \"content\": \"...\"} — create or overwrite a file in the Files workspace\n" +
+        "- edit_workspace_file: {\"name\": \"filename.md\", \"target\": \"exact text\", \"replacement\": \"new text\"} — replace a specific section in a workspace file\n" +
+        "- search_workspace_files: {\"query\": \"keyword\"} — search filenames and contents across the Files workspace\n" +
         "- delete_workspace_file: {\"name\": \"filename.md\"} — remove a file from the Files workspace\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
         "- mcp_call_tool: {\"url\": \"https://...\", \"toolName\": \"...\", \"arguments\": {}} — run an MCP server tool\n" +
@@ -1567,6 +1569,41 @@
           renderFiles();
           return `Saved workspace file "${fname}" (${content.length} bytes).`;
         }
+        if (name === "edit_workspace_file") {
+          const fname = String(args.name || "").trim().toLowerCase();
+          const target = String(args.target || "");
+          const replacement = String(args.replacement ?? "");
+          if (!fname || !target) return "Error: name and target are required for edit_workspace_file.";
+          const fileEntry = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+          if (!fileEntry) return `File not found in workspace: ${args.name || ""}`;
+          const current = String(fileEntry.preview || "");
+          if (!current.includes(target)) {
+            return `Target text not found in "${fileEntry.name}". Use read_workspace_file to inspect exact contents.`;
+          }
+          const updated = current.replace(target, replacement).slice(0, 20_000);
+          fileEntry.preview = updated;
+          fileEntry.size = updated.length;
+          renderFiles();
+          return `Updated workspace file "${fileEntry.name}" (${updated.length} bytes).`;
+        }
+        if (name === "search_workspace_files") {
+          const q = String(args.query || "").trim().toLowerCase();
+          if (!q) return "Error: query is required for search_workspace_files.";
+          const matches = [];
+          for (const f of state.files) {
+            const nameStr = String(f.name || "");
+            const body = String(f.preview || "");
+            const idx = body.toLowerCase().indexOf(q);
+            if (nameStr.toLowerCase().includes(q) || idx >= 0) {
+              const start = Math.max(0, idx - 60);
+              const snippet = idx >= 0 ? body.slice(start, start + 180).replace(/\s+/g, " ").trim() : body.slice(0, 120).replace(/\s+/g, " ").trim();
+              matches.push({ name: nameStr, size: f.size, snippet });
+            }
+          }
+          return matches.length
+            ? `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(matches.slice(0, 15))}\n[/UNTRUSTED_TOOL_OUTPUT]`
+            : `No workspace files matched "${q}".`;
+        }
         if (name === "delete_workspace_file") {
           const fname = String(args.name || "").trim().toLowerCase();
           if (!fname) return "Error: name is required for delete_workspace_file.";
@@ -1678,7 +1715,11 @@
                         ? `Reading file: ${toolCall.args.name || "..."}`
                         : toolCall.name === "write_workspace_file"
                           ? `Writing file: ${toolCall.args.name || "..."}`
-                          : toolCall.name === "delete_workspace_file"
+                          : toolCall.name === "edit_workspace_file"
+                            ? `Editing file: ${toolCall.args.name || "..."}`
+                            : toolCall.name === "search_workspace_files"
+                              ? `Searching files: ${toolCall.args.query || "..."}`
+                              : toolCall.name === "delete_workspace_file"
                             ? `Deleting file: ${toolCall.args.name || "..."}`
                             : toolCall.name === "mcp_list_tools"
                   ? `Inspecting MCP tools: ${toolCall.args.url || ""}`
