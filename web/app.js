@@ -505,7 +505,8 @@
             .map((s) => {
               const icon = s.status === "done" ? "✓" : s.status === "error" ? "⚠" : "⋯";
               const timing = typeof s.durationMs === "number" ? `<span class="agent-step-time">${(s.durationMs / 1000).toFixed(1)}s</span>` : "";
-              return `<div class="agent-step ${escapeHtml(s.status || "running")}"><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span>${timing}</div>`;
+              const titleAttr = s.preview ? ` title="${escapeHtml(s.preview)}"` : "";
+              return `<div class="agent-step ${escapeHtml(s.status || "running")}"${titleAttr}><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span>${timing}</div>`;
             })
             .join("");
           stepsHtml = `<details class="agent-steps"${isRunning ? " open" : ""}><summary class="agent-steps-summary">⚡ ${isRunning ? "Running agent steps" : `Agent used ${msg.agentSteps.length} step${msg.agentSteps.length === 1 ? "" : "s"}`}${escapeHtml(totalLabel)}</summary><div class="agent-steps-list">${items}</div></details>`;
@@ -1664,7 +1665,7 @@
       };
 
       let finalReply = "";
-      const maxAgentSteps = 5;
+      const maxAgentSteps = 7;
       for (let stepIdx = 0; stepIdx < maxAgentSteps; stepIdx++) {
         const reply = await callModel(apiMessages, searchCtx, (partial) => {
           assistantMsg.content = stripToolTags(partial);
@@ -1742,12 +1743,21 @@
           toolResult = `Tool error (${toolCall.name}): ${toolErr?.message || String(toolErr)}`;
         }
         stepRecord.durationMs = Date.now() - stepStart;
+        stepRecord.preview = String(toolResult || "")
+          .replace(/\[\/?UNTRUSTED_TOOL_OUTPUT\]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 140);
         renderMessages();
 
+        const isLastStep = stepIdx === maxAgentSteps - 1;
+        const nextInstruction = isLastStep
+          ? "This was the final tool step. Do NOT call any more tools; synthesize and provide your complete final answer now."
+          : "Continue and either call another tool or give the final answer.";
         apiMessages.push({ role: "assistant", content: reply });
-        apiMessages.push({ role: "user", content: `Tool result for ${toolCall.name}:\n${toolResult}\nContinue and either call another tool or give the final answer.` });
+        apiMessages.push({ role: "user", content: `Tool result for ${toolCall.name}:\n${toolResult}\n${nextInstruction}` });
 
-        if (stepIdx === maxAgentSteps - 1) {
+        if (isLastStep) {
           finalReply = await callModel(apiMessages, searchCtx, (partial) => {
             assistantMsg.content = stripToolTags(partial);
             renderMessages();
