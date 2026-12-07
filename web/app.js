@@ -1298,6 +1298,7 @@
         "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
+        "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1504,6 +1505,33 @@
           const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
           const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
           return JSON.stringify({ sha256: hex });
+        }
+        if (name === "regex_extract") {
+          const pattern = String(args.pattern || "");
+          if (!pattern || pattern.length > 200) return "Error: pattern (1-200 chars) is required for regex_extract.";
+          const rawFlags = String(args.flags || "g").replace(/[^gimsu]/g, "");
+          const flags = Array.from(new Set((rawFlags.includes("g") ? rawFlags : `${rawFlags}g`).split(""))).join("");
+          let source = String(args.text || "");
+          if (args.file) {
+            const fname = String(args.file || "").trim().toLowerCase();
+            const f = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+            if (!f) return `File not found in workspace: ${args.file}`;
+            source = String(f.preview || "");
+          }
+          source = source.slice(0, 20_000);
+          let re;
+          try {
+            re = new RegExp(pattern, flags);
+          } catch (reErr) {
+            return `Invalid regex pattern: ${reErr?.message || String(reErr)}`;
+          }
+          const matches = [];
+          let m;
+          while ((m = re.exec(source)) !== null && matches.length < 50) {
+            matches.push(m.length > 1 ? { match: m[0], groups: m.slice(1) } : m[0]);
+            if (m[0] === "") re.lastIndex += 1;
+          }
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify({ count: matches.length, matches })}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
@@ -1732,7 +1760,9 @@
                       ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
                       : toolCall.name === "sha256"
                         ? "Computing SHA-256 digest"
-                        : toolCall.name === "save_memory"
+                        : toolCall.name === "regex_extract"
+                          ? `Extracting pattern: ${toolCall.args.pattern || "..."}`
+                          : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
