@@ -3200,6 +3200,7 @@
     if (docTitleInput) docTitleInput.value = title || "Atlas Document";
     if (docEditorInput) docEditorInput.value = content || "";
     updateDocStats();
+    if (typeof refreshHtmlPreview === "function") refreshHtmlPreview();
     switchView("files");
   }
 
@@ -3231,11 +3232,17 @@
     .wrap { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
     header { border-bottom: 1px solid #27272a; padding-bottom: 1rem; margin-bottom: 1.75rem; }
     h1 { margin: 0; font-size: 2rem; }
-    h2, h3 { color: #e4e4e7; margin-top: 1.5rem; }
+    h2, h3, h4 { color: #e4e4e7; margin-top: 1.5rem; }
     a { color: #38bdf8; }
     pre, code { background: #18181b; border: 1px solid #27272a; border-radius: 8px; }
     pre { padding: 0.9rem; overflow-x: auto; }
     code { padding: 0.15rem 0.35rem; }
+    .md-quote { margin: 0.85rem 0; padding: 0.5rem 0.9rem; border-left: 3px solid #38bdf8; background: rgba(56, 189, 248, 0.08); border-radius: 0 6px 6px 0; }
+    .md-hr { border: none; border-top: 1px solid #27272a; margin: 1.25rem 0; }
+    .md-task { list-style: none; margin-left: -1.1rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #27272a; padding: 0.5rem 0.7rem; text-align: left; }
+    th { background: #18181b; }
     .code-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: #a1a1aa; padding: 0.35rem 0.75rem; background: #18181b; }
     .code-copy-btn, .code-save-btn { display: none; }
   </style>
