@@ -3157,7 +3157,7 @@
     pre { padding: 0.9rem; overflow-x: auto; }
     code { padding: 0.15rem 0.35rem; }
     .code-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: #a1a1aa; padding: 0.35rem 0.75rem; background: #18181b; }
-    .code-copy-btn { display: none; }
+    .code-copy-btn, .code-save-btn { display: none; }
   </style>
 </head>
 <body>
@@ -3173,11 +3173,14 @@
     const html = buildHtmlWebsiteFile(title, bodyText);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const filename = `${(title || "atlas-website").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48)}.html`;
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = filename;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   docDownloadPdfBtn?.addEventListener("click", () => {
