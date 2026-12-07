@@ -2089,8 +2089,22 @@
       const lastAssistant = conv ? [...conv.messages].reverse().find((m) => m.role === "assistant" && m.content) : null;
       if (lastAssistant) {
         e.preventDefault();
-        navigator.clipboard?.writeText(lastAssistant.content).catch(() => {});
+        navigator.clipboard?.writeText(lastAssistant.content).then(() => {
+          const copyBtns = Array.from(document.querySelectorAll(".msg-actions .btn-small")).filter((b) => b.textContent === "Copy");
+          const targetBtn = copyBtns[copyBtns.length - 1];
+          if (targetBtn) {
+            targetBtn.textContent = "Copied ✓";
+            setTimeout(() => { targetBtn.textContent = "Copy"; }, 1200);
+          }
+        }).catch(() => {});
       }
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+      e.preventDefault();
+      exportChatMdBtn?.click();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") {
+      e.preventDefault();
+      switchView("chat");
+      promptInput?.focus();
     } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "s") {
       e.preventDefault();
       webSearchToggle?.click();
