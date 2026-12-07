@@ -1910,12 +1910,20 @@
       }
       return finalReply;
     } catch (err) {
-      if (err?.name === "AbortError") {
-        const lastMsg = conv.messages[conv.messages.length - 1];
-        if (lastMsg && lastMsg.role === "assistant") {
-          lastMsg.content = lastMsg.content ? `${lastMsg.content}\n\n*(Stopped)*` : "*(Stopped)*";
+      const lastMsg = conv.messages[conv.messages.length - 1];
+      if (lastMsg && lastMsg.role === "assistant") {
+        if (Array.isArray(lastMsg.agentSteps)) {
+          lastMsg.agentSteps.forEach((s) => {
+            if (s.status === "running") s.status = "error";
+          });
         }
-      } else {
+        lastMsg.responseMs = Date.now() - turnStart;
+        if (err?.name === "AbortError") {
+          lastMsg.content = lastMsg.content ? `${lastMsg.content}\n\n*(Stopped)*` : "*(Stopped)*";
+        } else {
+          lastMsg.content = lastMsg.content ? `${lastMsg.content}\n\nError: ${err.message}` : `Error: ${err.message}`;
+        }
+      } else if (err?.name !== "AbortError") {
         conv.messages.push({ id: uid("turn"), role: "assistant", content: `Error: ${err.message}` });
       }
       saveJson(STORAGE_KEYS.conversations, state.conversations);
