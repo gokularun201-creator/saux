@@ -1794,6 +1794,12 @@
       }
     });
   }
+  document.getElementById("clearWorkspaceFilesBtn")?.addEventListener("click", () => {
+    if (!state.files.length) return;
+    if (!window.confirm(`Clear all ${state.files.length} workspace file${state.files.length === 1 ? "" : "s"}?`)) return;
+    state.files = [];
+    renderFiles();
+  });
   if (messagesContainer && scrollBottomBtn) {
     messagesContainer.addEventListener("scroll", () => {
       const distFromBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight;
