@@ -841,9 +841,10 @@
       chatBtn.className = "btn-small";
       chatBtn.textContent = "Ask in Chat";
       chatBtn.addEventListener("click", () => {
-        state.pendingAttachment = { name: f.name, preview: f.preview };
+        setPendingAttachment(f.name, f.preview);
         switchView("chat");
         promptInput.value = `Analyze the attached file "${f.name}".`;
+        autoResizePrompt();
         promptInput.focus();
       });
 
@@ -2228,20 +2229,24 @@
     }
   });
 
+  function setPendingAttachment(name, preview) {
+    state.pendingAttachment = { name, preview };
+    attachmentPreview.innerHTML = `<span>Attached: <strong>${escapeHtml(name)}</strong></span><button type="button" class="btn-small" id="rmAttachBtn">Remove</button>`;
+    attachmentPreview.classList.remove("hidden");
+    document.getElementById("rmAttachBtn")?.addEventListener("click", () => {
+      state.pendingAttachment = null;
+      attachmentPreview.classList.add("hidden");
+      if (fileInput) fileInput.value = "";
+    });
+  }
+
   async function attachChatFile(file) {
     if (!file) return;
     const isText = file.type.startsWith("text/") || /\.(md|json|csv|py|js|ts|tsx|jsx|html|css|java|txt|xml|yaml|yml|sql|sh)$/i.test(file.name);
     const preview = isText
       ? (await file.text()).slice(0, 4000)
       : `[Binary file, ${file.size} bytes]`;
-    state.pendingAttachment = { name: file.name, preview };
-    attachmentPreview.innerHTML = `<span>Attached: <strong>${escapeHtml(file.name)}</strong></span><button type="button" class="btn-small" id="rmAttachBtn">Remove</button>`;
-    attachmentPreview.classList.remove("hidden");
-    document.getElementById("rmAttachBtn").addEventListener("click", () => {
-      state.pendingAttachment = null;
-      attachmentPreview.classList.add("hidden");
-      fileInput.value = "";
-    });
+    setPendingAttachment(file.name, preview);
   }
 
   fileInput.addEventListener("change", async (e) => {
