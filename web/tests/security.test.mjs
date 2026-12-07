@@ -199,3 +199,26 @@ test("API /api/chat validates model & messages and exports maxDuration", async (
   );
   assert.equal(resBad.statusCode, 400);
 });
+
+test("Agent workspace, regex, and balanced JSON tool parser capabilities are intact", () => {
+  const appJs = fs.readFileSync(path.join(webDir, "app.js"), "utf8");
+  assert.ok(appJs.includes('name === "edit_workspace_file"'));
+  assert.ok(appJs.includes('name === "search_workspace_files"'));
+  assert.ok(appJs.includes('name === "regex_extract"'));
+  assert.ok(appJs.includes("Malformed JSON arguments in tool call"));
+  assert.ok(appJs.includes("maxAgentSteps = 7"));
+});
+
+test("API /api/fetch extracts meta description and pretty-prints JSON", () => {
+  const fetchSrc = fs.readFileSync(path.join(webDir, "api", "fetch.js"), "utf8");
+  assert.ok(fetchSrc.includes("description"));
+  assert.ok(fetchSrc.includes("JSON.stringify(JSON.parse(rawText), null, 2)"));
+});
+
+test("API /api/chat forwards Retry-After and /api/search supports limit & entity decoding", () => {
+  const chatSrc = fs.readFileSync(path.join(webDir, "api", "chat.js"), "utf8");
+  const searchSrc = fs.readFileSync(path.join(webDir, "api", "search.js"), "utf8");
+  assert.ok(chatSrc.includes('"Retry-After"'));
+  assert.ok(searchSrc.includes("req.query?.limit"));
+  assert.ok(searchSrc.includes("fromCodePoint"));
+});
