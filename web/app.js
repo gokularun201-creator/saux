@@ -1084,8 +1084,9 @@
     }
   }
 
-  async function runAtlasWebSearch(query) {
-    const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+  async function runAtlasWebSearch(query, limit = 5) {
+    const safeLimit = Math.min(8, Math.max(1, Number.parseInt(String(limit || 5), 10) || 5));
+    const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=${safeLimit}`);
     if (!resp.ok) throw new Error(`Search HTTP ${resp.status}`);
     return resp.json();
   }
@@ -1290,7 +1291,7 @@
       const agentToolsPrompt =
         "Autonomous Agent Mode: You can execute multi-step tasks autonomously using tools. To invoke a tool, output ONLY a single line in the exact format [[TOOL:tool_name {\"key\":\"value\"}]] and wait for the tool result before giving your final answer.\n" +
         "Available tools:\n" +
-        "- web_search: {\"query\": \"search terms\"} — search the live web\n" +
+        "- web_search: {\"query\": \"search terms\", \"limit\": 5} — search the live web (1-8 results)\n" +
         "- fetch_url: {\"url\": \"https://...\"} — fetch and read the text content of a webpage or API URL\n" +
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
         "- count_text_stats: {\"text\": \"...\", \"char\": \"optional letter\"} — count exact words, characters, lines, and optional letter occurrences\n" +
@@ -1447,7 +1448,7 @@
       const executeTool = async (name, args) => {
         if (name === "web_search") {
           const q = String(args.query || rawText).slice(0, 200);
-          const data = await runAtlasWebSearch(q);
+          const data = await runAtlasWebSearch(q, args.limit);
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
         if (name === "calculate") {
