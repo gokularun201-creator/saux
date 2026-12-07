@@ -3054,15 +3054,24 @@
         continue;
       }
       if (blk.type === "code") {
-        const boxH = blk.lines.length * 12 + 12;
-        ensureSpace(boxH + 6);
-        cmds.push(`0.94 0.95 0.97 rg 46 ${y - boxH + 10} 520 ${boxH} re f`);
-        cmds.push(`0.82 0.85 0.90 RG 0.6 w 46 ${y - boxH + 10} 520 ${boxH} re S`);
-        for (const cl of blk.lines) {
-          cmds.push(`BT /F3 9 Tf 0.12 0.16 0.23 rg 54 ${y - 4} Td (${escapePdfStr(cl)}) Tj ET`);
-          y -= 12;
+        let idx = 0;
+        while (idx < blk.lines.length) {
+          if (y - 24 < 56) {
+            pages.push(cmds);
+            startPage(false);
+          }
+          const maxLinesHere = Math.max(1, Math.floor((y - 68) / 12));
+          const chunk = blk.lines.slice(idx, idx + maxLinesHere);
+          idx += chunk.length;
+          const boxH = chunk.length * 12 + 12;
+          cmds.push(`0.94 0.95 0.97 rg 46 ${y - boxH + 10} 520 ${boxH} re f`);
+          cmds.push(`0.82 0.85 0.90 RG 0.6 w 46 ${y - boxH + 10} 520 ${boxH} re S`);
+          for (const cl of chunk) {
+            cmds.push(`BT /F3 9 Tf 0.12 0.16 0.23 rg 54 ${y - 4} Td (${escapePdfStr(cl)}) Tj ET`);
+            y -= 12;
+          }
+          y -= 10;
         }
-        y -= 10;
         continue;
       }
       if (blk.type === "table") {
