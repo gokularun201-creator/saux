@@ -420,6 +420,14 @@
           closeLists();
       closeTable();
           html += `<blockquote class="md-quote">${renderInlineMarkdown(escapeHtml(trimmed.replace(/^>\s+/, "")))}</blockquote>`;
+        } else if (/^(?:---|\*\*\*|___)$/.test(trimmed)) {
+          closeLists();
+          closeTable();
+          html += "<hr class=\"md-hr\" />";
+        } else if (/^####\s+/.test(trimmed)) {
+          closeLists();
+          closeTable();
+          html += `<h4>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^####\s+/, "")))}</h4>`;
         } else if (/^###\s+/.test(trimmed)) {
           closeLists();
       closeTable();
@@ -432,6 +440,12 @@
           closeLists();
       closeTable();
           html += `<h1>${renderInlineMarkdown(escapeHtml(trimmed.replace(/^#\s+/, "")))}</h1>`;
+        } else if (/^[-*]\s+\[( |x|X)\]\s+/.test(trimmed)) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          const checked = /^[-*]\s+\[(x|X)\]\s+/.test(trimmed);
+          const itemText = trimmed.replace(/^[-*]\s+\[(?: |x|X)\]\s+/, "");
+          html += `<li class="md-task">${checked ? "☑" : "☐"} ${renderInlineMarkdown(escapeHtml(itemText))}</li>`;
         } else if (/^[-*]\s+/.test(trimmed)) {
           if (inOl) { html += "</ol>"; inOl = false; }
           if (!inUl) { html += "<ul>"; inUl = true; }
