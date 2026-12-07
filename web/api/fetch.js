@@ -20,9 +20,14 @@ function checkRateLimit(ip) {
 }
 
 function htmlToReadableText(html) {
-  const titleMatch = String(html || "").match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const source = String(html || "");
+  const titleMatch = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
-  const cleaned = String(html || "")
+  const descMatch =
+    source.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["'][^>]*>/i) ||
+    source.match(/<meta[^>]+content=["']([^"']*)["'][^>]*name=["']description["'][^>]*>/i);
+  const description = descMatch ? descMatch[1].replace(/\s+/g, " ").trim() : "";
+  const cleaned = source
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
@@ -35,7 +40,7 @@ function htmlToReadableText(html) {
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return { title, text: cleaned.slice(0, MAX_TEXT_CHARS) };
+  return { title, description, text: cleaned.slice(0, MAX_TEXT_CHARS) };
 }
 
 export default async function handler(req, res) {
@@ -80,15 +85,25 @@ export default async function handler(req, res) {
     const rawText = (await upstream.text()).slice(0, MAX_BYTES);
 
     if (contentType.includes("text/html")) {
-      const { title, text } = htmlToReadableText(rawText);
-      return res.status(200).json({ url: safeUrl, contentType, title, text });
+      const { title, description, text } = htmlToReadableText(rawText);
+      return res.status(200).json({ url: safeUrl, contentType, title, description, text });
+    }
+
+    let text = rawText;
+    if (contentType.includes("application/json")) {
+      try {
+        text = JSON.stringify(JSON.parse(rawText), null, 2);
+      } catch {
+        text = rawText;
+      }
     }
 
     return res.status(200).json({
       url: safeUrl,
       contentType,
       title: "",
-      text: rawText.slice(0, MAX_TEXT_CHARS),
+      description: "",
+      text: text.slice(0, MAX_TEXT_CHARS),
     });
   } catch (err) {
     return res.status(502).json({ error: `Fetch failed: ${err?.message || String(err)}` });
