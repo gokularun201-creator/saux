@@ -1332,19 +1332,54 @@
       conv.messages.push(assistantMsg);
       renderMessages();
 
-      const stripToolTags = (txt) => String(txt || "").replace(/\[\[TOOL:[a-zA-Z0-9_]+(?:\s+\{[\s\S]*?\})?\]\]/g, "").trim();
+      const stripToolTags = (txt) =>
+        String(txt || "")
+          .replace(/\[\[TOOL:[a-zA-Z0-9_]+(?:\s+\{[\s\S]*?\})?\]\]/g, "")
+          .replace(/\[\[TOOL:[^\]]*$/g, "")
+          .trim();
       const parseToolCall = (txt) => {
-        const m = String(txt || "").match(/\[\[TOOL:([a-zA-Z0-9_]+)(?:\s+(\{[\s\S]*?\}))?\]\]/);
-        if (!m) return null;
-        let args = {};
-        if (m[2]) {
-          try {
-            args = JSON.parse(m[2]);
-          } catch {
-            args = {};
+        const s = String(txt || "");
+        const head = s.match(/\[\[TOOL:([a-zA-Z0-9_]+)(?:\s+(\{)|\s*\]\])/);
+        if (!head) return null;
+        const name = head[1];
+        if (!head[2]) return { name, args: {} };
+        const jsonStart = s.indexOf("{", head.index);
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+        let jsonEnd = -1;
+        for (let i = jsonStart; i < s.length; i++) {
+          const ch = s[i];
+          if (inString) {
+            if (escaped) escaped = false;
+            else if (ch === "\\") escaped = true;
+            else if (ch === "\"") inString = false;
+            continue;
+          }
+          if (ch === "\"") inString = true;
+          else if (ch === "{") depth++;
+          else if (ch === "}") {
+            depth--;
+            if (depth === 0) {
+              jsonEnd = i;
+              break;
+            }
           }
         }
-        return { name: m[1], args };
+        if (jsonEnd < 0) return null;
+        const afterJson = s.slice(jsonEnd + 1).trimStart();
+        if (!afterJson.startsWith("]]")) return null;
+        const rawJson = s.slice(jsonStart, jsonEnd + 1);
+        try {
+          return { name, args: JSON.parse(rawJson) };
+        } catch {
+          try {
+            const repaired = rawJson.replace(/,\s*([}\]])/g, "$1");
+            return { name, args: JSON.parse(repaired) };
+          } catch {
+            return { name, args: {}, parseError: "Malformed JSON arguments in tool call" };
+          }
+        }
       };
 
       const safeEvaluateMath = (rawExpr) => {
@@ -1736,6 +1771,7 @@
 
         let toolResult = "";
         try {
+          if (toolCall.parseError) throw new Error(toolCall.parseError);
           toolResult = await executeTool(toolCall.name, toolCall.args);
           stepRecord.status = "done";
         } catch (toolErr) {
