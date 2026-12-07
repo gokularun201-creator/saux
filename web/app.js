@@ -1123,12 +1123,13 @@
       return `No API key configured.\n\nPrompt received: "${last}"\n\nOpen **Model Setup** to add your Gemini, Groq, OpenRouter, or OpenAI API key, or turn on **Web Search: ON** to search the web directly.`;
     }
     const baseUrl = state.settings.baseUrl.replace(/\/+$/, "");
-    const timeoutSignal = AbortSignal.timeout(45_000);
-    const reqSignal = externalSignal && typeof AbortSignal.any === "function"
-      ? AbortSignal.any([externalSignal, timeoutSignal])
-      : (externalSignal || timeoutSignal);
     let resp;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    const maxAttempts = 3;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const timeoutSignal = AbortSignal.timeout(45_000);
+      const reqSignal = externalSignal && typeof AbortSignal.any === "function"
+        ? AbortSignal.any([externalSignal, timeoutSignal])
+        : (externalSignal || timeoutSignal);
       try {
         resp = await fetch("/api/chat", {
           method: "POST",
@@ -1147,8 +1148,8 @@
           signal: reqSignal,
         });
       } catch (fetchErr) {
-        if (attempt === 0 && !externalSignal?.aborted && fetchErr?.name !== "AbortError") {
-          await new Promise((r) => setTimeout(r, 1200));
+        if (attempt < maxAttempts - 1 && !externalSignal?.aborted && fetchErr?.name !== "AbortError") {
+          await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
           continue;
         }
         throw fetchErr;
@@ -1169,9 +1170,11 @@
       if (isQuotaErr) {
         throw new Error(`No API credits remaining (HTTP 429). Add billing credits to this provider or switch to a free Groq / OpenRouter key in Model Setup. (${errMsg})`);
       }
-      const isTransient = [429, 502, 503, 504].includes(resp.status);
-      if (attempt === 0 && isTransient && !externalSignal?.aborted) {
-        await new Promise((r) => setTimeout(r, 1200));
+      const isTransient = [408, 429, 502, 503, 504].includes(resp.status);
+      if (attempt < maxAttempts - 1 && isTransient && !externalSignal?.aborted) {
+        const retryAfterSec = Number.parseFloat(resp.headers.get("retry-after") || "0");
+        const delayMs = retryAfterSec > 0 ? Math.min(5000, Math.max(1200, retryAfterSec * 1000)) : 1200 * (attempt + 1);
+        await new Promise((r) => setTimeout(r, delayMs));
         continue;
       }
       throw new Error(`Provider HTTP ${resp.status}: ${errMsg}`);
