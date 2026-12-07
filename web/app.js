@@ -1580,10 +1580,17 @@
         if (name === "mcp_list_tools" || name === "mcp_call_tool") {
           const mcpUrl = String(args.url || "").trim();
           if (!mcpUrl) return "Error: url is required for MCP tool.";
+          const matchedPreset = Array.isArray(mcpCatalog)
+            ? mcpCatalog.find((m) => m.endpoint && m.endpoint === mcpUrl)
+            : null;
+          const firstField = matchedPreset?.fields?.[0];
+          const savedToken = firstField ? (mcpSecrets[`${matchedPreset.id}:${firstField.id}`] || "").trim() : "";
+          const token = savedToken || mcpTokenInput?.value.trim() || "";
+          const mcpHeaders = token ? { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` } : {};
           const payload =
             name === "mcp_list_tools"
-              ? { url: mcpUrl, action: "list_tools" }
-              : { url: mcpUrl, action: "call_tool", toolName: String(args.toolName || ""), arguments: args.arguments || {} };
+              ? { url: mcpUrl, headers: mcpHeaders, action: "list_tools" }
+              : { url: mcpUrl, headers: mcpHeaders, action: "call_tool", toolName: String(args.toolName || ""), arguments: args.arguments || {} };
           const resp = await fetch("/api/mcp", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
