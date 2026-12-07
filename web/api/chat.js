@@ -92,6 +92,8 @@ export default async function handler(req, res) {
     });
 
     if (!upstream.ok) {
+      const retryAfter = upstream.headers.get("retry-after");
+      if (retryAfter) res.setHeader("Retry-After", retryAfter);
       const rawErr = await upstream.text();
       let errMsg = rawErr.slice(0, 400);
       try {
