@@ -1314,6 +1314,7 @@
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
+        "- json_query: {\"path\": \"items.0.name\", \"text\": \"...\", \"file\": \"optional filename\"} — safely query nested JSON fields or array items\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1548,6 +1549,42 @@
           }
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify({ count: matches.length, matches })}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
+        if (name === "json_query") {
+          let source = String(args.text || "");
+          if (args.file) {
+            const fname = String(args.file || "").trim().toLowerCase();
+            const f = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+            if (!f) return `File not found in workspace: ${args.file}`;
+            source = String(f.preview || "");
+          }
+          if (!source.trim()) return "Error: text or file is required for json_query.";
+          let parsed;
+          try {
+            parsed = JSON.parse(source.slice(0, 50_000));
+          } catch (jsonErr) {
+            return `Invalid JSON: ${jsonErr?.message || String(jsonErr)}`;
+          }
+          const rawPath = String(args.path || "").trim();
+          const segments = rawPath ? rawPath.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean) : [];
+          let cur = parsed;
+          for (const seg of segments) {
+            if (seg === "__proto__" || seg === "constructor" || seg === "prototype") {
+              return "Error: forbidden path segment.";
+            }
+            if (cur === null || cur === undefined) {
+              cur = undefined;
+              break;
+            }
+            cur = Object.prototype.hasOwnProperty.call(cur, seg) ? cur[seg] : undefined;
+          }
+          const summary = {
+            path: rawPath || "$",
+            type: Array.isArray(cur) ? "array" : typeof cur,
+            count: Array.isArray(cur) ? cur.length : cur && typeof cur === "object" ? Object.keys(cur).length : undefined,
+            value: cur === undefined ? null : cur,
+          };
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(summary).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
           if (!targetUrl) return "Error: url is required for fetch_url.";
@@ -1777,7 +1814,9 @@
                         ? "Computing SHA-256 digest"
                         : toolCall.name === "regex_extract"
                           ? `Extracting pattern: ${toolCall.args.pattern || "..."}`
-                          : toolCall.name === "save_memory"
+                          : toolCall.name === "json_query"
+                            ? `Querying JSON: ${toolCall.args.path || "$"}`
+                            : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
