@@ -1889,6 +1889,11 @@
         }
       }
 
+      if (!finalReply || !finalReply.trim()) {
+        finalReply = assistantMsg.agentSteps.length
+          ? "Completed the requested tool steps, but the model did not emit a final summary. Click **↻ Regenerate** to retry."
+          : "(Empty response)";
+      }
       assistantMsg.content = finalReply;
       assistantMsg.responseMs = Date.now() - turnStart;
       if (/```html\s*\n/i.test(finalReply)) {
