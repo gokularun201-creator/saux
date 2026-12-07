@@ -1587,10 +1587,25 @@
           const savedToken = firstField ? (mcpSecrets[`${matchedPreset.id}:${firstField.id}`] || "").trim() : "";
           const token = savedToken || mcpTokenInput?.value.trim() || "";
           const mcpHeaders = token ? { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` } : {};
+          state.mcpSessions = state.mcpSessions || {};
+          if (!state.mcpSessions[mcpUrl]) {
+            try {
+              const initResp = await fetch("/api/mcp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url: mcpUrl, headers: mcpHeaders, action: "initialize" }),
+              });
+              const initData = await initResp.json().catch(() => ({}));
+              if (initData?.sessionId) state.mcpSessions[mcpUrl] = initData.sessionId;
+            } catch {
+              // continue even if initialize isn't required
+            }
+          }
+          const sessionId = state.mcpSessions[mcpUrl] || "";
           const payload =
             name === "mcp_list_tools"
-              ? { url: mcpUrl, headers: mcpHeaders, action: "list_tools" }
-              : { url: mcpUrl, headers: mcpHeaders, action: "call_tool", toolName: String(args.toolName || ""), arguments: args.arguments || {} };
+              ? { url: mcpUrl, headers: mcpHeaders, action: "list_tools", sessionId }
+              : { url: mcpUrl, headers: mcpHeaders, action: "call_tool", sessionId, toolName: String(args.toolName || ""), arguments: args.arguments || {} };
           const resp = await fetch("/api/mcp", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
