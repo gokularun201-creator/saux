@@ -563,7 +563,7 @@
           btn.addEventListener("click", () => {
             const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
             const rawLang = (btn.dataset.lang || "txt").toLowerCase();
-            const extMap = { javascript: "js", typescript: "ts", python: "py", markdown: "md", bash: "sh", shell: "sh", code: "txt" };
+            const extMap = { javascript: "js", typescript: "ts", python: "py", markdown: "md", bash: "sh", shell: "sh", plaintext: "txt", text: "txt", yaml: "yml", powershell: "ps1", rust: "rs", golang: "go", csharp: "cs", code: "txt" };
             const ext = extMap[rawLang] || rawLang.replace(/[^a-z0-9]/g, "") || "txt";
             const fname = `snippet-${Date.now().toString(36).slice(-4)}-${idx + 1}.${ext}`;
             state.files.unshift({ name: fname, size: codeText.length, preview: codeText });
@@ -1346,6 +1346,7 @@
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
         "- json_query: {\"path\": \"items.0.name\", \"text\": \"...\", \"file\": \"optional filename\"} — safely query nested JSON fields or array items\n" +
         "- url_parse: {\"url\": \"https://...\"} — parse URL protocol, host, path, hash, and query parameters\n" +
+        "- diff_texts: {\"a\": \"...\", \"b\": \"...\", \"fileA\": \"optional\", \"fileB\": \"optional\"} — compare two texts or workspace files line-by-line\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1670,6 +1671,36 @@
             return `Invalid URL: ${rawUrl.slice(0, 120)}`;
           }
         }
+        if (name === "diff_texts") {
+          const resolveInput = (inlineVal, fileArg) => {
+            if (fileArg) {
+              const fname = String(fileArg).trim().toLowerCase();
+              const f = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+              if (!f) throw new Error(`File not found in workspace: ${fileArg}`);
+              return String(f.preview || "");
+            }
+            return String(inlineVal || "");
+          };
+          const linesA = resolveInput(args.a, args.fileA).slice(0, 20_000).split(/\r?\n/);
+          const linesB = resolveInput(args.b, args.fileB).slice(0, 20_000).split(/\r?\n/);
+          const setA = new Set(linesA);
+          const setB = new Set(linesB);
+          const removed = [];
+          const added = [];
+          linesA.forEach((line, idx) => {
+            if (!setB.has(line) && removed.length < 40) removed.push(`- L${idx + 1}: ${line}`);
+          });
+          linesB.forEach((line, idx) => {
+            if (!setA.has(line) && added.length < 40) added.push(`+ L${idx + 1}: ${line}`);
+          });
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify({
+            linesA: linesA.length,
+            linesB: linesB.length,
+            removedCount: linesA.filter((l) => !setB.has(l)).length,
+            addedCount: linesB.filter((l) => !setA.has(l)).length,
+            changes: [...removed, ...added].slice(0, 60),
+          }).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
           if (!targetUrl) return "Error: url is required for fetch_url.";
@@ -1905,7 +1936,9 @@
                             ? `Querying JSON: ${toolCall.args.path || "$"}`
                             : toolCall.name === "url_parse"
                               ? `Parsing URL: ${toolCall.args.url || "..."}`
-                              : toolCall.name === "save_memory"
+                              : toolCall.name === "diff_texts"
+                                ? "Comparing texts"
+                                : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
