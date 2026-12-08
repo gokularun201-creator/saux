@@ -168,11 +168,26 @@ export default async function handler(req, res) {
     const rawText = await upstream.text();
     const bounded = rawText.slice(0, MAX_RESPONSE_BYTES);
     const sessionId = upstream.headers.get("mcp-session-id") || "";
+    const upstreamCt = upstream.headers.get("content-type") || "";
+    let parsedJson = null;
+    if (upstreamCt.includes("text/event-stream")) {
+      const dataLines = bounded
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith("data:") && l !== "data: [DONE]");
+      const lastPayload = dataLines[dataLines.length - 1]?.slice(5).trim();
+      if (lastPayload) {
+        try { parsedJson = JSON.parse(lastPayload); } catch { /* ignore */ }
+      }
+    } else {
+      try { parsedJson = JSON.parse(bounded); } catch { /* ignore */ }
+    }
     return res.status(200).json({
       status: upstream.status,
       ok: upstream.ok,
       sessionId,
-      body: bounded.slice(0, 3000),
+      parsed: parsedJson,
+      body: bounded.slice(0, 12_000),
     });
   } catch {
     return res.status(502).json({ error: "MCP upstream request failed or timed out" });
