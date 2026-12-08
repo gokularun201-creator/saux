@@ -1316,6 +1316,7 @@
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
         "- json_query: {\"path\": \"items.0.name\", \"text\": \"...\", \"file\": \"optional filename\"} — safely query nested JSON fields or array items\n" +
+        "- url_parse: {\"url\": \"https://...\"} — parse URL protocol, host, path, hash, and query parameters\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1586,6 +1587,32 @@
           };
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(summary).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
+        if (name === "url_parse") {
+          const rawUrl = String(args.url || "").trim();
+          if (!rawUrl) return "Error: url is required for url_parse.";
+          try {
+            const u = new URL(rawUrl);
+            const params = {};
+            u.searchParams.forEach((v, k) => {
+              if (Object.prototype.hasOwnProperty.call(params, k)) {
+                params[k] = Array.isArray(params[k]) ? [...params[k], v] : [params[k], v];
+              } else {
+                params[k] = v;
+              }
+            });
+            return JSON.stringify({
+              href: u.href,
+              protocol: u.protocol,
+              hostname: u.hostname,
+              port: u.port || "",
+              pathname: u.pathname,
+              hash: u.hash || "",
+              searchParams: params,
+            });
+          } catch {
+            return `Invalid URL: ${rawUrl.slice(0, 120)}`;
+          }
+        }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
           if (!targetUrl) return "Error: url is required for fetch_url.";
@@ -1817,7 +1844,9 @@
                           ? `Extracting pattern: ${toolCall.args.pattern || "..."}`
                           : toolCall.name === "json_query"
                             ? `Querying JSON: ${toolCall.args.path || "$"}`
-                            : toolCall.name === "save_memory"
+                            : toolCall.name === "url_parse"
+                              ? `Parsing URL: ${toolCall.args.url || "..."}`
+                              : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
@@ -3193,7 +3222,9 @@
     const text = docEditorInput.value || "";
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     const lines = text ? text.split(/\r?\n/).length : 0;
-    el.textContent = `${words.toLocaleString()} words • ${text.length.toLocaleString()} chars • ${lines.toLocaleString()} lines`;
+    const readMin = words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
+    const readLabel = readMin > 0 ? ` • ~${readMin} min read` : "";
+    el.textContent = `${words.toLocaleString()} words • ${text.length.toLocaleString()} chars • ${lines.toLocaleString()} lines${readLabel}`;
   }
 
   function openDocumentInEditor(title, content) {
