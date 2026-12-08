@@ -694,6 +694,7 @@
             if (htmlPreviewFrame) {
               htmlPreviewFrame.srcdoc = buildHtmlWebsiteFile(conv.title || "Atlas Website", msg.content);
               htmlPreviewFrame.classList.remove("hidden");
+              if (docPreviewHtmlBtn) docPreviewHtmlBtn.textContent = "🙈 Hide Preview";
             }
           });
           actions.appendChild(previewHtmlBtn);
@@ -724,6 +725,23 @@
           promptInput.focus();
         });
         actions.appendChild(editUserBtn);
+
+        const copyUserBtn = document.createElement("button");
+        copyUserBtn.type = "button";
+        copyUserBtn.className = "btn-small";
+        copyUserBtn.textContent = "Copy";
+        copyUserBtn.title = "Copy message";
+        copyUserBtn.addEventListener("click", async () => {
+          const cleanPrompt = String(msg.content || "").split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
+          try {
+            await navigator.clipboard.writeText(cleanPrompt);
+            copyUserBtn.textContent = "Copied ✓";
+            setTimeout(() => { copyUserBtn.textContent = "Copy"; }, 1200);
+          } catch {
+            // ignore
+          }
+        });
+        actions.appendChild(copyUserBtn);
       }
 
       row.append(bubble, actions);
