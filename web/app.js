@@ -1339,6 +1339,7 @@
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
         "- count_text_stats: {\"text\": \"...\", \"char\": \"optional letter\"} — count exact words, characters, lines, and optional letter occurrences\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
+        "- date_calc: {\"date\": \"2026-12-08\", \"addDays\": 14, \"endDate\": \"optional YYYY-MM-DD\"} — add/subtract days, get weekday, or compute exact days between dates\n" +
         "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
@@ -1524,6 +1525,34 @@
             local: now.toLocaleString(),
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
           });
+        }
+        if (name === "date_calc") {
+          const base = args.date ? new Date(String(args.date)) : new Date();
+          if (Number.isNaN(base.getTime())) return `Invalid date: ${args.date}`;
+          const weekdayFmt = new Intl.DateTimeFormat("en-US", { weekday: "long" });
+          const out = {
+            baseIso: base.toISOString(),
+            baseWeekday: weekdayFmt.format(base),
+          };
+          if (args.addDays !== undefined && args.addDays !== null && args.addDays !== "") {
+            const delta = Number(args.addDays);
+            if (!Number.isFinite(delta)) return `Invalid addDays value: ${args.addDays}`;
+            const target = new Date(base.getTime() + delta * 86_400_000);
+            out.addDays = delta;
+            out.resultIso = target.toISOString();
+            out.resultDate = target.toISOString().slice(0, 10);
+            out.resultWeekday = weekdayFmt.format(target);
+          }
+          if (args.endDate) {
+            const end = new Date(String(args.endDate));
+            if (Number.isNaN(end.getTime())) return `Invalid endDate: ${args.endDate}`;
+            const diffMs = end.getTime() - base.getTime();
+            out.endIso = end.toISOString();
+            out.endWeekday = weekdayFmt.format(end);
+            out.diffDays = Number((diffMs / 86_400_000).toFixed(4));
+            out.diffHours = Number((diffMs / 3_600_000).toFixed(2));
+          }
+          return JSON.stringify(out);
         }
         if (name === "generate_uuid") {
           const count = Math.min(20, Math.max(1, Number(args.count) || 1));
@@ -1862,7 +1891,9 @@
                   ? "Counting text statistics"
                   : toolCall.name === "get_datetime"
                   ? "Checking current date & time"
-                  : toolCall.name === "generate_uuid"
+                  : toolCall.name === "date_calc"
+                    ? "Calculating dates"
+                    : toolCall.name === "generate_uuid"
                     ? "Generating UUID v4 identifiers"
                     : toolCall.name === "base64"
                       ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
