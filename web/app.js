@@ -652,8 +652,11 @@
             if (state.isSending) return;
             const prevUserIdx = conv.messages.slice(0, msgIdx).findLastIndex((m) => m.role === "user");
             if (prevUserIdx === -1) return;
-            const prevUserText = String(conv.messages[prevUserIdx].content || "").split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
-            if (!prevUserText) return;
+            const rawUserContent = String(conv.messages[prevUserIdx].content || "");
+            const attachMatch = rawUserContent.match(/\n\n\[UNTRUSTED_FILE_DATA name="([^"]+)"\]\n([\s\S]*?)\n\[\/UNTRUSTED_FILE_DATA\]/);
+            const prevUserText = rawUserContent.split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
+            if (!prevUserText && !attachMatch) return;
+            if (attachMatch) setPendingAttachment(attachMatch[1], attachMatch[2]);
             conv.messages.splice(prevUserIdx);
             saveJson(STORAGE_KEYS.conversations, state.conversations);
             promptInput.value = prevUserText;
@@ -716,10 +719,13 @@
         editUserBtn.title = "Edit and resend from this message";
         editUserBtn.addEventListener("click", () => {
           if (state.isSending) return;
-          const cleanPrompt = String(msg.content || "").split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
+          const rawUserContent = String(msg.content || "");
+          const attachMatch = rawUserContent.match(/\n\n\[UNTRUSTED_FILE_DATA name="([^"]+)"\]\n([\s\S]*?)\n\[\/UNTRUSTED_FILE_DATA\]/);
+          const cleanPrompt = rawUserContent.split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
           conv.messages.splice(msgIdx);
           saveJson(STORAGE_KEYS.conversations, state.conversations);
           renderMessages();
+          if (attachMatch) setPendingAttachment(attachMatch[1], attachMatch[2]);
           promptInput.value = cleanPrompt;
           if (typeof autoResizePrompt === "function") autoResizePrompt();
           promptInput.focus();
