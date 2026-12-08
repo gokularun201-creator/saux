@@ -1891,7 +1891,10 @@
             body: JSON.stringify(payload),
           });
           const data = await resp.json().catch(() => ({}));
-          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data).slice(0, 4000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+          if (!resp.ok) return `MCP error: ${data.error || `HTTP ${resp.status}`}`;
+          if (data?.sessionId) state.mcpSessions[mcpUrl] = data.sessionId;
+          const mcpOutput = data?.parsed ? (data.parsed.result ?? data.parsed.error ?? data.parsed) : data;
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(mcpOutput).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
         if (name === "generate_pdf") {
           assistantMsg.offerPdf = true;
