@@ -472,6 +472,39 @@
     return html;
   }
 
+  function formatTextForSpeech(rawText, maxChars = 3500) {
+    return String(rawText || "")
+      .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+      .replace(/^\s*\|?[\s:-]+\|[\s|:-]*$/gm, " ")
+      .replace(/\|/g, ", ")
+      .replace(/[☐☑]/g, "")
+      .replace(/[#*_`>~]/g, "")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxChars);
+  }
+
+  function speakMessageText(msgId, rawText, maxChars = 3500) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    state.speakingMsgId = null;
+    const cleanSpeech = formatTextForSpeech(rawText, maxChars);
+    if (!cleanSpeech) return;
+    const utter = new SpeechSynthesisUtterance(cleanSpeech);
+    state.speakingMsgId = msgId;
+    renderMessages();
+    const reset = () => {
+      if (state.speakingMsgId === msgId) {
+        state.speakingMsgId = null;
+        renderMessages();
+      }
+    };
+    utter.onend = reset;
+    utter.onerror = reset;
+    window.speechSynthesis.speak(utter);
+  }
+
   function renderMessages() {
     const conv = getActiveConversation();
     const prevScrollTop = messagesContainer.scrollTop;
@@ -599,36 +632,13 @@
           speakBtn.textContent = state.speakingMsgId === msg.id ? "⏹ Stop Audio" : "🔊 Listen";
           speakBtn.addEventListener("click", () => {
             const wasThis = state.speakingMsgId === msg.id && window.speechSynthesis.speaking;
-            window.speechSynthesis.cancel();
-            state.speakingMsgId = null;
             if (wasThis) {
+              window.speechSynthesis.cancel();
+              state.speakingMsgId = null;
               renderMessages();
               return;
             }
-            const cleanSpeech = String(msg.content || "")
-              .replace(/```[\s\S]*?```/g, " Code block omitted. ")
-              .replace(/[#*_`>~]/g, "")
-              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-              .replace(/\s+/g, " ")
-              .trim()
-              .slice(0, 3500);
-            if (!cleanSpeech) return;
-            const utter = new SpeechSynthesisUtterance(cleanSpeech);
-            state.speakingMsgId = msg.id;
-            speakBtn.textContent = "⏹ Stop Audio";
-            utter.onend = () => {
-              if (state.speakingMsgId === msg.id) {
-                state.speakingMsgId = null;
-                renderMessages();
-              }
-            };
-            utter.onerror = () => {
-              if (state.speakingMsgId === msg.id) {
-                state.speakingMsgId = null;
-                renderMessages();
-              }
-            };
-            window.speechSynthesis.speak(utter);
+            speakMessageText(msg.id, msg.content, 3500);
           });
           actions.appendChild(speakBtn);
         }
@@ -1934,8 +1944,7 @@
       await persistConversationToSupabase(conv);
 
       if ((speakReply || state.settings.autoSpeak) && "speechSynthesis" in window) {
-        const cleanSpeech = String(finalReply || "").replace(/```[\s\S]*?```/g, " Code block omitted. ").replace(/[#*_`>~]/g, "").replace(/\s+/g, " ").trim();
-        if (cleanSpeech) window.speechSynthesis.speak(new SpeechSynthesisUtterance(cleanSpeech.slice(0, 600)));
+        speakMessageText(assistantMsg.id, finalReply, 1200);
       }
       return finalReply;
     } catch (err) {
