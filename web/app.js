@@ -828,7 +828,8 @@
       const item = document.createElement("div");
       item.className = "list-item";
       const doneStyle = t.done ? "text-decoration:line-through;opacity:0.55;" : "";
-      item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(t.schedule)}${t.done ? " • Done" : ""}</strong><p style="${doneStyle}">${escapeHtml(t.title)}</p></div>`;
+      const lastRunLabel = t.lastRunAt ? ` • Last run ${t.lastRunAt}` : "";
+      item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(t.schedule)}${t.done ? " • Done" : ""}${escapeHtml(lastRunLabel)}</strong><p style="${doneStyle}">${escapeHtml(t.title)}</p></div>`;
       const actions = document.createElement("div");
       actions.style.display = "flex";
       actions.style.gap = "0.4rem";
@@ -848,6 +849,10 @@
       runBtn.className = "btn-small";
       runBtn.textContent = "Run Now";
       runBtn.addEventListener("click", () => {
+        if (state.isSending) return;
+        t.lastRunAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        saveJson(STORAGE_KEYS.tasks, state.tasks);
+        renderTasks();
         switchView("chat");
         promptInput.value = `Run scheduled task (${t.schedule}): ${t.title}`;
         sendMessage();

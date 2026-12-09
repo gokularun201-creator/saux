@@ -206,6 +206,7 @@ test("Agent workspace, regex, and balanced JSON tool parser capabilities are int
   assert.ok(appJs.includes('name === "search_workspace_files"'));
   assert.ok(appJs.includes('name === "regex_extract"'));
   assert.ok(appJs.includes('name === "json_query"'));
+  assert.ok(appJs.includes('name === "csv_parse"'));
   assert.ok(appJs.includes('name === "url_parse"'));
   assert.ok(appJs.includes('name === "date_calc"'));
   assert.ok(appJs.includes('name === "diff_texts"'));
