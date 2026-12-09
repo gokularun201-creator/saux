@@ -2540,29 +2540,46 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return alert("Speech recognition not supported in this browser.");
     const rec = new SR();
-    rec.lang = "en-US";
+    rec.lang = navigator.language || "en-US";
     state.voiceRec = rec;
     startVoiceCallBtn.classList.add("hidden");
     stopVoiceCallBtn.classList.remove("hidden");
     voiceCallStatus.textContent = "Listening... speak now.";
+    const resetVoiceCallUi = () => {
+      state.voiceRec = null;
+      startVoiceCallBtn.classList.remove("hidden");
+      stopVoiceCallBtn.classList.add("hidden");
+    };
     rec.onresult = async (ev) => {
-      const said = ev.results?.[0]?.[0]?.transcript || "";
+      const said = (ev.results?.[0]?.[0]?.transcript || "").trim();
+      if (!said) return;
       voiceCallStatus.textContent = `You said: "${said}"`;
       promptInput.value = said;
       await sendMessage(true);
       state.calls.unshift({ time: new Date().toLocaleTimeString(), summary: said });
+      state.calls = state.calls.slice(0, 50);
       saveJson(STORAGE_KEYS.calls, state.calls);
       renderCalls();
     };
-    rec.onend = () => {
-      startVoiceCallBtn.classList.remove("hidden");
-      stopVoiceCallBtn.classList.add("hidden");
+    rec.onend = resetVoiceCallUi;
+    rec.onerror = (ev) => {
+      voiceCallStatus.textContent = `Voice error: ${ev?.error || "microphone unavailable"}`;
+      resetVoiceCallUi();
     };
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      voiceCallStatus.textContent = "Could not start microphone.";
+      resetVoiceCallUi();
+    }
   });
 
   stopVoiceCallBtn.addEventListener("click", () => {
-    if (state.voiceRec) state.voiceRec.stop();
+    try {
+      if (state.voiceRec) state.voiceRec.stop();
+    } catch {
+      // ignore
+    }
     voiceCallStatus.textContent = "Voice session ended.";
   });
 
