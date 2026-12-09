@@ -29,11 +29,12 @@
   };
 
   const BUILTIN_SKILLS = [
-    { name: "Use apps", desc: "Taps, types and scrolls on a background screen (Android APK)." },
-    { name: "Work with files", desc: "Inspects and organizes CSV, JSON, Markdown, and code files." },
-    { name: "Browse the web", desc: "Uses Atlas Free Web Search (DuckDuckGo + Wikipedia fallback)." },
-    { name: "Do it on schedule", desc: "Runs recurring daily, weekly, or conditional tasks." },
-    { name: "MCP Tools", desc: "Probes and connects to JSON-RPC Model Context Protocol servers." },
+    { name: "Autonomous Web Research", desc: "Searches the live web, fetches pages with link & metadata extraction, and synthesizes multi-step answers.", prompt: "Search the web for the latest AI developer tools news and summarize the top 3 highlights." },
+    { name: "Document & HTML Studio", desc: "Generates formatted PDF reports and standalone HTML websites with live preview and editing.", prompt: "Create a structured PDF summary of Atlas AI's autonomous agent tools." },
+    { name: "Files & Data Analysis", desc: "Reads, edits, diffs, and parses JSON, CSV, regex patterns, and code in the Files workspace.", prompt: "List my workspace files and help me analyze or edit them." },
+    { name: "Math, Dates & Crypto", desc: "Runs exact arithmetic, date/weekday calculations, text stats, Base64, UUID v4, and SHA-256.", prompt: "Check today's date, add 30 days using date_calc, and tell me the target date and weekday." },
+    { name: "Memory & Scheduled Tasks", desc: "Saves persistent user memories, searches past chats, and manages scheduled automation tasks.", prompt: "List my saved memories and tasks." },
+    { name: "MCP Tools", desc: "Connects to remote JSON-RPC and SSE Model Context Protocol servers with Bearer auth.", prompt: "List my enabled MCP servers and inspect their available tools." },
   ];
 
   const supabaseClient =
@@ -787,9 +788,32 @@
   }
 
   function renderSkills() {
-    skillsList.innerHTML = BUILTIN_SKILLS.map(
-      (s) => `<div class="list-item"><div class="list-item-body"><strong>Skill</strong><p><b>${s.name}</b> — ${s.desc}</p></div></div>`
-    ).join("");
+    skillsList.innerHTML = "";
+    BUILTIN_SKILLS.forEach((s) => {
+      const item = document.createElement("div");
+      item.className = "list-item";
+      const body = document.createElement("div");
+      body.className = "list-item-body";
+      const label = document.createElement("strong");
+      label.textContent = "Skill";
+      const p = document.createElement("p");
+      const titleEl = document.createElement("b");
+      titleEl.textContent = s.name;
+      p.append(titleEl, document.createTextNode(` — ${s.desc}`));
+      body.append(label, p);
+      const tryBtn = document.createElement("button");
+      tryBtn.type = "button";
+      tryBtn.className = "btn-small";
+      tryBtn.textContent = "Try";
+      tryBtn.addEventListener("click", () => {
+        switchView("chat");
+        promptInput.value = s.prompt || "";
+        if (typeof autoResizePrompt === "function") autoResizePrompt();
+        promptInput.focus();
+      });
+      item.append(body, tryBtn);
+      skillsList.appendChild(item);
+    });
   }
 
   function renderTasks() {
