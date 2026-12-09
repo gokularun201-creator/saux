@@ -2504,11 +2504,17 @@
     renderFiles();
   });
 
+  let activeVoiceRec = null;
   voiceInputBtn.addEventListener("click", () => {
+    if (activeVoiceRec) {
+      try { activeVoiceRec.stop(); } catch { /* ignore */ }
+      return;
+    }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return alert("Speech recognition not supported in this browser.");
     const rec = new SR();
-    rec.lang = "en-US";
+    activeVoiceRec = rec;
+    rec.lang = navigator.language || "en-US";
     voiceInputBtn.classList.add("active");
     voiceInputBtn.textContent = "🎙️ Listening...";
     rec.onresult = (ev) => {
@@ -2517,12 +2523,17 @@
       promptInput.focus();
     };
     const resetVoiceBtn = () => {
+      activeVoiceRec = null;
       voiceInputBtn.classList.remove("active");
       voiceInputBtn.textContent = "🎙️ Voice";
     };
     rec.onend = resetVoiceBtn;
     rec.onerror = resetVoiceBtn;
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      resetVoiceBtn();
+    }
   });
 
   startVoiceCallBtn.addEventListener("click", () => {
