@@ -1351,6 +1351,7 @@
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
         "- json_query: {\"path\": \"items.0.name\", \"text\": \"...\", \"file\": \"optional filename\"} — safely query nested JSON fields or array items\n" +
+        "- csv_parse: {\"text\": \"...\", \"file\": \"optional filename\", \"limit\": 25} — parse CSV text or a workspace file into structured JSON rows\n" +
         "- url_parse: {\"url\": \"https://...\"} — parse URL protocol, host, path, hash, and query parameters\n" +
         "- diff_texts: {\"a\": \"...\", \"b\": \"...\", \"fileA\": \"optional\", \"fileB\": \"optional\"} — compare two texts or workspace files line-by-line\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
@@ -1651,6 +1652,59 @@
           };
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(summary).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
+        if (name === "csv_parse") {
+          let source = String(args.text || "");
+          if (args.file) {
+            const fname = String(args.file || "").trim().toLowerCase();
+            const f = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+            if (!f) return `File not found in workspace: ${args.file}`;
+            source = String(f.preview || "");
+          }
+          source = source.slice(0, 40_000).trim();
+          if (!source) return "Error: text or file is required for csv_parse.";
+          const splitCsvLine = (line) => {
+            const cols = [];
+            let cur = "";
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i += 1) {
+              const ch = line[i];
+              if (inQuotes) {
+                if (ch === "\"" && line[i + 1] === "\"") {
+                  cur += "\"";
+                  i += 1;
+                } else if (ch === "\"") {
+                  inQuotes = false;
+                } else {
+                  cur += ch;
+                }
+              } else if (ch === "\"") {
+                inQuotes = true;
+              } else if (ch === ",") {
+                cols.push(cur.trim());
+                cur = "";
+              } else {
+                cur += ch;
+              }
+            }
+            cols.push(cur.trim());
+            return cols;
+          };
+          const lines = source.split(/\r?\n/).filter((l) => l.trim());
+          const headers = splitCsvLine(lines[0] || "");
+          const limit = Math.min(50, Math.max(1, Number.parseInt(String(args.limit || 25), 10) || 25));
+          const rows = lines.slice(1, 1 + limit).map((l) => {
+            const vals = splitCsvLine(l);
+            const obj = {};
+            headers.forEach((h, idx) => {
+              const key = h || `col_${idx + 1}`;
+              if (key !== "__proto__" && key !== "constructor" && key !== "prototype") {
+                obj[key] = vals[idx] ?? "";
+              }
+            });
+            return obj;
+          });
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify({ headers, totalRows: Math.max(0, lines.length - 1), rows }).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
         if (name === "url_parse") {
           const rawUrl = String(args.url || "").trim();
           if (!rawUrl) return "Error: url is required for url_parse.";
@@ -1943,7 +1997,9 @@
                           ? `Extracting pattern: ${toolCall.args.pattern || "..."}`
                           : toolCall.name === "json_query"
                             ? `Querying JSON: ${toolCall.args.path || "$"}`
-                            : toolCall.name === "url_parse"
+                            : toolCall.name === "csv_parse"
+                              ? `Parsing CSV${toolCall.args.file ? `: ${toolCall.args.file}` : ""}`
+                              : toolCall.name === "url_parse"
                               ? `Parsing URL: ${toolCall.args.url || "..."}`
                               : toolCall.name === "diff_texts"
                                 ? "Comparing texts"
