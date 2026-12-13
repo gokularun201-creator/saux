@@ -59,6 +59,38 @@ function htmlToReadableText(html, baseUrl = "") {
   return { title, description, links, text: cleaned.slice(0, MAX_TEXT_CHARS) };
 }
 
+function xmlFeedToReadableText(xml, baseUrl = "") {
+  const stripCdata = (s) => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const source = String(xml || "");
+  const feedTitle = stripCdata((source.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
+  const feedDesc = stripCdata((source.match(/<(?:description|subtitle)[^>]*>([\s\S]*?)<\/(?:description|subtitle)>/i) || [])[1] || "");
+  const items = [...source.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].slice(0, 15);
+  if (!items.length) {
+    return { title: feedTitle, description: feedDesc, links: [], text: stripCdata(source).slice(0, MAX_TEXT_CHARS) };
+  }
+  const links = [];
+  const lines = [];
+  for (const it of items) {
+    const body = it[2] || "";
+    const title = stripCdata((body.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
+    const rawLink = ((body.match(/<link[^>]+href=["']([^"']+)["'][^>]*\/?>/i) || [])[1] || stripCdata((body.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || "")).trim();
+    const date = stripCdata((body.match(/<(?:pubDate|updated|published)[^>]*>([\s\S]*?)<\/(?:pubDate|updated|published)>/i) || [])[1] || "");
+    const summary = stripCdata((body.match(/<(?:description|summary|content)[^>]*>([\s\S]*?)<\/(?:description|summary|content)>/i) || [])[1] || "").slice(0, 200);
+    let href = "";
+    if (rawLink) {
+      try {
+        const u = new URL(rawLink, baseUrl || undefined);
+        if (u.protocol === "http:" || u.protocol === "https:") href = u.toString().slice(0, 200);
+      } catch {
+        // ignore invalid link
+      }
+    }
+    if (href) links.push({ text: (title || href).slice(0, 60), url: href });
+    lines.push(`- ${title || "(Untitled)"}${date ? ` (${date})` : ""}${href ? ` — ${href}` : ""}${summary ? `: ${summary}` : ""}`);
+  }
+  return { title: feedTitle, description: feedDesc, links, text: lines.join("\n").slice(0, MAX_TEXT_CHARS) };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") {
@@ -102,6 +134,11 @@ export default async function handler(req, res) {
 
     if (contentType.includes("text/html")) {
       const { title, description, links, text } = htmlToReadableText(rawText, safeUrl);
+      return res.status(200).json({ url: safeUrl, contentType, title, description, links, text });
+    }
+
+    if (contentType.includes("xml") || contentType.includes("rss") || contentType.includes("atom")) {
+      const { title, description, links, text } = xmlFeedToReadableText(rawText, safeUrl);
       return res.status(200).json({ url: safeUrl, contentType, title, description, links, text });
     }
 
