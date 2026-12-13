@@ -1386,7 +1386,7 @@
     }
 
     const userContent = state.pendingAttachment
-      ? `${rawText}\n\n[UNTRUSTED_FILE_DATA name="${state.pendingAttachment.name}"]\n${state.pendingAttachment.preview.slice(0, 4_000)}\n[/UNTRUSTED_FILE_DATA]`
+      ? `${rawText}\n\n[UNTRUSTED_FILE_DATA name="${state.pendingAttachment.name}"]\n${state.pendingAttachment.preview.slice(0, 8_000)}\n[/UNTRUSTED_FILE_DATA]`
       : rawText;
 
     conv.messages.push({ id: uid("turn"), role: "user", content: userContent, createdAt: Date.now() });
@@ -2663,9 +2663,9 @@
 
   async function attachChatFile(file) {
     if (!file) return;
-    const isText = file.type.startsWith("text/") || /\.(md|json|csv|py|js|ts|tsx|jsx|html|css|java|txt|xml|yaml|yml|sql|sh)$/i.test(file.name);
+    const isText = file.type.startsWith("text/") || /\.(md|json|csv|py|js|ts|tsx|jsx|html|css|java|txt|xml|yaml|yml|sql|sh|ps1|rs|go|rb|php|c|cpp|h)$/i.test(file.name);
     const preview = isText
-      ? (await file.text()).slice(0, 4000)
+      ? (await file.text()).slice(0, 8_000)
       : `[Binary file, ${file.size} bytes]`;
     setPendingAttachment(file.name, preview);
   }
