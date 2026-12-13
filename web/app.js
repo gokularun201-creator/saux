@@ -1384,6 +1384,7 @@
         "- web_search: {\"query\": \"search terms\", \"limit\": 5} — search the live web (1-8 results)\n" +
         "- fetch_url: {\"url\": \"https://...\"} — fetch and read the text content of a webpage or API URL\n" +
         "- calculate: {\"expression\": \"(1250 * 0.18) + 42\"} — evaluate arithmetic expressions accurately\n" +
+        "- unit_convert: {\"value\": 100, \"from\": \"km\", \"to\": \"mi\"} — convert length, mass, temperature (c/f/k), data (b/kb/mb/gb/tb), or time units\n" +
         "- count_text_stats: {\"text\": \"...\", \"char\": \"optional letter\"} — count exact words, characters, lines, and optional letter occurrences\n" +
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- date_calc: {\"date\": \"2026-12-08\", \"addDays\": 14, \"endDate\": \"optional YYYY-MM-DD\"} — add/subtract days, get weekday, or compute exact days between dates\n" +
@@ -1551,6 +1552,32 @@
           const expr = String(args.expression || "").trim();
           const result = safeEvaluateMath(expr);
           return `${expr} = ${result}`;
+        }
+        if (name === "unit_convert") {
+          const value = Number(args.value);
+          const from = String(args.from || "").trim().toLowerCase();
+          const to = String(args.to || "").trim().toLowerCase();
+          if (!Number.isFinite(value) || !from || !to) {
+            return "Error: numeric value, from, and to units are required for unit_convert.";
+          }
+          const tempUnits = { c: "c", celsius: "c", f: "f", fahrenheit: "f", k: "k", kelvin: "k" };
+          if (tempUnits[from] && tempUnits[to]) {
+            const fKind = tempUnits[from];
+            const tKind = tempUnits[to];
+            const celsius = fKind === "c" ? value : fKind === "f" ? ((value - 32) * 5) / 9 : value - 273.15;
+            const out = tKind === "c" ? celsius : tKind === "f" ? (celsius * 9) / 5 + 32 : celsius + 273.15;
+            return JSON.stringify({ value, from, to, result: Number(out.toFixed(6)) });
+          }
+          const categories = [
+            { mm: 0.001, cm: 0.01, m: 1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 },
+            { mg: 0.001, g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 },
+            { b: 1, kb: 1024, mb: 1048576, gb: 1073741824, tb: 1099511627776 },
+            { ms: 0.001, s: 1, sec: 1, min: 60, h: 3600, hr: 3600, d: 86400, day: 86400, wk: 604800 },
+          ];
+          const group = categories.find((g) => Object.prototype.hasOwnProperty.call(g, from) && Object.prototype.hasOwnProperty.call(g, to));
+          if (!group) return `Unsupported or incompatible unit conversion: ${from} -> ${to}`;
+          const converted = (value * group[from]) / group[to];
+          return JSON.stringify({ value, from, to, result: Number(converted.toFixed(6)) });
         }
         if (name === "count_text_stats") {
           const txt = String(args.text || "");
@@ -2036,7 +2063,9 @@
               ? `Reading URL: ${toolCall.args.url || "..."}`
               : toolCall.name === "calculate"
                 ? `Calculating: ${toolCall.args.expression || "..."}`
-                : toolCall.name === "count_text_stats"
+                : toolCall.name === "unit_convert"
+                  ? `Converting ${toolCall.args.from || ""} → ${toolCall.args.to || ""}`
+                  : toolCall.name === "count_text_stats"
                   ? "Counting text statistics"
                   : toolCall.name === "get_datetime"
                   ? "Checking current date & time"
