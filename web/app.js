@@ -277,12 +277,22 @@
     const sorted = [...list].sort((a, b) => (b.pinned_at || 0) - (a.pinned_at || 0));
     convCount.textContent = String(sorted.length);
     conversationList.innerHTML = "";
+    if (!sorted.length) {
+      const emptyEl = document.createElement("div");
+      emptyEl.style.cssText = "padding:0.65rem 0.5rem;font-size:0.8rem;color:rgba(255,255,255,0.45);";
+      emptyEl.textContent = query ? "No matching conversations." : "No conversations yet.";
+      conversationList.appendChild(emptyEl);
+      return;
+    }
     sorted.forEach((conv) => {
       const row = document.createElement("div");
       row.className = `conv-item${conv.id === state.activeConvId ? " active" : ""}${conv.pinned_at ? " pinned" : ""}`;
       const title = document.createElement("span");
       title.className = "conv-title";
-      title.textContent = conv.title || "New Chat";
+      const convTitleText = conv.title || "New Chat";
+      const msgCount = Array.isArray(conv.messages) ? conv.messages.length : 0;
+      title.textContent = convTitleText;
+      title.title = `${convTitleText} (${msgCount} msg${msgCount === 1 ? "" : "s"})`;
       row.addEventListener("click", () => {
         state.activeConvId = conv.id;
         switchView("chat");
@@ -321,6 +331,8 @@
       const del = document.createElement("button");
       del.type = "button";
       del.className = "conv-del";
+      del.title = "Delete conversation";
+      del.setAttribute("aria-label", "Delete conversation");
       del.textContent = "✕";
       del.addEventListener("click", (e) => {
         e.stopPropagation();
