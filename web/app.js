@@ -362,6 +362,7 @@
       .replace(/\*\*\*([\s\S]+?)\*\*\*/g, "<strong><em>$1</em></strong>")
       .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[\s(>])\*([^*\n]+?)\*(?=[\s).,!?:;<]|$)/g, "$1<em>$2</em>")
+      .replace(/~~([^~\n]+?)~~/g, "<del>$1</del>")
       .replace(/\*\*/g, "");
   }
 
