@@ -2694,13 +2694,23 @@
   }
 
   workspaceFileInput.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const preview = file.type.startsWith("text/") || /\.(md|json|csv|py|js|java|txt)$/i.test(file.name)
-      ? (await file.text()).slice(0, 1500)
-      : `[Binary file, ${file.size} bytes]`;
-    state.files.unshift({ name: file.name, size: file.size, preview });
-    renderFiles();
+    const selected = Array.from(e.target.files || []);
+    if (!selected.length) return;
+    try {
+      for (const file of selected) {
+        const isText = file.type.startsWith("text/") || /\.(md|json|csv|py|js|ts|tsx|jsx|html|css|java|txt|xml|yaml|yml|sql|sh|ps1|rs|go)$/i.test(file.name);
+        const preview = isText
+          ? (await file.text()).slice(0, 20_000)
+          : `[Binary file, ${file.size} bytes]`;
+        const idx = state.files.findIndex((x) => String(x.name || "").toLowerCase() === file.name.toLowerCase());
+        const entry = { name: file.name, size: file.size, preview };
+        if (idx >= 0) state.files[idx] = entry;
+        else state.files.unshift(entry);
+      }
+      renderFiles();
+    } finally {
+      workspaceFileInput.value = "";
+    }
   });
 
   let activeVoiceRec = null;
