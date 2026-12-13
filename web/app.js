@@ -836,7 +836,15 @@
 
   function renderTasks() {
     const tasksTabBtn = document.querySelector('.subtab[data-subtab="tasks"]');
-    if (tasksTabBtn) tasksTabBtn.textContent = state.tasks.length ? `Tasks (${state.tasks.length})` : "Tasks";
+    const openCount = state.tasks.filter((t) => !t.done).length;
+    if (tasksTabBtn) {
+      tasksTabBtn.textContent = state.tasks.length
+        ? (openCount < state.tasks.length ? `Tasks (${openCount}/${state.tasks.length})` : `Tasks (${state.tasks.length})`)
+        : "Tasks";
+    }
+    if (clearDoneTasksBtn) {
+      clearDoneTasksBtn.disabled = openCount === state.tasks.length;
+    }
     tasksList.innerHTML = "";
     if (!state.tasks.length) {
       tasksList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No scheduled tasks yet.</p></div></div>`;
