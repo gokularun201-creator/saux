@@ -3701,11 +3701,14 @@
   docDownloadTxtBtn?.addEventListener("click", () => {
     const content = docEditorInput?.value || "";
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `${(docTitleInput?.value || "atlas-document").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48)}.txt`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   });
 
   document.getElementById("docCopyBtn")?.addEventListener("click", async () => {
@@ -3741,10 +3744,17 @@
   });
 
   docSaveWorkspaceBtn?.addEventListener("click", () => {
-    const name = `${(docTitleInput?.value || "Atlas Document").trim()}.txt`;
+    const rawTitle = (docTitleInput?.value || "Atlas Document").trim() || "Atlas Document";
+    const name = /\.(txt|md|html|json|csv|js|ts|py|css|xml|yaml|yml)$/i.test(rawTitle) ? rawTitle : `${rawTitle}.txt`;
     const content = docEditorInput?.value || "";
-    state.files.unshift({ name, size: content.length, preview: content });
+    const idx = state.files.findIndex((x) => String(x.name || "").toLowerCase() === name.toLowerCase());
+    const entry = { name, size: content.length, preview: content };
+    if (idx >= 0) state.files[idx] = entry;
+    else state.files.unshift(entry);
     renderFiles();
+    const prevLabel = docSaveWorkspaceBtn.textContent;
+    docSaveWorkspaceBtn.textContent = "Saved ✓";
+    setTimeout(() => { docSaveWorkspaceBtn.textContent = prevLabel; }, 1200);
   });
 
   docAiImproveBtn?.addEventListener("click", async () => {
