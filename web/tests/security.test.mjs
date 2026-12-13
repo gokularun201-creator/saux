@@ -210,8 +210,16 @@ test("Agent workspace, regex, and balanced JSON tool parser capabilities are int
   assert.ok(appJs.includes('name === "url_parse"'));
   assert.ok(appJs.includes('name === "date_calc"'));
   assert.ok(appJs.includes('name === "diff_texts"'));
+  assert.ok(appJs.includes('name === "unit_convert"'));
+  assert.ok(appJs.includes('name === "rename_workspace_file"'));
   assert.ok(appJs.includes("Malformed JSON arguments in tool call"));
   assert.ok(appJs.includes("maxAgentSteps = 7"));
+});
+
+test("API /api/mcp parses SSE and JSON-RPC responses", () => {
+  const mcpSrc = fs.readFileSync(path.join(webDir, "api", "mcp.js"), "utf8");
+  assert.ok(mcpSrc.includes("text/event-stream"));
+  assert.ok(mcpSrc.includes("parsed: parsedJson"));
 });
 
 test("API /api/fetch extracts meta description, links, and pretty-prints JSON", () => {
