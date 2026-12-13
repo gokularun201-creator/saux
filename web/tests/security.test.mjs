@@ -239,3 +239,13 @@ test("API /api/chat forwards Retry-After and /api/search supports limit & entity
   assert.ok(searchSrc.includes("req.query?.limit"));
   assert.ok(searchSrc.includes("fromCodePoint"));
 });
+
+test("API /api/chat rejects non-POST and invalid JSON payloads", async () => {
+  const resGet = makeRes();
+  await chatHandler({ method: "GET", headers: {} }, resGet);
+  assert.equal(resGet.statusCode, 405);
+
+  const resBadJson = makeRes();
+  await chatHandler({ method: "POST", headers: { authorization: "Bearer test-key-123" }, body: "{bad-json" }, resBadJson);
+  assert.equal(resBadJson.statusCode, 400);
+});

@@ -917,6 +917,8 @@
   }
 
   function renderCalls() {
+    const clearCallsEl = document.getElementById("clearCallHistoryBtn");
+    if (clearCallsEl) clearCallsEl.disabled = state.calls.length === 0;
     callHistoryList.innerHTML = state.calls.length
       ? state.calls
           .map((c) => `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(c.time)}</strong><p>${escapeHtml(c.summary)}</p></div></div>`)
