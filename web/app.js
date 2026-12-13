@@ -276,6 +276,9 @@
       : state.conversations;
     const sorted = [...list].sort((a, b) => (b.pinned_at || 0) - (a.pinned_at || 0));
     convCount.textContent = String(sorted.length);
+    if (clearHistoryBtn) {
+      clearHistoryBtn.disabled = !state.conversations.some((c) => !c.pinned_at);
+    }
     conversationList.innerHTML = "";
     if (!sorted.length) {
       const emptyEl = document.createElement("div");
