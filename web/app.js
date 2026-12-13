@@ -2083,10 +2083,12 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url: mcpUrl, headers: mcpHeaders, action: "initialize" }),
+                signal: controller.signal,
               });
               const initData = await initResp.json().catch(() => ({}));
               if (initData?.sessionId) state.mcpSessions[mcpUrl] = initData.sessionId;
-            } catch {
+            } catch (initErr) {
+              if (controller.signal.aborted || initErr?.name === "AbortError") throw initErr;
               // continue even if initialize isn't required
             }
           }
@@ -2099,6 +2101,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
+            signal: controller.signal,
           });
           const data = await resp.json().catch(() => ({}));
           if (!resp.ok) return `MCP error: ${data.error || `HTTP ${resp.status}`}`;
