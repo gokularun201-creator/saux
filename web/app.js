@@ -795,12 +795,29 @@
       const item = document.createElement("div");
       item.className = "list-item";
       item.innerHTML = `<div class="list-item-body"><strong>${escapeHtml(m.kind)}</strong><p>${escapeHtml(m.text)}</p></div>`;
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+      const copyMem = document.createElement("button");
+      copyMem.type = "button";
+      copyMem.className = "btn-small";
+      copyMem.textContent = "Copy";
+      copyMem.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(m.text || "");
+          copyMem.textContent = "Copied ✓";
+          setTimeout(() => { copyMem.textContent = "Copy"; }, 1200);
+        } catch {
+          // ignore
+        }
+      });
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn-small";
       del.textContent = "Delete";
       del.addEventListener("click", () => deleteMemory(m.id));
-      item.appendChild(del);
+      actions.append(copyMem, del);
+      item.appendChild(actions);
       memoriesList.appendChild(item);
     });
   }
@@ -911,6 +928,8 @@
     saveJson(STORAGE_KEYS.files, state.files);
     const filesNavBtn = document.querySelector('.nav-item[data-view="files"]');
     if (filesNavBtn) filesNavBtn.textContent = state.files.length ? `📁 Files (${state.files.length})` : "📁 Files";
+    const clearFilesEl = document.getElementById("clearWorkspaceFilesBtn");
+    if (clearFilesEl) clearFilesEl.disabled = state.files.length === 0;
     workspaceFilesList.innerHTML = "";
     if (!state.files.length) {
       workspaceFilesList.innerHTML = `<div class="list-item"><div class="list-item-body"><p>No workspace files uploaded yet.</p></div></div>`;
