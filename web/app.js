@@ -1396,6 +1396,7 @@
         "- write_workspace_file: {\"name\": \"filename.md\", \"content\": \"...\"} — create or overwrite a file in the Files workspace\n" +
         "- edit_workspace_file: {\"name\": \"filename.md\", \"target\": \"exact text\", \"replacement\": \"new text\"} — replace a specific section in a workspace file\n" +
         "- search_workspace_files: {\"query\": \"keyword\"} — search filenames and contents across the Files workspace\n" +
+        "- rename_workspace_file: {\"oldName\": \"old.md\", \"newName\": \"new.md\"} — rename a file in the Files workspace\n" +
         "- delete_workspace_file: {\"name\": \"filename.md\"} — remove a file from the Files workspace\n" +
         "- mcp_list_tools: {\"url\": \"https://...\"} — inspect tools on a remote MCP server\n" +
         "- mcp_call_tool: {\"url\": \"https://...\", \"toolName\": \"...\", \"arguments\": {}} — run an MCP server tool\n" +
@@ -1928,6 +1929,19 @@
             ? `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(matches.slice(0, 15))}\n[/UNTRUSTED_TOOL_OUTPUT]`
             : `No workspace files matched "${q}".`;
         }
+        if (name === "rename_workspace_file") {
+          const oldName = String(args.oldName || args.name || "").trim();
+          const newName = String(args.newName || "").trim().slice(0, 80);
+          if (!oldName || !newName) return "Error: oldName and newName are required for rename_workspace_file.";
+          const target = state.files.find((x) => String(x.name || "").toLowerCase() === oldName.toLowerCase());
+          if (!target) return `File not found in workspace: ${oldName}`;
+          const conflict = state.files.find((x) => x !== target && String(x.name || "").toLowerCase() === newName.toLowerCase());
+          if (conflict) return `A workspace file named "${conflict.name}" already exists.`;
+          const prevName = target.name;
+          target.name = newName;
+          renderFiles();
+          return `Renamed workspace file "${prevName}" to "${newName}".`;
+        }
         if (name === "delete_workspace_file") {
           const fname = String(args.name || "").trim().toLowerCase();
           if (!fname) return "Error: name is required for delete_workspace_file.";
@@ -2058,7 +2072,9 @@
                             ? `Editing file: ${toolCall.args.name || "..."}`
                             : toolCall.name === "search_workspace_files"
                               ? `Searching files: ${toolCall.args.query || "..."}`
-                              : toolCall.name === "delete_workspace_file"
+                              : toolCall.name === "rename_workspace_file"
+                                ? `Renaming file: ${toolCall.args.oldName || toolCall.args.name || "..."}`
+                                : toolCall.name === "delete_workspace_file"
                             ? `Deleting file: ${toolCall.args.name || "..."}`
                             : toolCall.name === "mcp_list_tools"
                   ? `Inspecting MCP tools: ${toolCall.args.url || ""}`
