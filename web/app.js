@@ -2612,9 +2612,18 @@
   }
   promptInput.addEventListener("input", autoResizePrompt);
   promptInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       sendMessage();
+    } else if (e.key === "ArrowUp" && !promptInput.value.trim()) {
+      const conv = getActiveConversation();
+      const lastUser = conv ? [...conv.messages].reverse().find((m) => m.role === "user") : null;
+      if (lastUser) {
+        e.preventDefault();
+        promptInput.value = String(lastUser.content || "").split("\n\n[UNTRUSTED_FILE_DATA")[0].trim();
+        if (typeof autoResizePrompt === "function") autoResizePrompt();
+        promptInput.setSelectionRange(promptInput.value.length, promptInput.value.length);
+      }
     }
   });
   function syncWebSearchToggleUi() {
