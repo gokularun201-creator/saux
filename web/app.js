@@ -3758,6 +3758,7 @@
         { role: "user", content: content.slice(0, 12000) },
       ]);
       docEditorInput.value = improved;
+      schedulePreviewRefresh();
     } catch (err) {
       alert(`AI improve error: ${err.message}`);
     } finally {
