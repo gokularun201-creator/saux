@@ -2366,6 +2366,7 @@
         conversations: state.conversations,
         memories: state.memories,
         tasks: state.tasks,
+        files: state.files,
         enabledMcps: Array.from(enabledMcps),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
@@ -2420,6 +2421,18 @@
           });
           saveJson(STORAGE_KEYS.tasks, state.tasks);
           renderTasks();
+        }
+        if (Array.isArray(parsed.files)) {
+          const fileNames = new Set(state.files.map((f) => String(f.name || "").toLowerCase()));
+          parsed.files.forEach((f) => {
+            const fname = String(f?.name || "").trim().slice(0, 80);
+            if (fname && typeof f?.preview === "string" && !fileNames.has(fname.toLowerCase())) {
+              const preview = f.preview.slice(0, 20_000);
+              state.files.push({ name: fname, size: preview.length, preview });
+              fileNames.add(fname.toLowerCase());
+            }
+          });
+          renderFiles();
         }
         if (Array.isArray(parsed.enabledMcps)) {
           parsed.enabledMcps.forEach((id) => enabledMcps.add(id));
