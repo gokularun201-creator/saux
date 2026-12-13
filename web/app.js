@@ -478,8 +478,11 @@
 
       if (i + 2 < parts.length) {
         const lang = escapeHtml(parts[i + 1] || "code");
-        const code = escapeHtml((parts[i + 2] || "").replace(/\n$/, ""));
-        html += `<div class="code-block"><div class="code-head"><span>${lang}</span><div style="display:flex;gap:0.35rem;"><button type="button" class="btn-small code-save-btn" data-lang="${lang}">Save</button><button type="button" class="btn-small code-copy-btn">Copy</button></div></div><pre><code>${code}</code></pre></div>`;
+        const rawCode = (parts[i + 2] || "").replace(/\n$/, "");
+        const lineCount = rawCode ? rawCode.split(/\r?\n/).length : 0;
+        const lineLabel = lineCount >= 3 ? ` • ${lineCount} lines` : "";
+        const code = escapeHtml(rawCode);
+        html += `<div class="code-block"><div class="code-head"><span>${lang}${lineLabel}</span><div style="display:flex;gap:0.35rem;"><button type="button" class="btn-small code-save-btn" data-lang="${lang}">Save</button><button type="button" class="btn-small code-copy-btn">Copy</button></div></div><pre><code>${code}</code></pre></div>`;
       }
     }
     return html;
