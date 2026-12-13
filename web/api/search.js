@@ -86,13 +86,14 @@ export default async function handler(req, res) {
       if (htmlResp.ok) {
         const html = (await htmlResp.text()).slice(0, 250_000);
         const linkRe = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-        const snipRe = /<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/div>/gi;
+        const snipRe = /<(?:a|div)[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>/i;
         const links = [...html.matchAll(linkRe)];
-        const snips = [...html.matchAll(snipRe)];
         for (let i = 0; i < links.length && results.length < limit; i += 1) {
           const url = unwrapDdgUrl(links[i][1]);
           const title = decodeHtml(links[i][2]);
-          const snippet = decodeHtml(snips[i]?.[1] || snips[i]?.[2] || "");
+          const block = html.slice(links[i].index, links[i + 1]?.index ?? html.length);
+          const snipMatch = block.match(snipRe);
+          const snippet = decodeHtml(snipMatch?.[1] || "");
           if (title && url) {
             pushResult({ source: "Web", title, snippet: snippet || title, url });
           }
