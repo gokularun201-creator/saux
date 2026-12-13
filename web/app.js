@@ -1319,6 +1319,12 @@
         await new Promise((r) => setTimeout(r, delayMs));
         continue;
       }
+      if (resp.status === 401 || resp.status === 403) {
+        throw new Error(`Authentication failed (HTTP ${resp.status}). Check your API key for ${state.settings.provider} in Model Setup. (${errMsg})`);
+      }
+      if (resp.status === 404) {
+        throw new Error(`Model or endpoint not found (HTTP 404). Verify the model ID and Base URL in Model Setup. (${errMsg})`);
+      }
       throw new Error(`Provider HTTP ${resp.status}: ${errMsg}`);
     }
 
