@@ -571,7 +571,8 @@
               const icon = s.status === "done" ? "✓" : s.status === "error" ? "⚠" : "⋯";
               const timing = typeof s.durationMs === "number" ? `<span class="agent-step-time">${(s.durationMs / 1000).toFixed(1)}s</span>` : "";
               const titleAttr = s.preview ? ` title="${escapeHtml(s.preview)}"` : "";
-              return `<div class="agent-step ${escapeHtml(s.status || "running")}"${titleAttr}><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span>${timing}</div>`;
+              const errNote = s.status === "error" && s.preview ? `<div class="agent-step-err">${escapeHtml(s.preview)}</div>` : "";
+              return `<div class="agent-step ${escapeHtml(s.status || "running")}"${titleAttr}><span class="agent-step-icon">${icon}</span><span>${escapeHtml(s.label || "")}</span>${timing}</div>${errNote}`;
             })
             .join("");
           stepsHtml = `<details class="agent-steps"${isRunning ? " open" : ""}><summary class="agent-steps-summary">⚡ ${isRunning ? "Running agent steps" : `Agent used ${msg.agentSteps.length} step${msg.agentSteps.length === 1 ? "" : "s"}`}${escapeHtml(totalLabel)}</summary><div class="agent-steps-list">${items}</div></details>`;

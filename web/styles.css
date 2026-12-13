@@ -1000,6 +1000,13 @@ code {
   color: #f87171;
 }
 
+.agent-step-err {
+  font-size: 0.78rem;
+  color: #fca5a5;
+  padding-left: 1.25rem;
+  word-break: break-word;
+}
+
 .agent-step-time {
   margin-left: auto;
   font-size: 0.75rem;
