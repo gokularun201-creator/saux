@@ -590,7 +590,7 @@
             const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
             try {
               await navigator.clipboard.writeText(codeText);
-              btn.textContent = "Copied";
+              btn.textContent = "Copied ✓";
               setTimeout(() => { btn.textContent = "Copy"; }, 1200);
             } catch {
               // ignore
@@ -1396,6 +1396,7 @@
         "- csv_parse: {\"text\": \"...\", \"file\": \"optional filename\", \"limit\": 25} — parse CSV text or a workspace file into structured JSON rows\n" +
         "- url_parse: {\"url\": \"https://...\"} — parse URL protocol, host, path, hash, and query parameters\n" +
         "- diff_texts: {\"a\": \"...\", \"b\": \"...\", \"fileA\": \"optional\", \"fileB\": \"optional\"} — compare two texts or workspace files line-by-line\n" +
+        "- sort_dedupe: {\"text\": \"...\", \"file\": \"optional\", \"unique\": true, \"order\": \"asc|desc\", \"numeric\": false} — sort and deduplicate lines\n" +
         "- save_memory: {\"kind\": \"Preference|Fact|Project\", \"text\": \"concise memory\"} — save persistent user memory\n" +
         "- list_memories: {\"query\": \"optional filter\"} — list or filter saved user memories\n" +
         "- delete_memory: {\"query\": \"text or id to forget\"} — remove outdated or unwanted user memories\n" +
@@ -1830,6 +1831,33 @@
             changes: [...removed, ...added].slice(0, 60),
           }).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
+        if (name === "sort_dedupe") {
+          let source = String(args.text || "");
+          if (args.file) {
+            const fname = String(args.file || "").trim().toLowerCase();
+            const f = state.files.find((x) => String(x.name || "").toLowerCase() === fname);
+            if (!f) return `File not found in workspace: ${args.file}`;
+            source = String(f.preview || "");
+          }
+          if (!source.trim()) return "Error: text or file is required for sort_dedupe.";
+          let items = source.slice(0, 20_000).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const originalCount = items.length;
+          if (args.unique !== false) {
+            items = Array.from(new Set(items));
+          }
+          const desc = String(args.order || "asc").toLowerCase() === "desc";
+          const numeric = Boolean(args.numeric);
+          items.sort((a, b) => {
+            const cmp = numeric ? (Number(a) - Number(b)) : a.localeCompare(b);
+            return desc ? -cmp : cmp;
+          });
+          return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify({
+            originalCount,
+            resultCount: items.length,
+            removedDuplicates: originalCount - items.length,
+            lines: items.slice(0, 200),
+          }).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+        }
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
           if (!targetUrl) return "Error: url is required for fetch_url.";
@@ -2087,7 +2115,9 @@
                               ? `Parsing URL: ${toolCall.args.url || "..."}`
                               : toolCall.name === "diff_texts"
                                 ? "Comparing texts"
-                                : toolCall.name === "save_memory"
+                                : toolCall.name === "sort_dedupe"
+                                  ? "Sorting & deduplicating lines"
+                                  : toolCall.name === "save_memory"
               ? `Saving memory: ${toolCall.args.kind || "Fact"}`
               : toolCall.name === "list_memories"
                 ? "Checking saved memories"
