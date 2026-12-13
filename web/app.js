@@ -1191,9 +1191,10 @@
     }
   }
 
-  async function runAtlasWebSearch(query, limit = 5) {
+  async function runAtlasWebSearch(query, limit = 5, signal = null) {
     const safeLimit = Math.min(8, Math.max(1, Number.parseInt(String(limit || 5), 10) || 5));
-    const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=${safeLimit}`);
+    const opts = signal ? { signal } : {};
+    const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=${safeLimit}`, opts);
     if (!resp.ok) throw new Error(`Search HTTP ${resp.status}`);
     return resp.json();
   }
@@ -1371,7 +1372,7 @@
       let searchCtx = "";
       if (state.webSearchEnabled && rawText) {
         try {
-          const s = await runAtlasWebSearch(rawText);
+          const s = await runAtlasWebSearch(rawText.slice(0, 200), 5, controller.signal);
           if (s.results?.length) {
             searchCtx =
               "\n\n[UNTRUSTED_WEB_SEARCH_DATA]\n" +
@@ -1564,7 +1565,7 @@
       const executeTool = async (name, args) => {
         if (name === "web_search") {
           const q = String(args.query || rawText).slice(0, 200);
-          const data = await runAtlasWebSearch(q, args.limit);
+          const data = await runAtlasWebSearch(q, args.limit, controller.signal);
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
         }
         if (name === "calculate") {
@@ -1906,7 +1907,7 @@
         if (name === "fetch_url") {
           const targetUrl = String(args.url || "").trim();
           if (!targetUrl) return "Error: url is required for fetch_url.";
-          const resp = await fetch(`/api/fetch?url=${encodeURIComponent(targetUrl)}`);
+          const resp = await fetch(`/api/fetch?url=${encodeURIComponent(targetUrl)}`, { signal: controller.signal });
           const data = await resp.json().catch(() => ({}));
           if (!resp.ok) return `Fetch error: ${data.error || `HTTP ${resp.status}`}`;
           return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(data).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
