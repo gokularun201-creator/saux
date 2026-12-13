@@ -541,10 +541,12 @@
           <button class="starter-btn" type="button" data-prompt="Help me organize a daily schedule and task checklist.">⏱️ Plan a daily schedule</button>
           <button class="starter-btn" type="button" data-prompt="Summarize Atlas features for voice, files, and MCP.">📱 What can Atlas do?</button>
           <button class="starter-btn" type="button" data-prompt="Check the current date and time, then create a PDF summary of today's top AI news.">📄 Research &amp; create PDF</button>
+          <button class="starter-btn" type="button" data-prompt="Create a responsive HTML landing page for a modern AI productivity app.">🎨 Build an HTML website</button>
         </div>
       `;
       empty.querySelectorAll(".starter-btn").forEach((b) => {
         b.addEventListener("click", () => {
+          if (state.isSending) return;
           promptInput.value = b.dataset.prompt;
           sendMessage();
         });
@@ -1392,6 +1394,7 @@
         "- get_datetime: {} — get the current local date, time, timezone, and ISO timestamp\n" +
         "- date_calc: {\"date\": \"2026-12-08\", \"addDays\": 14, \"endDate\": \"optional YYYY-MM-DD\"} — add/subtract days, get weekday, or compute exact days between dates\n" +
         "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
+        "- random_choice: {\"items\": [\"A\",\"B\"], \"count\": 1, \"min\": 1, \"max\": 100} — cryptographically random pick, shuffle, or integer range\n" +
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
@@ -1642,6 +1645,33 @@
             ids.push(typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : uid("uuid"));
           }
           return JSON.stringify({ uuids: ids });
+        }
+        if (name === "random_choice") {
+          const randInt = (maxExclusive) => {
+            if (maxExclusive <= 1) return 0;
+            const buf = new Uint32Array(1);
+            crypto.getRandomValues(buf);
+            return buf[0] % maxExclusive;
+          };
+          if (Array.isArray(args.items) && args.items.length) {
+            const pool = args.items.slice(0, 200).map((x) => String(x));
+            for (let i = pool.length - 1; i > 0; i -= 1) {
+              const j = randInt(i + 1);
+              [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            const count = Math.min(pool.length, Math.max(1, Number.parseInt(String(args.count || 1), 10) || 1));
+            return JSON.stringify({ picked: pool.slice(0, count), totalItems: pool.length });
+          }
+          const min = Number.isFinite(Number(args.min)) ? Math.trunc(Number(args.min)) : 1;
+          const max = Number.isFinite(Number(args.max)) ? Math.trunc(Number(args.max)) : 100;
+          const lo = Math.min(min, max);
+          const hi = Math.max(min, max);
+          const count = Math.min(20, Math.max(1, Number.parseInt(String(args.count || 1), 10) || 1));
+          const numbers = [];
+          for (let i = 0; i < count; i += 1) {
+            numbers.push(lo + randInt(hi - lo + 1));
+          }
+          return JSON.stringify({ min: lo, max: hi, numbers });
         }
         if (name === "base64") {
           const mode = String(args.mode || "encode").toLowerCase();
@@ -2104,7 +2134,9 @@
                     ? "Calculating dates"
                     : toolCall.name === "generate_uuid"
                     ? "Generating UUID v4 identifiers"
-                    : toolCall.name === "base64"
+                    : toolCall.name === "random_choice"
+                      ? "Generating random selection"
+                      : toolCall.name === "base64"
                       ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
                       : toolCall.name === "sha256"
                         ? "Computing SHA-256 digest"
