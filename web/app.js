@@ -942,7 +942,18 @@
       dlBtn.className = "btn-small";
       dlBtn.textContent = "Download";
       dlBtn.addEventListener("click", () => {
-        const blob = new Blob([f.preview], { type: "text/plain;charset=utf-8" });
+        const ext = String(f.name || "").split(".").pop()?.toLowerCase() || "";
+        const mimeMap = {
+          html: "text/html;charset=utf-8",
+          htm: "text/html;charset=utf-8",
+          json: "application/json;charset=utf-8",
+          csv: "text/csv;charset=utf-8",
+          md: "text/markdown;charset=utf-8",
+          xml: "application/xml;charset=utf-8",
+          css: "text/css;charset=utf-8",
+          js: "text/javascript;charset=utf-8",
+        };
+        const blob = new Blob([f.preview], { type: mimeMap[ext] || "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;

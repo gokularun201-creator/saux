@@ -224,10 +224,11 @@ test("API /api/mcp parses SSE and JSON-RPC responses", () => {
   assert.ok(mcpSrc.includes("parsed: parsedJson"));
 });
 
-test("API /api/fetch extracts meta description, links, and pretty-prints JSON", () => {
+test("API /api/fetch extracts meta description, links, XML/RSS feeds, and pretty-prints JSON", () => {
   const fetchSrc = fs.readFileSync(path.join(webDir, "api", "fetch.js"), "utf8");
   assert.ok(fetchSrc.includes("description"));
   assert.ok(fetchSrc.includes("links"));
+  assert.ok(fetchSrc.includes("xmlFeedToReadableText"));
   assert.ok(fetchSrc.includes("JSON.stringify(JSON.parse(rawText), null, 2)"));
 });
 
