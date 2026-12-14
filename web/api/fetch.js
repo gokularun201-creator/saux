@@ -19,6 +19,29 @@ function checkRateLimit(ip) {
   return entry.count <= RATE_MAX_REQ;
 }
 
+function decodeEntities(str) {
+  return String(str || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_m, n) => {
+      const code = Number(n);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => {
+      const code = parseInt(h, 16);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&rsquo;|&lsquo;/gi, "'")
+    .replace(/&rdquo;|&ldquo;/gi, '"')
+    .replace(/&mdash;/gi, "—")
+    .replace(/&ndash;/gi, "–")
+    .replace(/&hellip;/gi, "...")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
 function htmlToReadableText(html, baseUrl = "") {
   const source = String(html || "");
   const titleMatch = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
@@ -43,24 +66,20 @@ function htmlToReadableText(html, baseUrl = "") {
       // ignore invalid hrefs
     }
   }
-  const cleaned = source
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
+  const cleaned = decodeEntities(
+    source
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+  )
     .replace(/\s+/g, " ")
     .trim();
-  return { title, description, links, text: cleaned.slice(0, MAX_TEXT_CHARS) };
+  return { title: decodeEntities(title), description: decodeEntities(description), links, text: cleaned.slice(0, MAX_TEXT_CHARS) };
 }
 
 function xmlFeedToReadableText(xml, baseUrl = "") {
-  const stripCdata = (s) => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const stripCdata = (s) => decodeEntities(String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
   const source = String(xml || "");
   const feedTitle = stripCdata((source.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
   const feedDesc = stripCdata((source.match(/<(?:description|subtitle)[^>]*>([\s\S]*?)<\/(?:description|subtitle)>/i) || [])[1] || "");
