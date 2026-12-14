@@ -25,6 +25,7 @@
     tasks: "atlas_web_tasks_v1",
     calls: "atlas_web_calls_v1",
     files: "atlas_web_files_v1",
+    docDraft: "atlas_web_doc_draft_v1",
     entered: "atlas_web_entered_v1",
   };
 
@@ -3721,9 +3722,29 @@
     el.textContent = `${words.toLocaleString()} words • ${text.length.toLocaleString()} chars • ${lines.toLocaleString()} lines${readLabel}`;
   }
 
+  function saveDocDraft() {
+    saveJson(STORAGE_KEYS.docDraft, {
+      title: String(docTitleInput?.value || "").slice(0, 200),
+      content: String(docEditorInput?.value || "").slice(0, 60_000),
+    });
+  }
+
+  function restoreDocDraft() {
+    const draft = loadJson(STORAGE_KEYS.docDraft, null);
+    if (!draft || typeof draft !== "object") return;
+    if (docTitleInput && typeof draft.title === "string" && !docTitleInput.value) {
+      docTitleInput.value = draft.title;
+    }
+    if (docEditorInput && typeof draft.content === "string" && !docEditorInput.value) {
+      docEditorInput.value = draft.content;
+    }
+    updateDocStats();
+  }
+
   function openDocumentInEditor(title, content) {
     if (docTitleInput) docTitleInput.value = title || "Atlas Document";
     if (docEditorInput) docEditorInput.value = content || "";
+    saveDocDraft();
     updateDocStats();
     if (typeof refreshHtmlPreview === "function") refreshHtmlPreview();
     switchView("files");
@@ -3812,7 +3833,10 @@
   const schedulePreviewRefresh = () => {
     updateDocStats();
     clearTimeout(previewDebounce);
-    previewDebounce = setTimeout(refreshHtmlPreview, 350);
+    previewDebounce = setTimeout(() => {
+      saveDocDraft();
+      refreshHtmlPreview();
+    }, 350);
   };
   docEditorInput?.addEventListener("input", schedulePreviewRefresh);
   docTitleInput?.addEventListener("input", schedulePreviewRefresh);
@@ -3936,6 +3960,7 @@
     }
   });
 
+  restoreDocDraft();
   init();
 
   // Subtle Space Starfield & Little Falling Stars
