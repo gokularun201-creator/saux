@@ -2956,7 +2956,7 @@
           // fallback to raw body
         }
       }
-      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${escapeHtml(data.status)}${data.ok ? " (Connected)" : ""}</strong>${toolsHtml || `<p>${escapeHtml((data.body || "(Empty response)").slice(0, 800))}</p>`}</div><button type="button" class="btn-small" id="mcpListToolsBtn">List Tools</button></div>`;
+      targetEl.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>HTTP ${escapeHtml(data.status)}${data.ok ? " (Connected)" : ""}</strong>${toolsHtml || `<p>${escapeHtml((data.body || "(Empty response)").slice(0, 800))}</p>`}</div><button type="button" class="btn-small mcp-list-tools-btn">List Tools</button></div>`;
       targetEl.querySelectorAll(".mcp-run-tool-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const toolName = btn.dataset.tool || "";
@@ -2966,10 +2966,10 @@
           promptInput.focus();
         });
       });
-      const listBtn = document.getElementById("mcpListToolsBtn");
+      const listBtn = targetEl.querySelector(".mcp-list-tools-btn");
       if (listBtn) {
         listBtn.addEventListener("click", () => {
-          probeMcpServer(url, token, targetEl, "list_tools", data.sessionId || "");
+          probeMcpServer(url, token, targetEl, "list_tools", data.sessionId || sessionId || "");
         });
       }
     } catch (err) {
