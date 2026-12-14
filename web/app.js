@@ -670,7 +670,7 @@
           const regenBtn = document.createElement("button");
           regenBtn.type = "button";
           regenBtn.className = "btn-small";
-          regenBtn.textContent = "↻ Regenerate";
+          regenBtn.textContent = msg.isError ? "↻ Retry" : "↻ Regenerate";
           regenBtn.addEventListener("click", () => {
             if (state.isSending) return;
             const prevUserIdx = conv.messages.slice(0, msgIdx).findLastIndex((m) => m.role === "user");
@@ -2339,10 +2339,11 @@
         if (err?.name === "AbortError") {
           lastMsg.content = lastMsg.content ? `${lastMsg.content}\n\n*(Stopped)*` : "*(Stopped)*";
         } else {
+          lastMsg.isError = true;
           lastMsg.content = lastMsg.content ? `${lastMsg.content}\n\nError: ${err.message}` : `Error: ${err.message}`;
         }
       } else if (err?.name !== "AbortError") {
-        conv.messages.push({ id: uid("turn"), role: "assistant", content: `Error: ${err.message}` });
+        conv.messages.push({ id: uid("turn"), role: "assistant", isError: true, createdAt: Date.now(), content: `Error: ${err.message}` });
       }
       saveJson(STORAGE_KEYS.conversations, state.conversations);
       renderMessages();

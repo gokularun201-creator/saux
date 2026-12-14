@@ -110,17 +110,29 @@ export default async function handler(req, res) {
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("X-Accel-Buffering", "no");
       const reader = upstream.body.getReader();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        res.write(Buffer.from(value));
+      const onClose = () => { reader.cancel().catch(() => {}); };
+      req.on?.("close", onClose);
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          res.write(Buffer.from(value));
+        }
+      } finally {
+        req.off?.("close", onClose);
       }
       return res.end();
     }
 
     const data = await upstream.json();
     return res.status(200).json(data);
-  } catch {
+  } catch (err) {
+    if (res.headersSent) {
+      return res.end();
+    }
+    if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+      return res.status(504).json({ error: "AI provider request timed out" });
+    }
     return res.status(502).json({ error: "AI provider request failed or timed out" });
   }
 }

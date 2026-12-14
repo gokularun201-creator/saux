@@ -250,4 +250,9 @@ test("API /api/chat rejects non-POST and invalid JSON payloads", async () => {
   const resBadJson = makeRes();
   await chatHandler({ method: "POST", headers: { authorization: "Bearer test-key-123" }, body: "{bad-json" }, resBadJson);
   assert.equal(resBadJson.statusCode, 400);
+
+  const chatSrc = fs.readFileSync(path.join(webDir, "api", "chat.js"), "utf8");
+  assert.ok(chatSrc.includes("res.headersSent"));
+  assert.ok(chatSrc.includes("504"));
+  assert.ok(chatSrc.includes("reader.cancel()"));
 });
