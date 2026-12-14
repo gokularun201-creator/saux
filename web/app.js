@@ -1730,9 +1730,15 @@
           const mode = String(args.mode || "encode").toLowerCase();
           const txt = String(args.text || "").slice(0, 12_000);
           if (mode === "decode") {
-            const bin = atob(txt.trim());
-            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-            return new TextDecoder().decode(bytes);
+            try {
+              const normalized = txt.trim().replace(/-/g, "+").replace(/_/g, "/");
+              const pad = normalized.length % 4 ? "=".repeat(4 - (normalized.length % 4)) : "";
+              const bin = atob(normalized + pad);
+              const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+              return new TextDecoder().decode(bytes);
+            } catch (err) {
+              return `Base64 decode error: ${err?.message || String(err)}`;
+            }
           }
           const bytes = new TextEncoder().encode(txt);
           let bin = "";
