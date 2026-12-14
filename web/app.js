@@ -2851,8 +2851,22 @@
         const resp = await fetch(`/api/fetch?url=${encodeURIComponent(q)}`);
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
-        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(data.title || data.url || q)}</strong><p>${escapeHtml((data.text || "").slice(0, 1200))}</p></div><button type="button" class="btn-small web-ask-btn" data-url="${escapeHtml(safeHttpUrl(q))}">🤖 Summarize</button></div>`;
+        const descLine = data.description ? `<p style="color:var(--muted);font-size:0.84rem;">${escapeHtml(data.description)}</p>` : "";
+        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(data.title || data.url || q)}</strong>${descLine}<p>${escapeHtml((data.text || "").slice(0, 1200))}</p></div><div style="display:flex;gap:0.35rem;flex-shrink:0;"><button type="button" class="btn-small web-save-btn">Save</button><button type="button" class="btn-small web-ask-btn" data-url="${escapeHtml(safeHttpUrl(q))}">🤖 Summarize</button></div></div>`;
+        searchTestResults.querySelector(".web-save-btn")?.addEventListener("click", (ev) => {
+          const rawTitle = (data.title || q.replace(/^https?:\/\//i, "")).replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 48) || "webpage";
+          const fname = `${rawTitle}.txt`;
+          const body = `${data.title ? `${data.title}\n` : ""}${data.url || q}\n\n${data.text || ""}`.slice(0, 20_000);
+          const idx = state.files.findIndex((x) => String(x.name || "").toLowerCase() === fname.toLowerCase());
+          const entry = { name: fname, size: body.length, preview: body };
+          if (idx >= 0) state.files[idx] = entry;
+          else state.files.unshift(entry);
+          renderFiles();
+          ev.currentTarget.textContent = "Saved ✓";
+          setTimeout(() => { ev.currentTarget.textContent = "Save"; }, 1200);
+        });
         searchTestResults.querySelector(".web-ask-btn")?.addEventListener("click", () => {
+          if (state.isSending) return;
           switchView("chat");
           promptInput.value = `Fetch and summarize ${q}`;
           sendMessage();
