@@ -1450,6 +1450,7 @@
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
         "- url_encode: {\"mode\": \"encode|decode\", \"text\": \"...\"} — percent-encode or decode URL components\n" +
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
+        "- jwt_decode: {\"token\": \"eyJ...\"} — inspect JWT header, payload claims, and expiration status (no signature verification)\n" +
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
         "- json_query: {\"path\": \"items.0.name\", \"text\": \"...\", \"file\": \"optional filename\"} — safely query nested JSON fields or array items\n" +
         "- csv_parse: {\"text\": \"...\", \"file\": \"optional filename\", \"limit\": 25} — parse CSV text or a workspace file into structured JSON rows\n" +
@@ -1726,16 +1727,19 @@
           }
           return JSON.stringify({ min: lo, max: hi, numbers });
         }
+        const decodeBase64Utf8 = (input) => {
+          const normalized = String(input || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+          const pad = normalized.length % 4 ? "=".repeat(4 - (normalized.length % 4)) : "";
+          const bin = atob(normalized + pad);
+          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+          return new TextDecoder().decode(bytes);
+        };
         if (name === "base64") {
           const mode = String(args.mode || "encode").toLowerCase();
           const txt = String(args.text || "").slice(0, 12_000);
           if (mode === "decode") {
             try {
-              const normalized = txt.trim().replace(/-/g, "+").replace(/_/g, "/");
-              const pad = normalized.length % 4 ? "=".repeat(4 - (normalized.length % 4)) : "";
-              const bin = atob(normalized + pad);
-              const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-              return new TextDecoder().decode(bytes);
+              return decodeBase64Utf8(txt);
             } catch (err) {
               return `Base64 decode error: ${err?.message || String(err)}`;
             }
@@ -1759,6 +1763,34 @@
           const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
           const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
           return JSON.stringify({ sha256: hex });
+        }
+        if (name === "jwt_decode") {
+          const rawToken = String(args.token || args.jwt || "").trim().replace(/^Bearer\s+/i, "");
+          if (!rawToken) return "Error: token is required for jwt_decode.";
+          const parts = rawToken.split(".");
+          if (parts.length < 2 || parts.length > 3) {
+            return "Invalid JWT format: expected 2 or 3 dot-separated segments.";
+          }
+          try {
+            const header = JSON.parse(decodeBase64Utf8(parts[0]));
+            const payload = JSON.parse(decodeBase64Utf8(parts[1]));
+            const nowSec = Math.floor(Date.now() / 1000);
+            const timing = {};
+            if (typeof payload.iat === "number") timing.issuedAt = new Date(payload.iat * 1000).toISOString();
+            if (typeof payload.nbf === "number") timing.notBefore = new Date(payload.nbf * 1000).toISOString();
+            if (typeof payload.exp === "number") {
+              timing.expiresAt = new Date(payload.exp * 1000).toISOString();
+              timing.isExpired = nowSec >= payload.exp;
+            }
+            return `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify({
+              header,
+              payload,
+              hasSignature: Boolean(parts[2]),
+              timing,
+            }).slice(0, 6000)}\n[/UNTRUSTED_TOOL_OUTPUT]`;
+          } catch (jwtErr) {
+            return `JWT decode error: ${jwtErr?.message || String(jwtErr)}`;
+          }
         }
         if (name === "regex_extract") {
           const pattern = String(args.pattern || "");
@@ -2196,78 +2228,47 @@
           break;
         }
 
-        const stepLabel =
-          toolCall.name === "web_search"
-            ? `Searching web: ${toolCall.args.query || "..."}`
-            : toolCall.name === "fetch_url"
-              ? `Reading URL: ${toolCall.args.url || "..."}`
-              : toolCall.name === "calculate"
-                ? `Calculating: ${toolCall.args.expression || "..."}`
-                : toolCall.name === "unit_convert"
-                  ? `Converting ${toolCall.args.from || ""} → ${toolCall.args.to || ""}`
-                  : toolCall.name === "count_text_stats"
-                  ? "Counting text statistics"
-                  : toolCall.name === "get_datetime"
-                  ? "Checking current date & time"
-                  : toolCall.name === "date_calc"
-                    ? "Calculating dates"
-                    : toolCall.name === "generate_uuid"
-                    ? "Generating UUID v4 identifiers"
-                    : toolCall.name === "random_choice"
-                      ? "Generating random selection"
-                      : toolCall.name === "base64"
-                      ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
-                      : toolCall.name === "url_encode"
-                        ? `URL ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
-                        : toolCall.name === "sha256"
-                        ? "Computing SHA-256 digest"
-                        : toolCall.name === "regex_extract"
-                          ? `Extracting pattern: ${toolCall.args.pattern || "..."}`
-                          : toolCall.name === "json_query"
-                            ? `Querying JSON: ${toolCall.args.path || "$"}`
-                            : toolCall.name === "csv_parse"
-                              ? `Parsing CSV${toolCall.args.file ? `: ${toolCall.args.file}` : ""}`
-                              : toolCall.name === "url_parse"
-                              ? `Parsing URL: ${toolCall.args.url || "..."}`
-                              : toolCall.name === "diff_texts"
-                                ? "Comparing texts"
-                                : toolCall.name === "sort_dedupe"
-                                  ? "Sorting & deduplicating lines"
-                                  : toolCall.name === "save_memory"
-              ? `Saving memory: ${toolCall.args.kind || "Fact"}`
-              : toolCall.name === "list_memories"
-                ? "Checking saved memories"
-                : toolCall.name === "delete_memory"
-                ? `Forgetting memory: ${toolCall.args.query || toolCall.args.id || "..."}`
-                : toolCall.name === "search_conversations"
-                  ? `Searching history: ${toolCall.args.query || "..."}`
-                  : toolCall.name === "create_task"
-                ? `Creating task: ${toolCall.args.title || "..."}`
-                : toolCall.name === "list_tasks"
-                  ? "Listing scheduled tasks"
-                  : toolCall.name === "toggle_task"
-                    ? `Updating task: ${toolCall.args.id || "..."}`
-                    : toolCall.name === "delete_task"
-                    ? `Deleting task: ${toolCall.args.id || "..."}`
-                    : toolCall.name === "list_workspace_files"
-                      ? "Listing workspace files"
-                      : toolCall.name === "read_workspace_file"
-                        ? `Reading file: ${toolCall.args.name || "..."}`
-                        : toolCall.name === "write_workspace_file"
-                          ? `Writing file: ${toolCall.args.name || "..."}`
-                          : toolCall.name === "edit_workspace_file"
-                            ? `Editing file: ${toolCall.args.name || "..."}`
-                            : toolCall.name === "search_workspace_files"
-                              ? `Searching files: ${toolCall.args.query || "..."}`
-                              : toolCall.name === "rename_workspace_file"
-                                ? `Renaming file: ${toolCall.args.oldName || toolCall.args.name || "..."}`
-                                : toolCall.name === "delete_workspace_file"
-                            ? `Deleting file: ${toolCall.args.name || "..."}`
-                            : toolCall.name === "mcp_list_tools"
-                  ? `Inspecting MCP tools: ${toolCall.args.url || ""}`
-                  : toolCall.name === "mcp_call_tool"
-                    ? `Calling MCP tool: ${toolCall.args.toolName || ""}`
-                    : `Running ${toolCall.name}`;
+        const toolLabelResolvers = {
+          web_search: (a) => `Searching web: ${a.query || "..."}`,
+          fetch_url: (a) => `Reading URL: ${a.url || "..."}`,
+          calculate: (a) => `Calculating: ${a.expression || "..."}`,
+          unit_convert: (a) => `Converting ${a.from || ""} → ${a.to || ""}`,
+          count_text_stats: () => "Counting text statistics",
+          get_datetime: () => "Checking current date & time",
+          date_calc: () => "Calculating dates",
+          generate_uuid: () => "Generating UUID v4 identifiers",
+          random_choice: () => "Generating random selection",
+          base64: (a) => `Base64 ${a.mode === "decode" ? "decoding" : "encoding"}`,
+          url_encode: (a) => `URL ${a.mode === "decode" ? "decoding" : "encoding"}`,
+          sha256: () => "Computing SHA-256 digest",
+          jwt_decode: () => "Inspecting JWT header & claims",
+          regex_extract: (a) => `Extracting pattern: ${a.pattern || "..."}`,
+          json_query: (a) => `Querying JSON: ${a.path || "$"}`,
+          csv_parse: (a) => `Parsing CSV${a.file ? `: ${a.file}` : ""}`,
+          url_parse: (a) => `Parsing URL: ${a.url || "..."}`,
+          diff_texts: () => "Comparing texts",
+          sort_dedupe: () => "Sorting & deduplicating lines",
+          save_memory: (a) => `Saving memory: ${a.kind || "Fact"}`,
+          list_memories: () => "Checking saved memories",
+          delete_memory: (a) => `Forgetting memory: ${a.query || a.id || "..."}`,
+          search_conversations: (a) => `Searching history: ${a.query || "..."}`,
+          create_task: (a) => `Creating task: ${a.title || "..."}`,
+          list_tasks: () => "Listing scheduled tasks",
+          toggle_task: (a) => `Updating task: ${a.id || "..."}`,
+          delete_task: (a) => `Deleting task: ${a.id || "..."}`,
+          list_workspace_files: () => "Listing workspace files",
+          read_workspace_file: (a) => `Reading file: ${a.name || "..."}`,
+          write_workspace_file: (a) => `Writing file: ${a.name || "..."}`,
+          edit_workspace_file: (a) => `Editing file: ${a.name || "..."}`,
+          search_workspace_files: (a) => `Searching files: ${a.query || "..."}`,
+          rename_workspace_file: (a) => `Renaming file: ${a.oldName || a.name || "..."}`,
+          delete_workspace_file: (a) => `Deleting file: ${a.name || "..."}`,
+          mcp_list_tools: (a) => `Inspecting MCP tools: ${a.url || ""}`,
+          mcp_call_tool: (a) => `Calling MCP tool: ${a.toolName || ""}`,
+        };
+        const stepLabel = toolLabelResolvers[toolCall.name]
+          ? toolLabelResolvers[toolCall.name](toolCall.args || {})
+          : `Running ${toolCall.name}`;
 
         const stepStart = Date.now();
         const stepRecord = { label: stepLabel, status: "running" };
