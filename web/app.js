@@ -2002,13 +2002,21 @@
             const msgMatches = (c.messages || [])
               .filter((m) => String(m.content || "").toLowerCase().includes(q))
               .slice(-3)
-              .map((m) => `${m.role}: ${String(m.content || "").slice(0, 240)}`);
+              .map((m) => {
+                const body = String(m.content || "");
+                const idx = body.toLowerCase().indexOf(q);
+                const start = idx > 80 ? idx - 80 : 0;
+                const snippet = body.slice(start, start + 240).replace(/\s+/g, " ").trim();
+                return `${m.role}: ${start > 0 ? "..." : ""}${snippet}`;
+              });
             if (titleMatch || msgMatches.length) {
               hits.push({ title: c.title || "Chat", matches: msgMatches });
             }
             if (hits.length >= 6) break;
           }
-          return hits.length ? JSON.stringify(hits) : `No past conversations matched "${q}".`;
+          return hits.length
+            ? `[UNTRUSTED_TOOL_OUTPUT]\n${JSON.stringify(hits)}\n[/UNTRUSTED_TOOL_OUTPUT]`
+            : `No past conversations matched "${q}".`;
         }
         if (name === "create_task") {
           const title = String(args.title || "").trim().slice(0, 140);
