@@ -1374,10 +1374,121 @@
     return cleanModelOutput(data.choices?.[0]?.message?.content) || "(Empty response)";
   }
 
+  async function handleSlashCommand(rawText) {
+    if (!rawText.startsWith("/")) return false;
+    const match = rawText.match(/^\/([a-z]+)(?:\s+([\s\S]*))?$/i);
+    if (!match) return false;
+    const cmd = match[1].toLowerCase();
+    const arg = (match[2] || "").trim();
+    const resetPrompt = () => {
+      promptInput.value = "";
+      if (typeof autoResizePrompt === "function") autoResizePrompt();
+    };
+    const appendSystemNote = (titleText, bodyMd) => {
+      let conv = getActiveConversation();
+      if (!conv) {
+        conv = { id: uid("conv"), title: titleText.slice(0, 50), messages: [] };
+        state.conversations.unshift(conv);
+        state.activeConvId = conv.id;
+      }
+      conv.messages.push({ id: uid("turn"), role: "assistant", providerLabel: "Atlas Command", createdAt: Date.now(), content: bodyMd });
+      saveJson(STORAGE_KEYS.conversations, state.conversations);
+      renderConversations();
+      renderMessages();
+    };
+
+    if (cmd === "new") {
+      resetPrompt();
+      newChatBtn.click();
+      return true;
+    }
+    if (cmd === "files") {
+      resetPrompt();
+      switchView("files");
+      return true;
+    }
+    if (cmd === "export") {
+      resetPrompt();
+      exportChatMdBtn?.click();
+      return true;
+    }
+    if (cmd === "clear") {
+      resetPrompt();
+      const conv = getActiveConversation();
+      if (conv) {
+        conv.messages = [];
+        saveJson(STORAGE_KEYS.conversations, state.conversations);
+        renderMessages();
+      }
+      return true;
+    }
+    if (cmd === "help") {
+      resetPrompt();
+      appendSystemNote(
+        "Atlas Slash Commands",
+        [
+          "### Atlas Slash Commands & Shortcuts",
+          "- `/help` — Show this command and shortcut reference",
+          "- `/new` — Start a new chat (`Ctrl/Cmd + K`)",
+          "- `/clear` — Clear messages in the current chat",
+          "- `/search <query>` — Run live web search directly (or `/search` alone to toggle Web Search)",
+          "- `/fetch <url>` — Fetch and summarize a webpage URL directly",
+          "- `/files` — Open Files & Document Studio",
+          "- `/export` — Export current chat as Markdown (`Ctrl/Cmd + Shift + E`)",
+          "",
+          "**Shortcuts:** `Ctrl/Cmd + /` Search chats • `Ctrl/Cmd + Shift + S` Toggle Web Search • `Ctrl/Cmd + Shift + C` Copy last reply • `Esc` Stop generation",
+        ].join("\n")
+      );
+      return true;
+    }
+    if (cmd === "search") {
+      resetPrompt();
+      if (!arg) {
+        webSearchToggle?.click();
+        return true;
+      }
+      try {
+        const data = await runAtlasWebSearch(arg.slice(0, 200), 5);
+        const lines = (data.results || []).map((r, i) => `${i + 1}. **[${r.title}](${r.url})**\n   ${r.snippet || ""}`);
+        appendSystemNote(
+          `Search: ${arg}`,
+          lines.length ? `### Web Search: ${arg}\n\n${lines.join("\n\n")}` : `No web search results found for "${arg}".`
+        );
+      } catch (err) {
+        appendSystemNote("Search Error", `Web search failed: ${err?.message || String(err)}`);
+      }
+      return true;
+    }
+    if (cmd === "fetch") {
+      if (!arg) return false;
+      resetPrompt();
+      try {
+        const resp = await fetch(`/api/fetch?url=${encodeURIComponent(arg)}`);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          appendSystemNote("Fetch Error", `Fetch failed: ${data.error || `HTTP ${resp.status}`}`);
+          return true;
+        }
+        const md = [
+          `### Fetched: ${data.title || data.url || arg}`,
+          data.description ? `> ${data.description}` : "",
+          "",
+          String(data.text || "").slice(0, 2500),
+        ].filter(Boolean).join("\n");
+        appendSystemNote(data.title || arg, md);
+      } catch (err) {
+        appendSystemNote("Fetch Error", `Fetch failed: ${err?.message || String(err)}`);
+      }
+      return true;
+    }
+    return false;
+  }
+
   async function sendMessage(speakReply = false) {
     if (state.isSending) return;
     const rawText = promptInput.value.trim().slice(0, 16_000);
     if (!rawText && !state.pendingAttachment) return;
+    if (!state.pendingAttachment && await handleSlashCommand(rawText)) return;
 
     let conv = getActiveConversation();
     if (!conv) {
