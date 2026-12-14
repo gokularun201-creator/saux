@@ -3238,7 +3238,7 @@
             provider,
             model,
             messages: [{ role: "user", content: "Reply with OK" }],
-            max_tokens: 16,
+            max_tokens: 64,
             stream: false,
           }),
           signal: AbortSignal.timeout(15_000),
@@ -3247,10 +3247,19 @@
         if (!resp.ok) {
           throw new Error(data?.error?.message || data?.error || `HTTP ${resp.status}`);
         }
+        if (!Array.isArray(data?.choices)) {
+          throw new Error("Unexpected response format (missing choices array)");
+        }
         const ms = Date.now() - started;
-        if (statusEl) statusEl.textContent = `✓ Connected to ${provider} (${model}) in ${ms}ms`;
+        if (statusEl) {
+          statusEl.style.color = "#4ade80";
+          statusEl.textContent = `✓ Connected to ${provider} (${model}) in ${ms}ms`;
+        }
       } catch (err) {
-        if (statusEl) statusEl.textContent = `✗ Connection failed: ${err?.message || String(err)}`;
+        if (statusEl) {
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = `✗ Connection failed: ${err?.message || String(err)}`;
+        }
       } finally {
         testKeyBtn.disabled = false;
         testKeyBtn.textContent = "⚡ Test Key";
