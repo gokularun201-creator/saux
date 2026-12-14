@@ -2852,7 +2852,20 @@
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
         const descLine = data.description ? `<p style="color:var(--muted);font-size:0.84rem;">${escapeHtml(data.description)}</p>` : "";
-        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(data.title || data.url || q)}</strong>${descLine}<p>${escapeHtml((data.text || "").slice(0, 1200))}</p></div><div style="display:flex;gap:0.35rem;flex-shrink:0;"><button type="button" class="btn-small web-save-btn">Save</button><button type="button" class="btn-small web-ask-btn" data-url="${escapeHtml(safeHttpUrl(q))}">🤖 Summarize</button></div></div>`;
+        const linksHtml = Array.isArray(data.links) && data.links.length
+          ? `<div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.35rem;">${data.links
+              .slice(0, 6)
+              .map((l) => `<button type="button" class="btn-small web-read-btn" data-url="${escapeHtml(safeHttpUrl(l.url))}" title="${escapeHtml(l.url)}">🔗 ${escapeHtml((l.text || l.url).slice(0, 36))}</button>`)
+              .join("")}</div>`
+          : "";
+        searchTestResults.innerHTML = `<div class="list-item"><div class="list-item-body"><strong>${escapeHtml(data.title || data.url || q)}</strong>${descLine}<p>${escapeHtml((data.text || "").slice(0, 1200))}</p>${linksHtml}</div><div style="display:flex;gap:0.35rem;flex-shrink:0;"><button type="button" class="btn-small web-save-btn">Save</button><button type="button" class="btn-small web-ask-btn" data-url="${escapeHtml(safeHttpUrl(q))}">🤖 Summarize</button></div></div>`;
+        searchTestResults.querySelectorAll(".web-read-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!btn.dataset.url || btn.dataset.url === "#") return;
+            searchTestInput.value = btn.dataset.url;
+            searchTestForm.requestSubmit();
+          });
+        });
         searchTestResults.querySelector(".web-save-btn")?.addEventListener("click", (ev) => {
           const rawTitle = (data.title || q.replace(/^https?:\/\//i, "")).replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 48) || "webpage";
           const fname = `${rawTitle}.txt`;
