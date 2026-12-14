@@ -2939,9 +2939,9 @@
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
       let toolsHtml = "";
-      if (action === "list_tools" && data.body) {
+      if (action === "list_tools" && (data.parsed || data.body)) {
         try {
-          const parsedBody = JSON.parse(data.body);
+          const parsedBody = data.parsed || JSON.parse(data.body);
           const tools = parsedBody?.result?.tools || parsedBody?.tools || [];
           if (Array.isArray(tools) && tools.length) {
             toolsHtml = `<div class="mcp-tools-list" style="margin-top:0.5rem;display:flex;flex-direction:column;gap:0.35rem;">${tools
