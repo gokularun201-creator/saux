@@ -3053,6 +3053,7 @@
           const token = fieldVal || mcpTokenInput?.value.trim() || "";
           mcpUrlInput.value = m.endpoint;
           probeMcpServer(m.endpoint, token);
+          mcpProbeResult?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
         actions.appendChild(probeBtn);
       } else if (m.command && m.command.length) {
@@ -3061,7 +3062,7 @@
         copyBtn.className = "btn-small";
         copyBtn.textContent = "Copy Cmd";
         copyBtn.addEventListener("click", async () => {
-          const cmd = `npx -y ${m.command.join(" ")}`;
+          const cmd = /^(npx|uvx|node|python|docker)$/i.test(m.command[0]) ? m.command.join(" ") : `npx -y ${m.command.join(" ")}`;
           try {
             await navigator.clipboard.writeText(cmd);
             copyBtn.textContent = "Copied ✓";
