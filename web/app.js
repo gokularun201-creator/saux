@@ -1448,6 +1448,7 @@
         "- generate_uuid: {\"count\": 1} — generate cryptographically random UUID v4 identifiers (1-20)\n" +
         "- random_choice: {\"items\": [\"A\",\"B\"], \"count\": 1, \"min\": 1, \"max\": 100} — cryptographically random pick, shuffle, or integer range\n" +
         "- base64: {\"mode\": \"encode|decode\", \"text\": \"...\"} — UTF-8 safe Base64 encode or decode\n" +
+        "- url_encode: {\"mode\": \"encode|decode\", \"text\": \"...\"} — percent-encode or decode URL components\n" +
         "- sha256: {\"text\": \"...\"} — compute SHA-256 hex digest of text\n" +
         "- regex_extract: {\"pattern\": \"...\", \"flags\": \"gi\", \"text\": \"...\", \"file\": \"optional filename\"} — extract regex matches from text or a workspace file\n" +
         "- json_query: {\"path\": \"items.0.name\", \"text\": \"...\", \"file\": \"optional filename\"} — safely query nested JSON fields or array items\n" +
@@ -1737,6 +1738,15 @@
           let bin = "";
           bytes.forEach((b) => { bin += String.fromCharCode(b); });
           return btoa(bin);
+        }
+        if (name === "url_encode") {
+          const mode = String(args.mode || "encode").toLowerCase();
+          const txt = String(args.text || "").slice(0, 12_000);
+          try {
+            return mode === "decode" ? decodeURIComponent(txt) : encodeURIComponent(txt);
+          } catch (err) {
+            return `URL ${mode} error: ${err?.message || String(err)}`;
+          }
         }
         if (name === "sha256") {
           const txt = String(args.text || "").slice(0, 20_000);
@@ -2193,7 +2203,9 @@
                       ? "Generating random selection"
                       : toolCall.name === "base64"
                       ? `Base64 ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
-                      : toolCall.name === "sha256"
+                      : toolCall.name === "url_encode"
+                        ? `URL ${toolCall.args.mode === "decode" ? "decoding" : "encoding"}`
+                        : toolCall.name === "sha256"
                         ? "Computing SHA-256 digest"
                         : toolCall.name === "regex_extract"
                           ? `Extracting pattern: ${toolCall.args.pattern || "..."}`
