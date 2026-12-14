@@ -350,13 +350,13 @@
     return escaped
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, label, url) => {
-        const safe = escapeHtml(safeHttpUrl(url));
+        const safe = escapeHtml(safeHttpUrl(url.replace(/&amp;/g, "&")));
         return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${label}</a>`;
       })
       .replace(/(^|[\s(])(https?:\/\/[^\s<>"')]+)/g, (_m, lead, url) => {
         const clean = url.replace(/[.,;:!?]+$/, "");
         const trail = url.slice(clean.length);
-        const safe = escapeHtml(safeHttpUrl(clean));
+        const safe = escapeHtml(safeHttpUrl(clean.replace(/&amp;/g, "&")));
         return safe === "#" ? `${lead}${url}` : `${lead}<a href="${safe}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`;
       })
       .replace(/\*\*\*([\s\S]+?)\*\*\*/g, "<strong><em>$1</em></strong>")
