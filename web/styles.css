@@ -1222,9 +1222,14 @@ code {
   cursor: pointer;
 }
 
-.clear-history-btn:hover {
+.clear-history-btn:hover:not(:disabled) {
   color: #fca5a5;
   border-color: rgba(239, 68, 68, 0.45);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 #docEditorInput.drag-over {
@@ -1242,5 +1247,12 @@ code {
     justify-content: flex-end;
     flex-wrap: wrap;
     white-space: normal;
+  }
+  .msg-bubble {
+    max-width: 94%;
+  }
+  .composer-meta {
+    flex-wrap: wrap;
+    gap: 0.25rem;
   }
 }
