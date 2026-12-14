@@ -483,11 +483,13 @@
 
       if (i + 2 < parts.length) {
         const lang = escapeHtml(parts[i + 1] || "code");
+        const isHtmlLang = /^(html|htm)$/i.test(parts[i + 1] || "");
+        const previewBtnHtml = isHtmlLang ? `<button type="button" class="btn-small code-preview-btn">Preview</button>` : "";
         const rawCode = (parts[i + 2] || "").replace(/\n$/, "");
         const lineCount = rawCode ? rawCode.split(/\r?\n/).length : 0;
         const lineLabel = lineCount >= 3 ? ` • ${lineCount} lines` : "";
         const code = escapeHtml(rawCode);
-        html += `<div class="code-block"><div class="code-head"><span>${lang}${lineLabel}</span><div style="display:flex;gap:0.35rem;"><button type="button" class="btn-small code-save-btn" data-lang="${lang}">Save</button><button type="button" class="btn-small code-copy-btn">Copy</button></div></div><pre><code>${code}</code></pre></div>`;
+        html += `<div class="code-block"><div class="code-head"><span>${lang}${lineLabel}</span><div style="display:flex;gap:0.35rem;">${previewBtnHtml}<button type="button" class="btn-small code-save-btn" data-lang="${lang}">Save</button><button type="button" class="btn-small code-copy-btn">Copy</button></div></div><pre><code>${code}</code></pre></div>`;
       }
     }
     return html;
@@ -583,6 +585,17 @@
           stepsHtml = `<details class="agent-steps"${isRunning ? " open" : ""}><summary class="agent-steps-summary">⚡ ${isRunning ? "Running agent steps" : `Agent used ${msg.agentSteps.length} step${msg.agentSteps.length === 1 ? "" : "s"}`}${escapeHtml(totalLabel)}</summary><div class="agent-steps-list">${items}</div></details>`;
         }
         bubble.innerHTML = stepsHtml + renderSafeMarkdown(msg.content);
+        bubble.querySelectorAll(".code-preview-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
+            openDocumentInEditor(conv.title || "HTML Snippet", codeText);
+            if (htmlPreviewFrame) {
+              htmlPreviewFrame.srcdoc = buildHtmlWebsiteFile(conv.title || "HTML Snippet", codeText);
+              htmlPreviewFrame.classList.remove("hidden");
+              if (docPreviewHtmlBtn) docPreviewHtmlBtn.textContent = "🙈 Hide Preview";
+            }
+          });
+        });
         bubble.querySelectorAll(".code-save-btn").forEach((btn, idx) => {
           btn.addEventListener("click", () => {
             const codeText = btn.closest(".code-block")?.querySelector("code")?.textContent || "";
@@ -3901,7 +3914,7 @@
     th, td { border: 1px solid #27272a; padding: 0.5rem 0.7rem; text-align: left; }
     th { background: #18181b; }
     .code-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: #a1a1aa; padding: 0.35rem 0.75rem; background: #18181b; }
-    .code-copy-btn, .code-save-btn { display: none; }
+    .code-copy-btn, .code-save-btn, .code-preview-btn { display: none; }
   </style>
 </head>
 <body>
